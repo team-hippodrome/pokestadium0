@@ -143,7 +143,7 @@ void FreeBattle_SetEntryScreenState(s8 *entry, s32 state, s32 flags) {
 }
 
 void ScrollList_SetCursor(s8*, s32);
-extern u8 D_800AAF50[];
+extern Controller gControllers[4];
 typedef struct List82002C3C {
     u8** items;
     s32 unk4;
@@ -152,7 +152,7 @@ typedef struct List82002C3C {
 
 /**
  * Puts the entry list cursor on the row for the current entry mode, picks that mode's pick buffer
- * (D_800AAF50) and enters entry state 1.
+ * (gControllers) and enters entry state 1.
  * Seen in play: runs when 「エントリーポケモンのせんたく」 opens.
  * @unverified Name from the code.
  */
@@ -178,9 +178,9 @@ void FreeBattle_InitEntryListCursor(s8* entry) {
     ScrollList_SetCursor(entry + 0x40, sel);
     mode = M2C_FIELD(entry, s32*, 0x738);
     if (mode == 5) {
-        M2C_FIELD(entry, u8**, 0x744) = D_800AAF50;
+        M2C_FIELD(entry, u8**, 0x744) = (u8*)gControllers;
     } else {
-        M2C_FIELD(entry, u8**, 0x744) = D_800AAF50 + (mode - 1) * 0x24;
+        M2C_FIELD(entry, u8**, 0x744) = (u8*)&gControllers[mode - 1];
     }
     M2C_FIELD(entry, s32*, 0x734) = 0;
     M2C_FIELD(entry, u8**, 0x58) = M2C_FIELD(entry, u8**, 0x744);
@@ -198,7 +198,6 @@ extern M2C_UNK FreeBattle_DrawTeamRow;
 void Window_SetRect(s8* arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4);
 M2C_UNK ScrollList_Init(s8*, s32, s8*, M2C_UNK, M2C_UNK*, s32, s32);
 M2C_UNK ScrollGrid_Init(s8*, s8*, s8*, M2C_UNK, s32, M2C_UNK*, s32, s32);
-M2C_UNK func_80027410(s8*, s32, M2C_UNK, M2C_UNK, s32);
 void PokeIcon_ResetSlots(s8* arg0);
 void FreeBattle_InitEntryListCursor(s8*);
 
@@ -238,10 +237,10 @@ void FreeBattle_InitEntrySelect(s8* entry, s32 x, s32 y, s32 teams, s32 picks, s
     if (rule_category != 0) {
         if (rule_category == 1) {
             var_s1 = entry + 0x684;
-            func_80027410(var_s1, D_8200ACFC, 0x50, 40, 40);
+            TableView_Initialize(var_s1, D_8200ACFC, 0x50, 40, 40);
         } else {
             var_s1 = entry + 0x684;
-            func_80027410(var_s1, D_8200AD00, 0x50, 33, 33);
+            TableView_Initialize(var_s1, D_8200AD00, 0x50, 33, 33);
         }
         ScrollGrid_Init(entry + 0x6E4, var_s1, entry + 0x694, 4, 3, &FreeBattle_DrawMonCell, 132, 50);
         M2C_FIELD(entry, s32*, 0x704) = M2C_FIELD(entry, s32*, 0x704) | 0x10000;
@@ -650,7 +649,7 @@ s32 FreeBattle_UpdateEntrySelect(s8 *entry)
           {
             *((Blk820038B0 *) (entry + 0xC8)) = *((Blk820038B0 *) rec);
           }
-          func_80027410(entry + 0x2DC, (s32) (entry + 0xE4), 0x54, 6, 6);
+          TableView_Initialize(entry + 0x2DC, (s32) (entry + 0xE4), 0x54, 6, 6);
           GridMenu_Init(entry + 0x2F8, entry + 0x2DC, entry + 0x2EC, FreeBattle_DrawSlotCell, 3, 132, 50);
           *((s32 *) (((s8 *) entry) + 0x6EC)) = 0; // FAKE: decomp slop, raw pointer casts stand in for struct fields
           *((s32 *) (((s8 *) entry) + 0x318)) |= 0x10000; // FAKE: decomp slop, raw pointer casts stand in for struct fields

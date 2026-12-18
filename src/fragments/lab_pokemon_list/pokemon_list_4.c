@@ -13,13 +13,12 @@ extern s32 D_8910A7F8[3];
 void func_80027410(void*, void*, s32, s32, s32);
 void LabPCList_InitSourceBoxes(void*, void*, void*, s32);
 
-extern s32 D_800603C0;
+extern Controller* gPlayer1Controller;
 void func_8000B2F4(s32);
 
 void Window_SetRect(s8 *, s32, s32, s32, s32);
 void func_80027804(s8*, s8*, s32, s32);
 void LabPCList_LoadAllBoxes(s8*);
-void func_80027D68(void*, s32);
 void ScrollList_Init(s8*, s8*, s8*, s32, void*, s32, s32);
 void LabPCList_DrawMonRow();
 extern s32 D_8910D990[];
@@ -208,7 +207,6 @@ s32 LabPCList_ToggleFilterFlag(unk_func_89101D80* arg0, s32 flag) {
 extern s32 D_8910D990[];
 void ScrollList_SetItems(ScrollList*, PointerList*, u16*);
 void func_80027D94(void*, PointerList*, void*, void*);
-void func_80027D68(void*, s32);
 int LabPCList_FilterByLevelRange();
 s32 LabPCList_FilterByAnyType();
 s32 LabPCList_FilterByAnyMove();
@@ -248,7 +246,7 @@ M2C_UNK LabPCList_ApplyFiltersAndSort(LabPCListScreen* screen) {
             ScrollList_SetItems(&screen->list, &screen->filteredRows, screen->rowFlags);
         }
     }
-    func_80027D68(screen->list.items, D_8910D990[screen->sortKey]);
+    PointerList_Sort(screen->list.items, D_8910D990[screen->sortKey]);
 }
 
 typedef struct Pair8910D910 { void* a; s32 b; } Pair8910D910;
@@ -354,7 +352,7 @@ void LabPCList_FormatGatherPrompt(LabPCListScreen*);
 s32 LabPCList_UpdateListCursor(LabPCListScreen* screen) {
     s32 ret;
 
-    if ((screen->list.cursorY == 0) && (*(u16*)(D_800603C0 + 6) & 0x800)) {
+    if ((screen->list.cursorY == 0) && (gPlayer1Controller->buttonDown & 0x800)) {
         Audio_PlaySystemSound(1);
         screen->focus = 2;
         screen->headerCursor.cursor = 1;
@@ -362,7 +360,7 @@ s32 LabPCList_UpdateListCursor(LabPCListScreen* screen) {
         return 1;
     }
     ret = ScrollList_UpdateCursor(&screen->list.items) != 0;
-    if ((ret == 0) && (*(u16*)(D_800603C0 + 8) & 0x8000)) {
+    if ((ret == 0) && (gPlayer1Controller->buttonPressed & 0x8000)) {
         if ((screen->list.items->count > 0) && (((List89102344*)screen->list.items)->items[screen->list.cursor][8] > 0) && (((List89102344*)screen->list.items)->items[screen->list.cursor][8] < 0x98)) {
             Audio_PlaySystemSound(2);
             LabPCList_FormatGatherPrompt((s8*)screen);
@@ -425,7 +423,7 @@ s32 LabPCList_UpdateHeaderCursor(LabPCListScreen* screen) {
             screen->focus = (screen->headerCursor.cursor < 2) ? 2 : 1;
             ret = 1;
         }
-    } else if (*(u16*)(D_800603C0 + 8) & 0x8000) {
+    } else if (gPlayer1Controller->buttonPressed & 0x8000) {
         if (screen->headerCursor.cursor == 0) {
             Audio_PlaySystemSound(3);
             ret = -1;
@@ -465,7 +463,7 @@ s32 LabPCList_UpdateBrowse(LabPCListScreen* screen) {
     if (result == -1) {
         done = TRUE;
     } else if (result == 0) {
-        buttons = *(u16*)(D_800603C0 + 8);
+        buttons = gPlayer1Controller->buttonPressed;
         if (buttons & 0x4000) {
             Audio_PlaySystemSound(3);
             done = TRUE;

@@ -272,7 +272,6 @@ typedef struct Rec82000594 {
 } Rec82000594;
 typedef struct List82000594 { Rec82000594* records; s32 unk04; s32 count; } List82000594;
 extern Src82000594* D_8200AD04;
-void func_8000A460(char*, void*);
 void* Memmap_GetSegmentVaddr(s32);
 /**
  * Appends the 8 preset teams in D_8200AD04 (type 4, six Pokemon each, named via Memmap_GetSegmentVaddr) to
@@ -293,7 +292,7 @@ void FreeBattle_AddPresetTeams(List82000594* list) {
         rec->unk_02 = 0;
         rec->index = i;
         rec->unk_04 = D_8200AD04[i].unk_02;
-        func_8000A460(rec->name, Memmap_GetSegmentVaddr(D_8200AD04[i].name));
+        HAL_Strcpy(rec->name, Memmap_GetSegmentVaddr(D_8200AD04[i].name));
         rec->slotCount = 6;
         for (j = 0; j < 6; j++) {
             rec->slots[j].flags = 0;
@@ -334,7 +333,6 @@ void FreeBattle_BuildTeamPointers(s32* dest, s32* teams) {
     dest[2] = teams[2];
 }
 
-char* HAL_Strcpy(char*, char*);
 extern s32 D_82008F84;
 
 /**
@@ -370,7 +368,6 @@ extern char D_82009B80[];
 extern char D_82009B88[];
 extern s32 D_8200AC4C;
 void Window_InitLabeled(s8*, s32, s32, s32, Color_RGBA8, char*);
-void func_8000B2F4(s32);
 
 /**
  * Initializes the object window (size and layout not established); a sibling of
@@ -380,7 +377,7 @@ void func_8000B2F4(s32);
  * and window + 0x68 (string D_82009B88), both with width 0x48 and color
  * D_8200902C and positions derived from the words at 0 and 4. Then sets the
  * words at 0x58, 0x60, 0xAC and 0xA8 to 0xA, 0xC, 2 and 0, stores D_800603C0
- * and then controller in the word at 0xA4 (calling func_8000B2F4 with each), stores
+ * and then controller in the word at 0xA4 (calling Input_SetRepeatController with each), stores
  * prompt at 0xB4 and mon at 0xB0, and clears D_8200AC4C.
  * What the object is and what the constants mean is not established.
  * Seen in play: A on a rental Pokemon opens its status window with 「レンタルしますか？ はい いいえ」 and runs
@@ -399,9 +396,9 @@ void FreeBattle_InitConfirmWindow(s8* window, s32 x, s32 y, s32 mon, s32 prompt,
     M2C_FIELD(window, s32*, 0xAC) = 2;
     M2C_FIELD(window, s32*, 0xA8) = 0;
     M2C_FIELD(window, s32*, 0xA4) = D_800603C0;
-    func_8000B2F4(D_800603C0);
+    Input_SetRepeatController(D_800603C0);
     M2C_FIELD(window, s32*, 0xA4) = controller;
-    func_8000B2F4(controller);
+    Input_SetRepeatController(controller);
     M2C_FIELD(window, s32*, 0xB4) = prompt;
     M2C_FIELD(window, s32*, 0xB0) = mon;
     D_8200AC4C = 0;

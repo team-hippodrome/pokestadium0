@@ -25,10 +25,7 @@ M2C_UNK StageFade_Start(M2C_UNK);
 M2C_UNK func_80006828(M2C_UNK, M2C_UNK *);
 M2C_UNK func_80006998(M2C_UNK);
 M2C_UNK func_800199E4(M2C_UNK *);
-M2C_UNK func_8001A384(M2C_UNK, M2C_UNK);
 void Font_Printf(s32 x, s32 y, const char* fmt, ...);
-M2C_UNK func_8001AB6C();
-M2C_UNK func_8001ABBC();
 M2C_UNK Save_GetGbPlayerSettings(s8 *, M2C_UNK);
 s32 func_800023C4(M2C_UNK, M2C_UNK);
 s32 func_800051F0(M2C_UNK, M2C_UNK, M2C_UNK, M2C_UNK, s32);
@@ -124,12 +121,12 @@ void CartridgeCheck_ShowMessageUntilA(s32 text) {
     do {
         CartridgeCheck_DrawFrame(0);
         CartridgeCheck_DrawMessageWindow(30, 0x20, 260, 52);
-        func_8001AB6C();
-        func_8001A384(4, -1);
+        Font_BeginTranslucentTextRendering();
+        Font_SetActive(4, -1);
         Font_SetLineHeight(20);
         Font_Printf(46, 40, text);
         CartridgeCheck_DrawNextArrow(260, 60);
-        func_8001ABBC();
+        Font_EndTexturedTextRendering();
         BgStage_AdvanceFrame();
     } while (!(gPlayer1Controller->buttonPressed & 0x8000));
     Audio_PlaySystemSound(1);
@@ -284,7 +281,6 @@ extern char* D_88402D80;
 extern char* D_88402D84;
 extern char D_88403228[];
 extern u8 D_8F4B2B30[];
-extern Gfx D_80060398[];
 s32 CartridgeCheck_MoveCursor(s32);
 void CartridgeCheck_DrawPortPanel(s32, s32, s32);
 
@@ -323,7 +319,7 @@ void CartridgeCheck_DrawScreen(void) {
     Ui_DrawGradientPanel(190, 202, 100, 24, &top, &bottom);
     gSPDisplayList(gDisplayListHead++, gUiEnvTintTextureDL);
     Gfx_DrawTextureRgba32(200, 207, 0x10, 14, (u8*)Util_ConvertAddrToVirtAddr((uintptr_t)D_8F4B2B30), 0x10, 0);
-    gSPDisplayList(gDisplayListHead++, D_80060398);
+    gSPDisplayList(gDisplayListHead++, gUiRestoreTextureDL);
     Font_BeginTranslucentTextRendering();
     Font_SetActive(2, -1);
     Font_Printf(220, 208, D_88403228);

@@ -26,7 +26,6 @@ void func_8000B2F4(s32);
 extern Color_RGBA8 D_8900A5C0;
 extern char D_89018460[];
 extern char D_89018468[];
-extern s32 D_800603C0;
 void Font_Printf(s32 x, s32 y, const char* fmt, ...);
 void Ui_DrawTexturedDivider(s32, s32, s32, void*);
 void Ui_FillRectPrimEnvColor(s32, s32, s32, s32, Color_RGBA8, Color_RGBA8);
@@ -38,11 +37,7 @@ extern Gfx D_80060270[];
 extern Color_RGBA8 D_8900A5C4;
 extern Color_RGBA8 D_8900A5C8;
 extern Color_RGBA8 D_8900A5CC;
-s32 func_8002B390(s8*);
-s32 func_8002BC14(s32);
-extern s32 D_800603C0;
 extern Color_RGBA8 D_8900A5BC;
-void func_8001B884(s32, s32, s32, s32, u8*, s32, s32);
 void Font_DrawCharAt(s32 x, s32 y, s32 chr);
 void Font_SetColorForFlags(s32);
 void Ui_DrawRoundedFrame(s32, s32, s32, s32, Color_RGBA8);
@@ -55,10 +50,8 @@ extern u8 D_04002238[];
 extern u8 D_04002340[];
 extern u8 D_04002448[];
 extern char D_89018470[];
-extern s32 D_800603C0;
 extern M2C_UNK D_89018474;
 void Ui_FillRectHighlighted(s32, s32, s32, s32, Color_RGBA8);
-M2C_UNK func_8001AA9C(u8, u8, u8, u8);
 extern Color_RGBA8 D_8900A5D4[];
 extern u8 D_800734A8[];
 void Window_SetRect(s8*, s32, s32, s32, s32);
@@ -72,7 +65,6 @@ extern Color_RGBA8 D_8900A5EC[];
 extern char D_8901848C[];
 char* func_8001FDC8(u8, char*);
 s32 func_80031C24(u8);
-s32 func_80031CC8(u8);
 void Font_SetColorForFlags(s32);
 void ScrollList_Init(s8*, s32, s8*, s32, void*, s32, s32);
 void LabItem_DrawItemCountRow();
@@ -91,7 +83,6 @@ extern u8 D_89017A98[];
 extern s32 D_89019114;
 extern Gfx D_80073408[];
 extern Gfx D_80073438[];
-void Gfx_DrawTextureRgba16(s32, s32, s32, s32, u8*, s32, s32);
 void Font_SetColorForFlags(s32);
 s32 func_8002BC44(s32);
 void Font_Printf(s32 x, s32 y, const char* fmt, ...);
@@ -410,7 +401,7 @@ void LabTerminal_DrawMenuWindow(LabTerminalMenuWindow* win) {
         sp38 = win->window.frame.width - 12;
         Menu_DrawItems(&win->menu, win->window.frame.x + 6, win->window.frame.y + 10, 0xFFEF, (s32)&sp38);
         Font_BeginTranslucentTextRendering();
-        func_8001AA9C(D_800734A8[0], D_800734A8[1], D_800734A8[2], D_800734A8[3]);
+        Gfx_SetEnvColor(D_800734A8[0], D_800734A8[1], D_800734A8[2], D_800734A8[3]);
         Font_SetActive(8, 0);
         Font_SetLineHeight(28);
         Font_Printf(win->window.frame.x + 14, win->window.frame.y + h + 0x10, win->descriptions[win->menu.cursor]);
@@ -434,7 +425,7 @@ s32 LabTerminal_UpdateMenuWindow(LabTerminalMenuWindow* win) {
             return 0;
     }
     if (Menu_UpdateCursor(&win->menu) == 0) {
-        temp_v0 = func_8002BC14(D_800603C0);
+        temp_v0 = Ui_GetSelectionDirection(gPlayer1Controller);
         if (temp_v0 == -1) {
             ret = -1;
         } else if (temp_v0 == 1) {
