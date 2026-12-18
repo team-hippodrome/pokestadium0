@@ -219,7 +219,6 @@ extern u8 D_81152710[];
 extern u8 D_0015AE60[];
 extern u8 D_0015A9B0[];
 extern u8 D_0015AA60[];
-void func_8111016C(void);
 void AudioHeap_InitMainPools(s32);
 void* AudioHeap_Alloc(void*, s32);
 void AudioHeap_InitPool(void*, void*, s32);
@@ -260,7 +259,7 @@ void AudioLoad_Init(void) {
 
     D_811859B0 = 16.713f;
     D_811859B4 = 60;
-    func_8111016C();
+    AudioThread_InitMesgQueues();
 
     for (i = 0; i < 3; i++) {
         D_811859C4[i] = 160;
@@ -438,7 +437,6 @@ void AudioLoad_FinishSlowLoad(AudioSlowLoad* arg0) {
     }
 }
 
-s32 func_8004D1C0(OSMesgQueue*, u32*, s32);
 void AudioLoad_DmaSlowCopy(AudioSlowLoad* arg0, s32 arg1);
 void AudioLoad_DmaSlowCopyUnkMedium(s32 arg0, M2C_UNK arg1, M2C_UNK arg2, M2C_UNK arg3);
 
@@ -459,7 +457,7 @@ void AudioLoad_ProcessSlowLoads(s32 reset_status) {
         load = &D_81180610.slots[i];
         switch (D_81180610.slots[i].state) {
             case 2:
-                func_8004D1C0(&load->msgQueue, NULL, 1);
+                osRecvMesg(&load->msgQueue, NULL, 1);
                 if (reset_status != 0) {
                     load->state = 3;
                     break;
@@ -610,7 +608,6 @@ typedef struct RelocInfo8110EF7C {
     /* 0x14 */ u32 medium2;
 } RelocInfo8110EF7C;
 
-s32 func_8004D1C0(OSMesgQueue*, u32*, s32);
 s32 AudioLoad_TrySyncLoadSampleBank(s32, u32*);
 void AudioLoad_AsyncDma(s8* arg0, u32 arg1);
 void AudioLoad_AsyncDmaUnkMedium(s32 arg0, M2C_UNK arg1, u32 arg2, M2C_UNK arg3);
@@ -639,10 +636,10 @@ void AudioLoad_ProcessAsyncLoad(Entry8110EABC* load, s32 reset_status) {
     if (load->state == 1) {
         load->state = 0;
     } else if (reset_status != 0) {
-        func_8004D1C0(&load->queue, 0, 1);
+        osRecvMesg(&load->queue, 0, 1);
         load->active = 0;
         return;
-    } else if (func_8004D1C0(&load->queue, 0, 0) == -1) {
+    } else if (osRecvMesg(&load->queue, 0, 0) == -1) {
         return;
     }
     if (load->size == 0) {
@@ -897,7 +894,6 @@ void AudioLoad_RelocateFontAndPreloadSamples(s32 font_id, s32 font_data, RelocIn
     }
 }
 
-s32 func_8004D1C0(OSMesgQueue*, u32*, s32);
 /**
  * Finishes queued sample preloads. When the message for a finished DMA arrives,
  * the sample is pointed at its RAM copy (if it still matches the request), and
@@ -915,11 +911,11 @@ s32 AudioLoad_ProcessSamplePreloads(s32 arg0) {
 
     if (D_8118557C > 0) {
         if (arg0 != 0) {
-            func_8004D1C0(&D_811855F8, &preload_index, 0);
+            osRecvMesg(&D_811855F8, &preload_index, 0);
             D_8118557C = 0;
             return 0;
         }
-        if (func_8004D1C0(&D_811855F8, &preload_index, 0) == -1) {
+        if (osRecvMesg(&D_811855F8, &preload_index, 0) == -1) {
             return 0;
         }
 

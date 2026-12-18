@@ -11,7 +11,6 @@
 // Declared here instead of in a header: the callers of these disagree on their types.
 void GbAudio_UpdateFrame();
 
-void GbEmu_BlitWithPixelOp(u16* dst, u16* src, s32 mode, s32 width, s32 height);
 void GbEmu_BlendScrollingLayer(u16* arg0, u16* arg1, s16* arg2, s32 arg3, s32 arg4);
 
 s32 GbPak_VerifyProbeBlock(void *arg0);
@@ -20,17 +19,13 @@ extern GbPakChannel D_811561C8[4];
 extern volatile u8 D_81156475;
 extern volatile u8 D_81156476;
 extern OSMesgQueue D_81156458;
-s32 func_8004CFB0(OSMesgQueue*, s32, s32);
 s32 GbPak_WriteBackDirtySramBlock(s32 arg0);
 u32 osGetCount(void);
-M2C_UNK func_8005C0A0();
 extern s32 D_81156550;
 extern u8 D_8111E308;
-void func_81103C40(s32, u8*, s32, s32, s32);
 extern u8 D_811565A2;
 extern GbEmuState D_81156540;
 extern u8 D_811565A0;
-void func_80058410(void*, void*, s32);
 extern s32 D_81154C48;
 
 void GbEmu_ClearStatusBar(void);
@@ -84,7 +79,6 @@ extern s32 D_81154C48;
 extern u8 D_81154C0F;
 extern u8 D_81154C4F;
 extern GbEmuTask D_81154BF0;
-extern u8* D_800603C0;
 extern u8 D_8112AF3C[];
 extern u8 D_81130024[];
 extern u8 D_811565F0[];
@@ -101,7 +95,6 @@ void Cont_StartReadInputs(void);
 void Cont_ReadInputs(void);
 u8 GbCpu_Run(void*, s32);
 void osInvalDCache(void*, s32);
-void func_811177D0(s32);
 
 /**
  * Runs one frame of the GB Player emulator (Stadium 1's GbEmu_UpdateFrame).
@@ -176,7 +169,7 @@ s32 GbEmu_UpdateFrame(void) {
             Cont_ReadInputs();
             if ((++*timer & 3) == 0) {
                 D_811561C8[D_811565A0].request = 8;
-                func_8004CFB0(&D_81156458, D_811565A0, 1);
+                osSendMesg(&D_81156458, D_811565A0, 1);
             }
             remap_a = (gPlayer1Controller->buttonDown & D_8111E30C) ? 0x1000 : 0;
             remap_b = (gPlayer1Controller->buttonDown & D_8111E310) ? 0x2000 : 0;
@@ -234,7 +227,7 @@ s32 GbEmu_UpdateFrame(void) {
 
     if (GB_RUN->unk_06 != 0) {
         GB_RUN->unk_06 = 0;
-        func_811177D0(0);
+        GbAudio_SetMenuSoundMode(0);
     }
 
     if (status == 0) {
@@ -413,8 +406,8 @@ s32 GbEmu_UpdateFrame(void) {
                             src = D_811565F0; dst = D_81135178;
                             break;
                     }
-                    func_80058410(src, GB_RUN->unk_48 + 0x800, 0xE000);
-                    func_80058410(dst, GB_MEM + 0x27D80, 0x200);
+                    bcopy(src, GB_RUN->unk_48 + 0x800, 0xE000);
+                    bcopy(dst, GB_MEM + 0x27D80, 0x200);
                     GB_MEM[0x1019D] = 1;
                 }
             }
@@ -472,7 +465,7 @@ s32 GbPak_ReidentifyCartridge(void) {
 
     ch->request = 0x80;
     ch->error = 0;
-    func_8004CFB0(&D_81156458, D_811565A0, 1);
+    osSendMesg(&D_81156458, D_811565A0, 1);
     while (D_81156475 != 0) {
     }
 
@@ -497,7 +490,7 @@ s32 GbPak_IsCartridgeInserted(void) {
 
     ch->status = 0;
     ch->request = 8;
-    func_8004CFB0(&D_81156458, idx, 1);
+    osSendMesg(&D_81156458, idx, 1);
     while (D_81156475 != 0) {
     }
     return D_811561C8[D_811565A0].status & 0x80;
@@ -651,16 +644,16 @@ void GbEmu_DrawTransferAnimation(s32 addr, s32 frame) {
     s32 i;
 
     for (i = 0; i < 6; i++) {
-        func_81103C40(addr, (u8*)&D_81129AB8[frame * 0x28], 0, 8, 5);
+        GbEmu_BlitWithPixelOp(addr, (u8*)&D_81129AB8[frame * 0x28], 0, 8, 5);
         addr += 0x10;
     }
-    func_81103C40(addr, (u8*)&D_8112A138[frame * 0x40], 0, 8, 8);
+    GbEmu_BlitWithPixelOp(addr, (u8*)&D_8112A138[frame * 0x40], 0, 8, 8);
     addr += 0x1406;
     for (i = 0; i < 5; i++) {
-        func_81103C40(addr, (u8*)&D_81129238[frame * 0x40], 0, 8, 8);
+        GbEmu_BlitWithPixelOp(addr, (u8*)&D_81129238[frame * 0x40], 0, 8, 8);
         addr += 0x1400;
     }
-    func_81103C40(addr, (u8*)&D_811296B8[frame * 0x40], 0, 8, 8);
+    GbEmu_BlitWithPixelOp(addr, (u8*)&D_811296B8[frame * 0x40], 0, 8, 8);
     addr += 0x10;
     switch (D_811565E1) {
         case 1:
@@ -677,16 +670,16 @@ void GbEmu_DrawTransferAnimation(s32 addr, s32 frame) {
             break;
     }
     for (; i > 0; i--) {
-        func_81103C40(addr + 0x780, (u8*)&D_81129AB8[frame * 0x28], 0, 8, 5);
+        GbEmu_BlitWithPixelOp(addr + 0x780, (u8*)&D_81129AB8[frame * 0x28], 0, 8, 5);
         addr += 0x10;
     }
-    func_81103C40(addr, (u8*)&D_81129D38[frame * 0x40], 0, 8, 8);
+    GbEmu_BlitWithPixelOp(addr, (u8*)&D_81129D38[frame * 0x40], 0, 8, 8);
     addr -= 0x13FA;
-    func_81103C40(addr, (u8*)&D_8112A538[frame * 0x40], 0, 8, 8);
+    GbEmu_BlitWithPixelOp(addr, (u8*)&D_8112A538[frame * 0x40], 0, 8, 8);
     addr -= 0x1400;
-    func_81103C40(addr, (u8*)&D_8112A538[frame * 0x40], 0, 8, 8);
+    GbEmu_BlitWithPixelOp(addr, (u8*)&D_8112A538[frame * 0x40], 0, 8, 8);
     addr -= 0x1400;
-    func_81103C40(addr, (u8*)D_81129638, 0, 8, 8);
+    GbEmu_BlitWithPixelOp(addr, (u8*)D_81129638, 0, 8, 8);
 }
 
 extern s32 D_811565C0;
@@ -711,7 +704,6 @@ extern u8 D_8112A938[];
 void GbEmu_DrawTextCommands(u16*, u8*);
 void GbEmu_DrawFramedPanel(u16* arg0);
 u32 osGetCount(void);
-M2C_UNK func_8005C0A0();
 /**
  * Draws the cartridge loading screen: the background, the six party icons in framed panels, the
  * Game Boy for `port` and the cartridge picture for `version`, then starts the cable animation.
@@ -802,7 +794,7 @@ void GbEmu_DrawLoadingScreen(u16* dst, u8 (*party_icons)[0xC80], s32 port, s32 v
 
     D_811565E1 = port;
     GbEmu_DrawTransferAnimation(D_811565C4 + 0x87BA, 0);
-    func_8005C0A0();
+    osWritebackDCacheAll();
     D_811565E0 = 0;
     D_811565D8 = 0x800000;
     D_811565C8 = osGetCount();
@@ -874,6 +866,6 @@ void GbEmu_AnimateLoadingScreen(void) {
             D_811565CC = 0;
         }
         GbEmu_BlendScrollingLayer(D_811565D4, D_811565D0, (s16*)(D_811565C0 + 0x20A80), 0xF, D_811565CC);
-        func_8005C0A0();
+        osWritebackDCacheAll();
     }
 }

@@ -20,8 +20,6 @@ extern volatile s32 D_811859D4;
 #include "m2c_macros.h"
 
 u32 AudioHeap_AllocZeroed(AudioAllocPool* arg0, s32 arg1);
-s32 AudioHeap_Alloc(AudioAllocPool* arg0, s32 arg1);
-void AudioHeap_InitPool(AudioAllocPool* arg0, s32 arg1, s32 arg2);
 
 extern u8 D_81184654[1];
 extern u8 D_81184655[1];
@@ -38,24 +36,17 @@ extern s32 D_811858E8;
 M2C_UNK AudioSeq_SequencePlayerDisable(M2C_UNK *);                   /* extern */
 extern s8 D_81184668;
 extern s16 D_811858CC;
-M2C_UNK func_811098C0(M2C_UNK *, s32, s32);
 extern M2C_UNK D_81184290;
 extern M2C_UNK D_811842B0;
 extern u8 D_81186270[];
 extern s32 D_811526FC;
 extern s32 D_811842A0;
-s32 func_81109868(M2C_UNK *, s32);                  /* extern */
-M2C_UNK func_811098C0(M2C_UNK *, s32, s32);         /* extern */
 extern M2C_UNK D_81184290;
 extern M2C_UNK D_811842C0;
 extern M2C_UNK D_811842F0;
-s32 func_81109868(M2C_UNK *, s32);                  /* extern */
-M2C_UNK func_811098C0(M2C_UNK *, s32, s32);         /* extern */
 extern M2C_UNK D_811842F0;
 extern M2C_UNK D_81184300;
 extern M2C_UNK D_81184310;
-s32 func_81109868(M2C_UNK *, s32);                  /* extern */
-M2C_UNK func_811098C0(M2C_UNK *, s32, s32);         /* extern */
 extern M2C_UNK D_81184300;
 extern M2C_UNK D_81184320;
 extern M2C_UNK D_81184324;
@@ -63,8 +54,6 @@ extern M2C_UNK D_81184380;
 extern M2C_UNK D_81184384;
 extern M2C_UNK D_811843E0;
 extern M2C_UNK D_811843E4;
-s32 func_81109868(M2C_UNK *, s32);                  /* extern */
-M2C_UNK func_811098C0(M2C_UNK *, s32, s32);         /* extern */
 extern M2C_UNK D_81184310;
 extern M2C_UNK D_81184340;
 extern M2C_UNK D_81184344;
@@ -104,7 +93,6 @@ extern s32 D_8118557C;
 void AudioLoad_InitSampleDmaBuffers(s32);
 void AudioSeq_ResetSequencePlayer(s32);
 s32 func_80058100(s32);
-void func_8005C0A0(void);
 void AudioLoad_LoadPermanentSamples(void);
 void AudioPlayback_InitNoteFreeList(void);
 void AudioPlayback_NoteInitAll(void);
@@ -145,7 +133,7 @@ s32 AudioHeap_AllocPermanent(s32 x, s32 y, s32 size) {
     UNUSED s32 pad; // FAKE: stack padding
     s32 index = D_81184440.pool.numEntries;
 
-    D_81184440.entries[index].ramAddr = func_81109868((M2C_UNK*)&D_81184440, size);
+    D_81184440.entries[index].ramAddr = AudioHeap_Alloc((M2C_UNK*)&D_81184440, size);
     if (D_81184440.entries[index].ramAddr == 0) {
         return 0;
     }
@@ -198,8 +186,6 @@ s32 AudioHeap_AllocPersistentSampleCache(s32 arg0, s32 arg1, s32 arg2, s8 arg3) 
     return 0;
 }
 
-s32 func_81109868(M2C_UNK *, s32);                  /* extern */
-M2C_UNK func_811098C0(M2C_UNK *, s32, s32);         /* extern */
 extern M2C_UNK D_81184300;
 extern M2C_UNK D_81184310;
 extern M2C_UNK D_811845D0;
@@ -241,17 +227,17 @@ void AudioHeap_InitSampleCaches(s32 arg0, s32 arg1) {
     s32 temp_v0;
     s32 temp_v0_2;
 
-    temp_v0 = func_81109868(&D_81184300, arg0);
+    temp_v0 = AudioHeap_Alloc(&D_81184300, arg0);
     if (temp_v0 == 0) {
         D_811845D8 = 0;
     } else {
-        func_811098C0(&D_811845D0, temp_v0, arg0);
+        AudioHeap_InitPool(&D_811845D0, temp_v0, arg0);
     }
-    temp_v0_2 = func_81109868(&D_81184310, arg1);
+    temp_v0_2 = AudioHeap_Alloc(&D_81184310, arg1);
     if (temp_v0_2 == 0) {
         D_81184600 = 0;
     } else {
-        func_811098C0((M2C_UNK*)&D_811845F8, temp_v0_2, arg1);
+        AudioHeap_InitPool((M2C_UNK*)&D_811845F8, temp_v0_2, arg1);
     }
     D_811845F4 = 0;
     D_8118461C = 0;
@@ -283,12 +269,12 @@ SampleCacheEntry8110BA8C* AudioHeap_AllocTemporarySampleCacheEntry(u32 size) {
 
     cache = &D_811845F8;
     alloc_before = cache->curRamAddr;
-    mem = (void*)func_81109868((M2C_UNK*)cache, size);
+    mem = (void*)AudioHeap_Alloc((M2C_UNK*)cache, size);
     if (mem == NULL) {
         u8* old = cache->curRamAddr;
 
         cache->curRamAddr = cache->startRamAddr;
-        mem = (void*)func_81109868((M2C_UNK*)cache, size);
+        mem = (void*)AudioHeap_Alloc((M2C_UNK*)cache, size);
         if (mem == NULL) {
             cache->curRamAddr = old;
             return NULL;
@@ -433,7 +419,6 @@ void AudioHeap_UnapplySampleCache(u8* arg0, SampleMedium8110D4E0* arg1) {
     }
 }
 
-s32 func_81109868(M2C_UNK *, s32);                  /* extern */
 /**
  * Takes `arg0` bytes from the persistent sample cache.
  * Corresponds to OoT AudioHeap_AllocPersistentSampleCacheEntry (original name
@@ -448,7 +433,7 @@ s8 *AudioHeap_AllocPersistentSampleCacheEntry(s32 arg0)
   s8 *temp_v0;
   s32 *new_var; // FAKE: permuter temp
   new_var = (s32 *) (&D_811845F4); // FAKE: permuter temp
-  temp_v0_2 = func_81109868(&(*((s8 *) (&D_811845D0))), arg0); // FAKE: decomp slop, raw pointer casts stand in for struct fields
+  temp_v0_2 = AudioHeap_Alloc(&(*((s8 *) (&D_811845D0))), arg0); // FAKE: decomp slop, raw pointer casts stand in for struct fields
   if (temp_v0_2 == 0)
   {
     return 0;
@@ -671,13 +656,13 @@ void AudioLoad_InitSampleDmaBuffers(s32 num_notes) {
     s32 i;
 
     D_811858E0 = 0xA0;
-    D_81185688 = (SampleDma8110C1C0*)func_81109868(&D_811842C0, 4 * D_811858E8 * sizeof(SampleDma8110C1C0) * D_811858B8.specUnk4);
+    D_81185688 = (SampleDma8110C1C0*)AudioHeap_Alloc(&D_811842C0, 4 * D_811858E8 * sizeof(SampleDma8110C1C0) * D_811858B8.specUnk4);
     for (i = 0; i < 3 * D_811858E8 * D_811858B8.specUnk4; i++) {
-        if ((D_81185688[D_8118568C].ramAddr = (u8*)func_81109868(&D_811842C0, D_811858E0)) == NULL) {
+        if ((D_81185688[D_8118568C].ramAddr = (u8*)AudioHeap_Alloc(&D_811842C0, D_811858E0)) == NULL) {
             if (D_811842A0 == 0) {
                 break;
             }
-            if ((D_81185688[D_8118568C].ramAddr = (u8*)func_81109868((M2C_UNK*)&D_811842A0, D_811858E0)) == NULL) {
+            if ((D_81185688[D_8118568C].ramAddr = (u8*)AudioHeap_Alloc((M2C_UNK*)&D_811842A0, D_811858E0)) == NULL) {
                 break;
             }
         }
@@ -704,11 +689,11 @@ void AudioLoad_InitSampleDmaBuffers(s32 num_notes) {
     D_811858E0 = 0xA0;
 
     for (i = 0; i < D_811858E8; i++) {
-        if ((D_81185688[D_8118568C].ramAddr = (u8*)func_81109868(&D_811842C0, D_811858E0)) == NULL) {
+        if ((D_81185688[D_8118568C].ramAddr = (u8*)AudioHeap_Alloc(&D_811842C0, D_811858E0)) == NULL) {
             if (D_811842A0 == 0) {
                 break;
             }
-            if ((D_81185688[D_8118568C].ramAddr = (u8*)func_81109868((M2C_UNK*)&D_811842A0, D_811858E0)) == NULL) {
+            if ((D_81185688[D_8118568C].ramAddr = (u8*)AudioHeap_Alloc((M2C_UNK*)&D_811842A0, D_811858E0)) == NULL) {
                 break;
             }
         }
@@ -995,7 +980,6 @@ s32 AudioLoad_SyncLoadInstrument(s32 arg0, s32 arg1, s32 arg2) {
     }
 }
 
-M2C_UNK func_8004CFB0(s32, M2C_UNK, M2C_UNK);       /* extern */
 s32 AudioLoad_GetRealTableIndex(M2C_UNK, s32);                    /* extern */
 s32 AudioLoad_AsyncLoadInner(M2C_UNK, s32, s32, s32, s32);     /* extern */
 
@@ -1010,7 +994,7 @@ s32 AudioLoad_AsyncLoadInner(M2C_UNK, s32, s32, s32, s32);     /* extern */
  */
 void AudioLoad_AsyncLoadSampleBank(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     if (AudioLoad_AsyncLoadInner(2, AudioLoad_GetRealTableIndex(2, arg0), arg1, arg2, arg3) == 0) {
-        func_8004CFB0(arg3, 0, 0);
+        osSendMesg(arg3, 0, 0);
     }
 }
 
@@ -1520,8 +1504,6 @@ extern s8 D_81137C1C[];
 extern s8 D_81137C28[];
 extern u8 D_81185650[];
 extern u8 D_81185670[];
-void func_80056730(s32, u32);
-void func_8004D1C0(void*, s32, s32);
 s32 AudioLoad_Dma();
 /**
  * Copies `arg2` bytes (rounded up to 16) from ROM `arg0` to RAM `arg1` in 1 KB DMA chunks and waits for each.
@@ -1533,20 +1515,20 @@ s32 AudioLoad_Dma();
 void AudioLoad_SyncDma(s32 arg0, s32 arg1, u32 arg2, s32 arg3) {
 
     arg2 = (arg2 + 0xF) & ~0xF;
-    func_80056730(arg1, arg2);
+    osInvalDCache(arg1, arg2);
     while (TRUE) {
         if (arg2 < 0x400) {
             break;
         }
         AudioLoad_Dma(D_81185670, 1, 0, arg0, arg1, 0x400, D_81185650, arg3, D_81137C1C);
-        func_8004D1C0(D_81185650, 0, 1);
+        osRecvMesg(D_81185650, 0, 1);
         arg2 -= 0x400;
         arg0 += 0x400;
         arg1 += 0x400;
     }
     if (arg2 != 0) {
         AudioLoad_Dma(D_81185670, 1, 0, arg0, arg1, arg2, D_81185650, arg3, D_81137C28);
-        func_8004D1C0(D_81185650, 0, 1);
+        osRecvMesg(D_81185650, 0, 1);
     }
 }
 

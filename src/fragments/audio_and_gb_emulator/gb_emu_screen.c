@@ -3,14 +3,10 @@
 #include "global.h"
 #include "audio_and_gb_emulator.h"
 
-void func_811177D0(s32);
 void GbEmu_PauseEmulation(void);
-void func_80052DC0(s32);
-void func_81104B88(OSTime);
+void GbEmu_Delay(OSTime);
 void osViSetXScale(f32);
-void func_80057470(s32);
 void func_80008014(s32, s32, s32);
-void func_8004FD20(s32, s32);
 extern s8* D_81154C30[];
 extern s32 D_81154C3C;
 /**
@@ -20,14 +16,14 @@ extern s32 D_81154C3C;
  * Transfer Pak; called from GbEmu_Init.
  */
 void GbEmu_PauseAndBlankScreen(void) {
-    func_811177D0(0);
+    GbAudio_SetMenuSoundMode(0);
     GbEmu_PauseEmulation();
-    func_80052DC0(1);
-    func_81104B88(20);
+    osViBlack(1);
+    GbEmu_Delay(20);
     osViSetXScale(1.0f);
-    func_80057470(*(s32*)(D_81154C30[D_81154C3C] + 8));
+    osViSwapBuffer(*(s32*)(D_81154C30[D_81154C3C] + 8));
     func_80008014(*(s32*)(D_81154C30[D_81154C3C] + 8), 0x140, 0x10);
-    func_8004FD20(*(s32*)(D_81154C30[D_81154C3C] + 8), 0x25800);
+    bzero(*(s32*)(D_81154C30[D_81154C3C] + 8), 0x25800);
 }
 
 extern u8 D_8111E318[];
@@ -40,7 +36,6 @@ extern u8 D_8111E3A8[];
 extern u8 D_8111E3CC[];
 extern u8 D_8111E3E0[];
 void GbEmu_DrawTextCommands(s8* arg0, u8* arg1);
-s32 func_81103C40(s32, s32*, s32, s32, s32);
 extern s32 D_8111C568;
 /**
  * Draws the GB Player menu (メニュー, "Menu") over the GB screen: ゲームをつづける ("Continue game"),
@@ -55,9 +50,9 @@ void GbEmu_DrawPauseMenu(s8* fb, u8 cursor) {
     fb += 0x787C;
     GbEmu_DrawTextCommands(fb, D_8111E318);
     for (i = 0; i != 0x140; i += 0x20) {
-        func_81103C40((s32)(fb + 0xC806 + i), &D_8111C4F0, 0, 0xC, 5);
+        GbEmu_BlitWithPixelOp((s32)(fb + 0xC806 + i), &D_8111C4F0, 0, 0xC, 5);
     }
-    func_81103C40((s32)(fb + (cursor & 3) * 0x2D00 + 0x4618), &D_8111C568, 0, 0x10, 0xA);
+    GbEmu_BlitWithPixelOp((s32)(fb + (cursor & 3) * 0x2D00 + 0x4618), &D_8111C568, 0, 0x10, 0xA);
     D_8111E324[4] = 0xA;
     D_8111E364[4] = 0xA;
     D_8111E3CC[4] = 0xA;
@@ -98,7 +93,6 @@ s32* GbEmu_GetButtonIcon(s32 index) {
 }
 
 s32* GbEmu_GetButtonIcon(s32);
-s32 func_81103C40(s32, s32*, s32, s32, s32);
 extern s32 D_8111DFA8;
 
 /*
@@ -107,9 +101,9 @@ extern s32 D_8111DFA8;
  * GbEmu_DrawButtonChoices
  *
  * arg0 is treated as a plain address and offsets are added to it in bytes.
- * Calls func_81103C40 once with (arg0 + (arg1 & 7) * 0x24, &D_8111DFA8, 0,
+ * Calls GbEmu_BlitWithPixelOp once with (arg0 + (arg1 & 7) * 0x24, &D_8111DFA8, 0,
  * 0x18, 0x12), then five more times with (arg0 + 0x786 + n * 0x24,
- * GbEmu_GetButtonIcon(n), 0, 0x10, 0xC) for n = 0..4. What func_81103C40 and
+ * GbEmu_GetButtonIcon(n), 0, 0x10, 0xC) for n = 0..4. What GbEmu_BlitWithPixelOp and
  * GbEmu_GetButtonIcon do, and what arg0 points to, is not established from this
  * function.
  *
@@ -125,12 +119,12 @@ void GbEmu_DrawButtonChoices(s32 fb, s32 cursor) {
     s32 p;
 
     i = cursor & 7;
-    func_81103C40(fb + i * 0x24, &D_8111DFA8, 0, 0x18, 0x12);
+    GbEmu_BlitWithPixelOp(fb + i * 0x24, &D_8111DFA8, 0, 0x18, 0x12);
     if (i) {  // karodo
     }
     p = fb + 0x786;
     for (i = 0; i != 5; i++) {
-        func_81103C40(p, GbEmu_GetButtonIcon(i), 0, 0x10, 0xC);
+        GbEmu_BlitWithPixelOp(p, GbEmu_GetButtonIcon(i), 0, 0x10, 0xC);
         p += 0x24;
     }
 }
@@ -177,7 +171,7 @@ void GbEmu_DrawButtonConfig(s32 screen, s32 cursor, s32 slide) {
     if (D_8111E308 == 0) {
         fb = screen - 0x4B00;
     } else {
-        func_81103C40(screen + 0xF22, &D_8111D3A8, 0, 0x10, 0xC);
+        GbEmu_BlitWithPixelOp(screen + 0xF22, &D_8111D3A8, 0, 0x10, 0xC);
         GbEmu_DrawTextCommands((s8*)screen, D_8111E40C);
         if (D_8111E308 == 1) {
             GbEmu_DrawTextCommands((s8*)screen, D_8111E454);
@@ -187,9 +181,9 @@ void GbEmu_DrawButtonConfig(s32 screen, s32 cursor, s32 slide) {
     }
     GbEmu_DrawTextCommands((s8*)fb, D_8111E4A0);
     GbEmu_DrawTextCommands((s8*)fb, D_8111E4AC);
-    func_81103C40(fb + 0x138AE, &D_8111CDA8, 0, 0x10, 0xC);
+    GbEmu_BlitWithPixelOp(fb + 0x138AE, &D_8111CDA8, 0, 0x10, 0xC);
     fb += 0xBB80;
-    func_81103C40(fb, &D_8111C6A8, 0, 8, 8);
+    GbEmu_BlitWithPixelOp(fb, &D_8111C6A8, 0, 8, 8);
     for (i = 0; i < 18; i++) {
         r = fb; // FAKE
         if (i == 1) {
@@ -197,19 +191,19 @@ void GbEmu_DrawButtonConfig(s32 screen, s32 cursor, s32 slide) {
         }
         j = i * 0x10 + r + 0x10;
         r = 0; // FAKE
-        func_81103C40(j, &D_8111C728, 0, 8, 8);
+        GbEmu_BlitWithPixelOp(j, &D_8111C728, 0, 8, 8);
         j += 0x10;
     }
-    func_81103C40(j, &D_8111C7A8, 0, 8, 8);
+    GbEmu_BlitWithPixelOp(j, &D_8111C7A8, 0, 8, 8);
     for (j = 0, q = fb + 0x1400, r = fb + 0x1530; j < 0x7800; j += 0x1400, q += 0x1400, r += 0x1400) {
-        func_81103C40(q, &D_8111C828, 0, 8, 8);
-        func_81103C40(r, &D_8111C8A8, 0, 8, 8);
+        GbEmu_BlitWithPixelOp(q, &D_8111C828, 0, 8, 8);
+        GbEmu_BlitWithPixelOp(r, &D_8111C8A8, 0, 8, 8);
     }
-    func_81103C40(q, &D_8111C928, 0, 8, 8);
-    func_81103C40(r, &D_8111CA28, 0, 8, 8);
+    GbEmu_BlitWithPixelOp(q, &D_8111C928, 0, 8, 8);
+    GbEmu_BlitWithPixelOp(r, &D_8111CA28, 0, 8, 8);
     for (j = 0, q = fb + 0x8C10; j != 0x120; j += 0x10, q += 0x10) {
         if (j && j && j) {} // FAKE
-        func_81103C40(q, &D_8111C9A8, 0, 8, 8);
+        GbEmu_BlitWithPixelOp(q, &D_8111C9A8, 0, 8, 8);
     }
     fb -= 0xBB80;
     q = 0x2D;
@@ -222,7 +216,7 @@ void GbEmu_DrawButtonConfig(s32 screen, s32 cursor, s32 slide) {
                 GbEmu_DrawButtonChoices(fb + 0xFF76, cursor);
             }
         } else {
-            func_81103C40(fb + 0x10BA8, &D_8111C568, 0, 0x10, 0xA);
+            GbEmu_BlitWithPixelOp(fb + 0x10BA8, &D_8111C568, 0, 0x10, 0xA);
             j = 3;
         }
     } else if (slide != 0) {
@@ -232,27 +226,26 @@ void GbEmu_DrawButtonConfig(s32 screen, s32 cursor, s32 slide) {
             GbEmu_DrawButtonChoices(fb + 0xCAF6, cursor);
         }
     } else {
-        func_81103C40(fb + 0xD728, &D_8111C568, 0, 0x10, 0xA);
+        GbEmu_BlitWithPixelOp(fb + 0xD728, &D_8111C568, 0, 0x10, 0xA);
         j = 3;
     }
     i = fb + q * 2;
     q = 0; // FAKE
-    func_81103C40(i + 0xD200, &D_8111DBE8, 0, 0x18, 0xC);
-    func_81103C40(i + 0xD236, &D_8111DE28, 0, 0x10, 0xC);
+    GbEmu_BlitWithPixelOp(i + 0xD200, &D_8111DBE8, 0, 0x18, 0xC);
+    GbEmu_BlitWithPixelOp(i + 0xD236, &D_8111DE28, 0, 0x10, 0xC);
     i = fb + r * 2;
-    func_81103C40(i + 0x10680, &D_8111D9A8, 0, 0x18, 0xC);
-    func_81103C40(i + 0x106BA, &D_8111DE28, 0, 0x10, 0xC);
+    GbEmu_BlitWithPixelOp(i + 0x10680, &D_8111D9A8, 0, 0x18, 0xC);
+    GbEmu_BlitWithPixelOp(i + 0x106BA, &D_8111DE28, 0, 0x10, 0xC);
     if (j & 1) {
-        func_81103C40(fb + 0xD2C4, GbEmu_GetButtonIcon(D_8111E314[0]), 0, 0x10, 0xC);
+        GbEmu_BlitWithPixelOp(fb + 0xD2C4, GbEmu_GetButtonIcon(D_8111E314[0]), 0, 0x10, 0xC);
     }
     if (j & 2) {
-        func_81103C40(fb + 0x10744, GbEmu_GetButtonIcon(D_8111E314[1]), 0, 0x10, 0xC);
+        GbEmu_BlitWithPixelOp(fb + 0x10744, GbEmu_GetButtonIcon(D_8111E314[1]), 0, 0x10, 0xC);
     }
 }
 
 void GbEmu_DrawPauseMenu(s8* arg0, u8 arg1);
 void GbEmu_DrawTextCommands(s8* arg0, u8* arg1);
-s32 func_81103C40(s32, s32*, s32, s32, s32);
 extern u8 D_8111E4BC[];
 extern s32 D_8111C568;
 
@@ -268,7 +261,7 @@ void GbEmu_DrawQuitConfirm(s8* fb, s32 no) {
     D_8111E4BC[no ? 4 : 0xC] = 8;
     D_8111E4BC[no ? 0xC : 4] = 0xA;
     GbEmu_DrawTextCommands(fb, D_8111E4BC);
-    func_81103C40((s32)&((u16*)(fb + 0x13B00))[no ? 0xE : 0x45], &D_8111C568, 0, 0x10, 0xA);
+    GbEmu_BlitWithPixelOp((s32)&((u16*)(fb + 0x13B00))[no ? 0xE : 0x45], &D_8111C568, 0, 0x10, 0xA);
 }
 
 typedef struct GbPlayerTask {
@@ -311,13 +304,11 @@ void func_80003824(s32, u8*, u8*, s32);
 void func_800093E0(u8*, u8*);
 s32 func_80025BD8(void);
 void func_800535A0(u8*);
-void func_800567E0(u8*, u8*, s32);
 void func_80058FB0(s32);
 void GbPak_StartIoThread(s32, s32, u8*);
 s32 GbEmu_LoadCartridge(s32, s32, s32, s32, s8*);
 void AudioLoad_Init(void);
-void func_811171DC(void);
-void func_81117288(s32);
+void GbApu_Reset(s32);
 /**
  * GB Player entry: allocates both framebuffers and the emulator heap, decompresses the emulator
  * data, inits the sound driver, the GB APU and the video mode, starts the Transfer Pak I/O thread
@@ -339,11 +330,11 @@ void GbEmu_Init(s8* params) {
     D_81154C3C = 0;
     AudioLoad_Init();
     func_80003824(D_81154C38, D_000DA9B0, D_0015A9B0, 0);
-    func_81117288(D_81154C38);
+    GbApu_Reset(D_81154C38);
     D_81154C38 = (D_81154C38 + (u32) D_0015A9B0) - (u32) D_000DA9B0;
-    func_811171DC();
-    func_800567E0(D_81154B24, (u8*)D_81154B20, 1);
-    func_800567E0(D_81154B8C, D_81154B88, 1);
+    GbApu_ResetChannels();
+    osCreateMesgQueue(D_81154B24, (u8*)D_81154B20, 1);
+    osCreateMesgQueue(D_81154B8C, D_81154B88, 1);
     func_800535A0(D_80077F40);
     func_80058FB0(0x2A);
     func_80058FB0(0x80);
@@ -385,7 +376,7 @@ void GbEmu_Init(s8* params) {
 }
 
 extern s16 D_800AA148;
-extern u8* D_800603C0;
+extern Controller* gPlayer1Controller;
 extern u8 D_81154BF0[];
 extern u8 D_811565A0;
 extern u8 D_811565A1;
@@ -399,7 +390,6 @@ s32 GbPak_HasUnsavedSramBlocks(void);
 void GbEmu_BlackScreenAndFail(s32);
 void func_80004F34(void*, s32);
 void GbEmu_ClearStatusBar(void);
-void func_811177DC(s32);
 void Cont_StartReadInputs(void);
 void Cont_ReadInputs(void);
 s32 GbPak_CheckConnectionBlocking(void);
@@ -487,8 +477,8 @@ void GbEmu_RunFrame(s8* params) {
                 GbEmu_ClearStatusBar();
                 D_81154C4D = 3;
                 D_81154C50 = 15;
-                func_811177D0(1);
-                func_811177DC(1);
+                GbAudio_SetMenuSoundMode(1);
+                GbAudio_PlayMenuSound(1);
             }
             break;
 
@@ -520,7 +510,7 @@ void GbEmu_RunFrame(s8* params) {
             keep = 1;
             if (D_81154C51 & 4) {
                 sel = D_81154C51 & 3;
-                if (*(u16*)(D_800603C0 + 6) == 0) {
+                if (gPlayer1Controller->buttonDown == 0) {
                     if (sel == 0) {
                         D_8111E30C = (D_8111E314[0] == 1)   ? 0x20
                                      : (D_8111E314[0] == 2) ? 0x10
@@ -534,8 +524,8 @@ void GbEmu_RunFrame(s8* params) {
                                                             : 0x20;
                         D_81154C40 = 0;
                         D_81154C4D = 2;
-                        func_811177DC(1);
-                        func_811177D0(0);
+                        GbAudio_PlayMenuSound(1);
+                        GbAudio_SetMenuSoundMode(0);
                         GbEmu_DrawStatusBar();
                         keep = 0;
                     } else if (sel == 1) {
@@ -548,10 +538,10 @@ void GbEmu_RunFrame(s8* params) {
                     }
                 }
             } else {
-                sel = *(u16*)(D_800603C0 + 8);
+                sel = gPlayer1Controller->buttonPressed;
                 if (sel & 0xC00) {
-                    func_811177DC(7);
-                    if (*(u16*)(D_800603C0 + 8) & 0x400) {
+                    GbAudio_PlayMenuSound(7);
+                    if (gPlayer1Controller->buttonPressed & 0x400) {
                         if ((D_81154C51 & 3) >= 2) {
                             D_81154C51 &= 0xFC;
                         } else {
@@ -564,16 +554,16 @@ void GbEmu_RunFrame(s8* params) {
                             D_81154C51 = (D_81154C51 & 0xFC) + 2;
                         }
                     }
-                } else if (!(*(u16*)(D_800603C0 + 6) & 8) && (sel & 0xD000)) {
+                } else if (!(gPlayer1Controller->buttonDown & 8) && (sel & 0xD000)) {
                     if (sel & 0x4000) {
                         D_81154C51 = 4;
                     } else {
                         D_81154C51 |= 4;
                         if (D_81154C51 != 4) {
                             if (D_81154C51 == 5) {
-                                func_811177DC(2);
+                                GbAudio_PlayMenuSound(2);
                             } else {
-                                func_811177DC(6);
+                                GbAudio_PlayMenuSound(6);
                             }
                         }
                     }
@@ -593,7 +583,7 @@ void GbEmu_RunFrame(s8* params) {
         GbPak_StopIoThread(1 << D_811565A0);
         osViBlack(1);
         GbAudio_RampToSilence();
-        func_81104B88(20);
+        GbEmu_Delay(20);
         GbEmu_ClearStatusBar();
         osWritebackDCacheAll();
         task = &D_81154B20[D_81154C3C ^ 1];
@@ -634,17 +624,17 @@ void GbEmu_RunFrame(s8* params) {
             if (GbPak_CheckConnectionBlocking() != 0) {
                 goto error;
             }
-            sel = *(u16*)(D_800603C0 + 8);
+            sel = gPlayer1Controller->buttonPressed;
             if (sel & 0xC00) {
-                func_811177DC(7);
+                GbAudio_PlayMenuSound(7);
                 D_81154C52 ^= 8;
             } else if (sel & 0x8000) {
-                func_811177DC(6);
+                GbAudio_PlayMenuSound(6);
                 D_81154C4D = 8;
                 D_81154C54 = 0;
                 D_81154C52 = (D_8111E314[(D_81154C52 & 8) ? 1 : 0] & 7) | (D_81154C52 & 0xF8);
             } else if (sel & 0x4000) {
-                func_811177DC(8);
+                GbAudio_PlayMenuSound(8);
                 D_81154C4D = 4;
             } else {
                 switch (sel) {
@@ -664,10 +654,10 @@ void GbEmu_RunFrame(s8* params) {
                         sel = 4;
                     set7:
                         if (sel == D_8111E314[(D_81154C52 & 8) ? 0 : 1]) {
-                            func_811177DC(3);
+                            GbAudio_PlayMenuSound(3);
                         } else {
                             D_8111E314[(D_81154C52 & 8) ? 1 : 0] = sel;
-                            func_811177DC(6);
+                            GbAudio_PlayMenuSound(6);
                         }
                         break;
                 }
@@ -694,13 +684,13 @@ void GbEmu_RunFrame(s8* params) {
             if (GbPak_CheckConnectionBlocking() != 0) {
                 goto error;
             }
-            sel = *(u16*)(D_800603C0 + 8);
+            sel = gPlayer1Controller->buttonPressed;
             if (sel & 0x4000) {
                 D_81154C4D = 10;
-                func_811177DC(8);
+                GbAudio_PlayMenuSound(8);
             } else if (sel & 0x300) {
-                func_811177DC(5);
-                if (*(u16*)(D_800603C0 + 8) & 0x200) {
+                GbAudio_PlayMenuSound(5);
+                if (gPlayer1Controller->buttonPressed & 0x200) {
                     if (D_81154C52 & 7) {
                         D_81154C52--;
                         goto call9;
@@ -710,9 +700,9 @@ void GbEmu_RunFrame(s8* params) {
                 }
             } else if (sel & 0x8000) {
                 if ((D_81154C52 & 7) == D_8111E314[(D_81154C52 & 8) ? 0 : 1]) {
-                    func_811177DC(3);
+                    GbAudio_PlayMenuSound(3);
                 } else {
-                    func_811177DC(6);
+                    GbAudio_PlayMenuSound(6);
                     D_8111E314[(D_81154C52 & 8) ? 1 : 0] = D_81154C52 & 7;
                     D_81154C4D = 10;
                 }
@@ -734,11 +724,11 @@ void GbEmu_RunFrame(s8* params) {
                         sel = 4;
                     set9:
                         if (sel == D_8111E314[(D_81154C52 & 8) ? 0 : 1]) {
-                            func_811177DC(3);
+                            GbAudio_PlayMenuSound(3);
                         } else {
                             D_8111E314[(D_81154C52 & 8) ? 1 : 0] = sel;
                             D_81154C4D = 10;
-                            func_811177DC(6);
+                            GbAudio_PlayMenuSound(6);
                         }
                         break;
                 }
@@ -767,17 +757,17 @@ void GbEmu_RunFrame(s8* params) {
             }
             GbEmu_DrawQuitConfirm(*(s8**)(D_81154C30[D_81154C3C] + 8), D_81154C51 & 1);
             if (!(D_81154C51 & 2)) {
-                sel = *(u16*)(D_800603C0 + 8);
+                sel = gPlayer1Controller->buttonPressed;
                 if (sel & 0x4000) {
-                    func_811177DC(8);
+                    GbAudio_PlayMenuSound(8);
                 back4:
                     D_81154C4D = 4;
                     D_81154C51 = 0;
                 } else if (sel & 0x300) {
-                    func_811177DC(5);
+                    GbAudio_PlayMenuSound(5);
                     D_81154C51 ^= 1;
                 } else if (sel & 0x9000) {
-                    func_811177DC(6);
+                    GbAudio_PlayMenuSound(6);
                     D_81154C51 |= 2;
                 }
             } else if (D_81154C51 == 3) {
@@ -791,7 +781,7 @@ void GbEmu_RunFrame(s8* params) {
 
         case 20:
             fade[3] = 0xFF;
-            func_811177D0(1);
+            GbAudio_SetMenuSoundMode(1);
             GbPak_PowerOff();
             D_81154C4D = 21;
             break;
@@ -835,7 +825,7 @@ void GbEmu_RunFrame(s8* params) {
             fade[3] = 0xFF;
             GbEmu_DrawTextCommands(*(s8**)(D_81154C30[D_81154C3C] + 8), D_8111E4E4);
             if (GbPak_VerifyRamBlocks(D_811565A0) == 0) {
-                func_811177D0(0);
+                GbAudio_SetMenuSoundMode(0);
                 D_81154C40 = 0;
                 D_81154C4D = 2;
                 D_811565A1 = 10;
