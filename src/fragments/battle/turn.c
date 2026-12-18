@@ -7,7 +7,6 @@
 
 #include "moves.h"
 extern u8 sBattleMoveFailed;
-extern u8 sBattleCritFlag;
 extern u8 D_82199F4E;
 extern u16 sBattleDamage;
 extern s32 pad_D_843C4DD0;
@@ -52,8 +51,6 @@ void Battle_CheckAllBroughtFainted_Hp(ActivePokemon* arg0);
 void BattleAnim_EffectEndNop(void) {
 }
 
-M2C_UNK func_82110FC0();                            /* extern */
-M2C_UNK func_821115F4();                            /* extern */
 extern s32 D_8218C784;
 extern s8 *D_8219A3C0;
 extern s8 *D_8219A3C4;
@@ -74,8 +71,8 @@ s32 Battle_TryLoadFollowupMoveFromTarget(void) {
         return 0;
     }
     sBattleUser->usedMove = temp_v0;
-    func_821115F4();
-    func_82110FC0();
+    Battle_RefundSelectedMovePp();
+    Battle_LoadMoveCache();
     return 1;
 }
 
@@ -205,10 +202,8 @@ s32 Battle_Effect_Counter(void) {
     return 0;
 }
 
-extern u8 D_82199F32;
 extern u8 D_80065CED[];
 extern u8 D_8218ADEC[];
-s32 func_8210FA2C(s32, u8*, s32);
 u8 Battle_Random(void);
 /**
  * Gen 1 critical-hit roll from the species' base speed (halved, or doubled
@@ -220,7 +215,7 @@ s32 Battle_CheckCriticalHit(void) {
     UNUSED s32 pad; // FAKE: stack padding
     s32 v;
 
-    D_82199F32 = 0;
+    sBattleCritFlag = 0;
     v = D_80065CED[sBattleUser->species * 23] >> 1;
     if (sBattleUser->moveCache.power == 0) {
         return 0;
@@ -233,7 +228,7 @@ s32 Battle_CheckCriticalHit(void) {
             v = 0xFF;
         }
     }
-    if (func_8210FA2C(sBattleUser->moveCache.lastMove, D_8218ADEC, 4) != 0) {
+    if (Battle_IsByteInArray(sBattleUser->moveCache.lastMove, D_8218ADEC, 4) != 0) {
         v <<= 2;
         if (v >= 0x100) {
             v = 0xFF;
@@ -244,7 +239,7 @@ s32 Battle_CheckCriticalHit(void) {
     if (Battle_Random() >= v) {
         return 0;
     }
-    D_82199F32 = 1;
+    sBattleCritFlag = 1;
     return 1;
 }
 

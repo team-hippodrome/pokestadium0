@@ -10,8 +10,6 @@
 
 #include "m2c_macros.h"
 
-void func_8210840C(ActivePokemon*, ActivePokemon*, s32);
-void func_82108648(ActivePokemon*, s32);
 
 f32 BattleScene_GetParticipantModelXOffset(ActivePokemon* active_pokemon);
 void BattleScene_SetParticipantModelScale(ActivePokemon* active_pokemon, f32 scale);
@@ -513,7 +511,6 @@ void BattleScene_InitializeParticipantSecondaryModels(ActivePokemon* pokemon, s3
 }
 
 extern f32 D_82199DF0[][4];
-void func_8000D41C(Vec3f*, f32, f32, f32);
 void ActivePokemon_LoadSpeciesModelAssets(ActivePokemon*);
 /**
  * Creates and positions the participant's Pokemon model and loads its
@@ -558,7 +555,7 @@ void BattleScene_InitializeParticipantModel(ActivePokemon* active_pokemon) {
         BattleScene_PositionParticipantModel(active_pokemon);
         active_pokemon->displayObject.rotation.y = -0x4000;
     }
-    func_8000D41C(&active_pokemon->modelTransform.focusOffset, active_pokemon->facingDirection * D_82199DF0[side][0], D_82199DF0[side][1], D_82199DF0[side][2]);
+    Vec3f_SetComponentsDuplicate(&active_pokemon->modelTransform.focusOffset, active_pokemon->facingDirection * D_82199DF0[side][0], D_82199DF0[side][1], D_82199DF0[side][2]);
 }
 
 /**
@@ -634,7 +631,7 @@ void BattleScene_ReinitParticipantBodyModel(ActivePokemon* owner, ActivePokemon*
             pokemon->displayObject.rotation.y = -0x4000;
         }
     }
-    func_8000D41C(&owner->modelTransform.focusOffset, owner->facingDirection * D_82199DF0[side][0], D_82199DF0[side][1], D_82199DF0[side][2]);
+    Vec3f_SetComponentsDuplicate(&owner->modelTransform.focusOffset, owner->facingDirection * D_82199DF0[side][0], D_82199DF0[side][1], D_82199DF0[side][2]);
 }
 
 /**
@@ -743,9 +740,9 @@ void Battle_LoadOwnerModelForSpecies(ActivePokemon* active_pokemon) {
 
     Battle_GetLoadedModelNode(active_pokemon, 0);
     object_type = Battle_GetDisplayModelId(active_pokemon, 0);
-    func_8210840C(active_pokemon, active_pokemon, object_type);
+    BattleScene_ReinitParticipantBodyModel(active_pokemon, active_pokemon, object_type);
     BattleScene_ReinitParticipantThumbnailModel(active_pokemon, &active_pokemon->thumbnail, object_type);
-    func_82108648(active_pokemon, object_type);
+    BattleScene_ReinitParticipantAfterimages(active_pokemon, object_type);
     Battle_ResetEventTrack(active_pokemon);
     state->flags &= 0x3800;
     Vec3f_SetComponentsDuplicate(&active_pokemon->displayObject.scale, 1.0f, 1.0f, 1.0f);
@@ -765,9 +762,9 @@ void Battle_LoadOwnerModelForSwitchIn(ActivePokemon* active_pokemon) {
 
     Battle_GetLoadedModelNode(active_pokemon, 0);
     object_type = Battle_GetDisplayModelId(active_pokemon, 0);
-    func_8210840C(active_pokemon, active_pokemon, object_type);
+    BattleScene_ReinitParticipantBodyModel(active_pokemon, active_pokemon, object_type);
     BattleScene_ReinitParticipantThumbnailModel(active_pokemon, &active_pokemon->thumbnail, object_type);
-    func_82108648(active_pokemon, object_type);
+    BattleScene_ReinitParticipantAfterimages(active_pokemon, object_type);
     Battle_ResetEventTrack(active_pokemon);
     state->faintState = 0;
     state->flags &= 0x3800;
@@ -784,8 +781,8 @@ void Battle_LoadOwnerModelForSwitchIn(ActivePokemon* active_pokemon) {
 void Battle_ResetOwnerModelToSubstituteDoll(ActivePokemon* active_pokemon) {
     Model_SetMaterialColor(&active_pokemon->displayObject, 0xFF, 0xFF, 0xFF, active_pokemon->state.alpha = 0xFF); // #FFFFFF
     active_pokemon->state.model = active_pokemon->displayObject.objectType;
-    func_8210840C(active_pokemon, active_pokemon, SUBSTITUTE_DOLL);
-    func_82108648(active_pokemon, SUBSTITUTE_DOLL);
+    BattleScene_ReinitParticipantBodyModel(active_pokemon, active_pokemon, SUBSTITUTE_DOLL);
+    BattleScene_ReinitParticipantAfterimages(active_pokemon, SUBSTITUTE_DOLL);
     Battle_ResetEventTrack(active_pokemon);
 }
 
@@ -798,8 +795,8 @@ void Battle_ResetOwnerModelToSubstituteDoll(ActivePokemon* active_pokemon) {
  * @unverified Name from Stadium 1.
  */
 void Battle_ReloadSubstituteDoll(ActivePokemon* active_pokemon) {
-    func_8210840C(active_pokemon, active_pokemon, SUBSTITUTE_DOLL);
-    func_82108648(active_pokemon, SUBSTITUTE_DOLL);
+    BattleScene_ReinitParticipantBodyModel(active_pokemon, active_pokemon, SUBSTITUTE_DOLL);
+    BattleScene_ReinitParticipantAfterimages(active_pokemon, SUBSTITUTE_DOLL);
     Battle_ResetEventTrack(active_pokemon);
 }
 
@@ -816,8 +813,8 @@ void Battle_ReloadDisplayModel(ActivePokemon* active_pokemon) {
 
     state->alpha = 0xFF;
     Model_SetMaterialColor(&active_pokemon->displayObject, 0xFF, 0xFF, 0xFF, state->alpha); // #FFFFFF
-    func_8210840C(active_pokemon, active_pokemon, object_type);
-    func_82108648(active_pokemon, object_type);
+    BattleScene_ReinitParticipantBodyModel(active_pokemon, active_pokemon, object_type);
+    BattleScene_ReinitParticipantAfterimages(active_pokemon, object_type);
     Battle_ResetEventTrack(active_pokemon);
 }
 
@@ -915,8 +912,7 @@ void Battle_ResetModelToIdleAnim(ActivePokemon* active_pokemon) {
  * @unverified Name from Stadium 1.
  */
 void Battle_SetModelToHitAnim(ActivePokemon* active_pokemon) {
-    extern PokemonBattleCues* D_82189180[];
-    MovePresentationCue* hit_cue = &D_82189180[BattleScene_GetParticipantSideIndex(active_pokemon)]->hitCue;
+    MovePresentationCue* hit_cue = &sSideBattleCues[BattleScene_GetParticipantSideIndex(active_pokemon)]->hitCue;
 
     if (active_pokemon->displayObject.transformAnim.animationId != -1) {
         ModelAnim_SetFrame(&active_pokemon->displayObject, 0);

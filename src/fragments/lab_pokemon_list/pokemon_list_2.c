@@ -152,11 +152,8 @@ typedef struct Entry80066AD8 {
 } Entry80066AD8;
 extern Entry80066AD8 D_80066AD8[];
 s32 Pokemon_GetTypeIndex(u8*, s32);
-M2C_UNK func_8001A384(M2C_UNK, M2C_UNK);
 void Font_Printf(s32 x, s32 y, const char* fmt, ...);
-M2C_UNK func_8001AA9C(u8, u8, u8, u8);
 M2C_UNK func_8001AB6C();
-M2C_UNK func_8001ABBC();
 
 /**
  * Draws the colored type icon for type slot `type_slot` of Pokemon `mon`.
@@ -169,10 +166,10 @@ void LabPCList_DrawTypeIcon(s32 x, s32 y, u8* mon, s32 type_slot) {
     if ((*mon > 0) && (*mon < 152) && ((idx = Pokemon_GetTypeIndex(mon, type_slot)) != -1)) {
         c = D_80066AD8[idx].color;
         func_8001AB6C();
-        func_8001A384(4, 0);
-        func_8001AA9C(c.r, c.g, c.b, c.a);
+        Font_SetActive(4, 0);
+        Gfx_SetEnvColor(c.r, c.g, c.b, c.a);
         Font_Printf(x, y, (M2C_UNK*)D_80066AD8[idx].str);
-        func_8001ABBC();
+        Font_EndTexturedTextRendering();
     }
 }
 
@@ -203,19 +200,16 @@ void LabPCList_DrawMoveName(s32 x, s32 y, s32 mon, s32 slot) {
             str = D_8006A9D4[idx].name;
         }
         func_8001AB6C();
-        func_8001A384(4, -1);
-        func_8001AA9C(color.r, color.g, color.b, color.a);
+        Font_SetActive(4, -1);
+        Gfx_SetEnvColor(color.r, color.g, color.b, color.a);
         Font_Printf(x, y, (M2C_UNK*)str);
-        func_8001ABBC();
+        Font_EndTexturedTextRendering();
     }
 }
 
-M2C_UNK func_8001A384(M2C_UNK, M2C_UNK);            /* extern */
 void Font_Printf(s32 x, s32 y, const char* fmt, ...);
 void Font_DrawCharAt(s32 x, s32 y, s32 chr);
-M2C_UNK func_8001AA9C(u8, u8, u8, u8);              /* extern */
 M2C_UNK func_8001AB6C();                            /* extern */
-M2C_UNK func_8001ABBC();                            /* extern */
 extern u8 D_800734A8[];
 extern M2C_UNK D_8910DBB4;
 extern M2C_UNK D_8910DBBC;
@@ -231,31 +225,31 @@ void LabPCList_DrawLocation(s32 x, s32 y, s8 ***entry) {
     s32 temp_v0;
 
     func_8001AB6C();
-    func_8001AA9C(D_800734A8[0], D_800734A8[1], D_800734A8[2], D_800734A8[3]);
+    Gfx_SetEnvColor(D_800734A8[0], D_800734A8[1], D_800734A8[2], D_800734A8[3]);
     temp_v0 = M2C_FIELD(**entry, s32 *, 4);
     switch (temp_v0) {                              /* irregular */
     case 32:
-        func_8001A384(4, 0);
+        Font_SetActive(4, 0);
         Font_Printf(x, y, &D_8910DBB4);
         break;
     case 33:
-        func_8001A384(4, -1);
+        Font_SetActive(4, -1);
         Font_DrawCharAt(x + 34, y, M2C_FIELD(*entry, s32 *, 4) + 0x31);
-        func_8001AA9C(0xFFU, 0xC8U, 0xFFU, 0xFFU); // #FFC8FFFF
+        Gfx_SetEnvColor(0xFFU, 0xC8U, 0xFFU, 0xFFU); // #FFC8FFFF
         Font_Printf(x - 2, y, &D_8910DBBC);
         break;
     case 17:
-        func_8001A384(4, -1);
+        Font_SetActive(4, -1);
         Font_DrawCharAt(x + 34, y, M2C_FIELD(*entry, s32 *, 4) + 0x31);
-        func_8001AA9C(0x96U, 0xDCU, 0xD2U, 0xFFU); // #96DCD2FF
+        Gfx_SetEnvColor(0x96U, 0xDCU, 0xD2U, 0xFFU); // #96DCD2FF
         Font_Printf(x - 2, y, &D_8910DBC0);
         break;
     case 19:
-        func_8001A384(4, 0);
+        Font_SetActive(4, 0);
         Font_Printf(x, y, &D_8910DBC4);
         break;
     }
-    func_8001ABBC();
+    Font_EndTexturedTextRendering();
 }
 
 /** Draws a line of plain text in a Lab PC list. */

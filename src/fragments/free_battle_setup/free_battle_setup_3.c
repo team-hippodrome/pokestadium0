@@ -938,7 +938,7 @@ void FreeBattle_DrawBattleModeCard(s32 x, s32 y, s32* mode, s32 index, s32 flags
  * Initializes the FreeBattleModeWindow arg0: calls
  * Window_SetRect(arg0, arg1, arg2, 400, 302), clears the words at 0x24
  * and 0x28, sets the word at 0x14 to 0x801 and the word at 0x20 to arg4.
- * Calls func_80027410 on the sub-object at arg0 + 0x54 with (arg3, 0xC, 2, 2),
+ * Calls TableView_Initialize on the sub-object at arg0 + 0x54 with (arg3, 0xC, 2, 2),
  * then GridMenu_Init on the sub-objects at 0x2C, 0x54 and 0x64 with
  * FreeBattle_DrawBattleModeCard as a callback and the values 2, 0xB8 and 0xC8. Finally sets
  * bit 0x10000 in the word at 0x4C and stores arg3 at 0x68.
@@ -948,7 +948,6 @@ void FreeBattle_DrawBattleModeCard(s32 x, s32 y, s32* mode, s32 index, s32 flags
  * a local moves the compiler's spill of it from sp+0x34 to sp+0x30.
  */
 void Window_SetRect(void* arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4);
-M2C_UNK func_80027410(s8 *, s32, M2C_UNK, M2C_UNK, s32); /* extern */
 M2C_UNK GridMenu_Init(s8 *, s8 *, s8 *, M2C_UNK *, s32, s32, s32); /* extern */
 
 /**
@@ -961,7 +960,7 @@ void FreeBattle_InitBattleModeWindow(FreeBattleModeWindow* window, s32 x, s32 y,
     window->window.state = 0;
     window->window.frame.style = 0x801;
     window->window.title = title;
-    func_80027410(&window->items, modes, 0xC, 2, 2);
+    TableView_Initialize(&window->items, modes, 0xC, 2, 2);
     GridMenu_Init(&window->menu, &window->items, &window->itemFlags, (M2C_UNK*)FreeBattle_DrawBattleModeCard, 2, 184, 200);
     window->menu.options = (s32)(window->menu.options | 0x10000);
     window->modes = modes;
@@ -1097,7 +1096,7 @@ void FreeBattle_InitCupSelect(FreeBattleCupWindow* window, s32 x, s32 y, s32 cup
     window->window.frame.style = 0x800;
     window->window.frame.color = D_82009100;
     window->window.title = D_8200A040;
-    func_80027410(&window->items, (s32)D_820091C4, 8, 4, 4);
+    TableView_Initialize(&window->items, (s32)D_820091C4, 8, 4, 4);
     Menu_Init(&window->menu, &window->items, &window->itemFlags, (void (*)(s32, s32, char*, s32, s32, s32*))FreeBattle_DrawCupRow, 336, 36);
     window->menu.options |= 0x10000;
     window->menu.cursor = n - 1;
@@ -1191,7 +1190,7 @@ void FreeBattle_InitUsableMonGrid(FreeBattleMonGridWindow* window, s32 x, s32 y,
     cfg = &D_820091EC[sel];
     window->window.title = cfg->title;
     size = cfg->count;
-    func_80027410(&window->mons, cfg->mons, sizeof(BattleMon), size, size);
+    TableView_Initialize(&window->mons, cfg->mons, sizeof(BattleMon), size, size);
     PokeIcon_ResetSlots(icons);
     entry = window->mons.rows;
     window->icons = icons;
@@ -1315,7 +1314,6 @@ void FreeBattle_DrawDuplicateWarning(FreeBattleDuplicateWarning* window) {
 }
 
 void Window_InitLabeled(s8*, s32, s32, s32, Color_RGBA8, char*);
-void func_8000B2F4(s32);
 extern Color_RGBA8 D_82009218;
 extern char D_8200A104[];
 extern char D_8200A114[];
@@ -1329,7 +1327,7 @@ extern char D_8200A11C[];
  * 0x28, sets the word at 0x14 to 0x2801 and the pointer at 0x20 to D_8200A104.
  * Calls Window_InitLabeled on the sub-objects at window + 0x2C and window + 0x68, sets
  * the words at 0x58, 0x60, 0xAC and 0xA8 to 0xA, 0xC, 2 and 0, stores
- * D_800603C0 and then controller in the word at 0xA4 (calling func_8000B2F4 with
+ * D_800603C0 and then controller in the word at 0xA4 (calling Input_SetRepeatController with
  * each), and finally stores controller at 0xB4 and count at 0xB0.
  * What the object is and what the constants mean is not established.
  * Seen in play (2026-11-13) in the L1～30 tournament (モンスターボールカップ) entry, A on the GB party of three
@@ -1348,9 +1346,9 @@ void FreeBattle_InitShortageWarning(FreeBattleShortageWarning* window, s32 x, s3
     window->choice.count = 2;
     window->choice.cursor = 0;
     window->choice.controller = D_800603C0;
-    func_8000B2F4(D_800603C0);
+    Input_SetRepeatController(D_800603C0);
     window->choice.controller = controller;
-    func_8000B2F4(controller);
+    Input_SetRepeatController(controller);
     window->controller = controller;
     window->count = count;
 }
@@ -1425,7 +1423,6 @@ extern char D_8200A178[];
 extern char D_8200A188[];
 extern char D_8200A190[];
 void Window_InitLabeled(s8*, s32, s32, s32, Color_RGBA8, char*);
-void func_8000B2F4(s32);
 
 /**
  * Initializes the FreeBattleLevelSumWarning window: calls
@@ -1435,7 +1432,7 @@ void func_8000B2F4(s32);
  * (string D_8200A188) and window + 0x68 (string D_8200A190), both with width
  * 0x48 and color D_82009228 and positions derived from the words at 0 and 4.
  * Then sets the words at 0x58, 0x60, 0xAC and 0xA8 to 0xA, 0xC, 2 and 0, and
- * stores D_800603C0 and then controller in the word at 0xA4, calling func_8000B2F4
+ * stores D_800603C0 and then controller in the word at 0xA4, calling Input_SetRepeatController
  * with each value in turn. Finally stores controller at 0xB0.
  * What the object is and what the constants mean is not established.
  * Seen in play (2026-11-14): opened the 155 level-sum warning in L50～55 Battle (はい / いいえ under
@@ -1454,9 +1451,9 @@ void FreeBattle_InitLevelSumWarning(FreeBattleLevelSumWarning* window, s32 x, s3
     window->choice.count = 2;
     window->choice.cursor = 0;
     window->choice.controller = D_800603C0;
-    func_8000B2F4(D_800603C0);
+    Input_SetRepeatController(D_800603C0);
     window->choice.controller = controller;
-    func_8000B2F4(controller);
+    Input_SetRepeatController(controller);
     window->controller = controller;
 }
 
@@ -1540,7 +1537,7 @@ extern char D_8200A1FC[];
  * positions derived from the words at 0 and 4; the words at 0x58 and 0x60 are set to 0xA
  * and 0xC between the first two calls. Then clears the word at 0xE4, stores hasThirdButton at 0xEC
  * and 3 (hasThirdButton != 0) or 2 (hasThirdButton == 0) at 0xE8, and stores D_800603C0 and then controller in the
- * word at 0xE0 (calling func_8000B2F4 with each).
+ * word at 0xE0 (calling Input_SetRepeatController with each).
  * What the object is and what the constants mean is not established.
  * Seen in play: A on a team opens 「このデータでエントリーします。 はい いいえ」 and runs this.
  */
@@ -1563,9 +1560,9 @@ void FreeBattle_InitRentalConfirm(FreeBattleRentalConfirm* window, s32 x, s32 y,
         window->choice.count = 2;
     }
     window->choice.controller = D_800603C0;
-    func_8000B2F4(D_800603C0);
+    Input_SetRepeatController(D_800603C0);
     window->choice.controller = controller;
-    func_8000B2F4(controller);
+    Input_SetRepeatController(controller);
 }
 
 extern Color_RGBA8 D_82009238;

@@ -567,7 +567,6 @@ void BattleAnim_DrawAssetA9I4XYScaledQuad(Particle* arg0, UNUSED CameraNode* arg
     gSPSetGeometryMode(gDisplayListHead++, G_CULL_BACK);
 }
 
-M2C_UNK func_8216D640(u8, u8, u8, u8);              /* extern */
 
 /**
  * Particle draw callback: draws a full-screen overlay in the particle's color (bytes 0xBA-0xBC,
@@ -575,5 +574,5 @@ M2C_UNK func_8216D640(u8, u8, u8, u8);              /* extern */
  * @unverified Name guessed from the code.
  */
 void ParticleGfx_DrawFullScreenColorOverlay(s8 *arg0, M2C_UNK arg1) {
-    func_8216D640(M2C_FIELD(arg0, u8 *, 0xBA), M2C_FIELD(arg0, u8 *, 0xBB), M2C_FIELD(arg0, u8 *, 0xBC), M2C_FIELD(arg0, u8 *, 0xC0));
+    BattleAnim_DrawFullScreenColorOverlay(M2C_FIELD(arg0, u8 *, 0xBA), M2C_FIELD(arg0, u8 *, 0xBB), M2C_FIELD(arg0, u8 *, 0xBC), M2C_FIELD(arg0, u8 *, 0xC0));
 }

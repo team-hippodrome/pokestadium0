@@ -166,7 +166,7 @@ void Pokedex_DrawListWindow(PokedexListWindow* list_window, u32 flags) {
     }
 }
 
-extern s32 D_800603C0;
+extern Controller* gPlayer1Controller;
 s32 ScrollList_UpdateCursor(unk_func_8820BE14_02C_038*);
 
 /**
@@ -183,7 +183,7 @@ s32 Pokedex_UpdateListCursor(PokedexListWindow* list_window) {
     menu = (unk_func_8820BE14_02C_038*)&list_window->list;
     result = ScrollList_UpdateCursor(menu);
     if (result == 0) {
-        value = *(u16*)(D_800603C0 + 8);
+        value = gPlayer1Controller->buttonPressed;
         if (value & 1) {
             Audio_PlaySoundEffectById(2);
             WidgetTree_SetScrollableGridIndexPreserveScroll(menu, 0);
@@ -321,7 +321,7 @@ s32 Pokedex_UpdateActionMenuCursor(PokedexMenuWindow* menu_window) {
     temp_v0 = Menu_UpdateCursor(&menu_window->menu);
     var_v1 = temp_v0;
     if (temp_v0 == 0) {
-        var_v1 = func_8002BC14(D_800603C0);
+        var_v1 = func_8002BC14(gPlayer1Controller);
     }
     return var_v1;
 }
@@ -562,7 +562,7 @@ s32 Pokedex_RunIndexScreen(void) {
     s32 var_s4;
 
     var_s4 = 1;
-    func_8000B2F4(D_800603C0);
+    func_8000B2F4(gPlayer1Controller);
     do {
         Cont_StartReadInputs();
         Cont_ReadInputs();
@@ -672,7 +672,7 @@ s32 Pokedex_RunActionMenu(void) {
 
     var_s3 = 2;
     sp50 = 0;
-    func_8000B2F4(D_800603C0);
+    func_8000B2F4(gPlayer1Controller);
     do {
         Cont_StartReadInputs();
         Cont_ReadInputs();
@@ -795,7 +795,7 @@ s32 Pokedex_ShowEntry(void) {
         Cont_StartReadInputs();
         Cont_ReadInputs();
         Input_ResetRepeatState();
-        if (((sIndexScreen.entryWindow.state == 1) || (sIndexScreen.entryWindow.state == 2)) && (((Controller*)D_800603C0)->buttonPressed & 0xC000) && (Cry_IsPlaying() == 0)) {
+        if (((sIndexScreen.entryWindow.state == 1) || (sIndexScreen.entryWindow.state == 2)) && (gPlayer1Controller->buttonPressed & 0xC000) && (Cry_IsPlaying() == 0)) {
             sIndexScreen.entryWindow.animTimer = 7;
             Audio_PlaySystemSound(3);
         }

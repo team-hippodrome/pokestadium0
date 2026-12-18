@@ -1159,7 +1159,7 @@ void BattleAi_LoadBattlerFromPartyMon(BattleMonRuntime* arg0, BattleMon* arg1) {
 }
 
 typedef struct BaseStats821868E8 { u8 species; u8 hp; u8 atk; u8 def; u8 spd; u8 spc; u8 type1; u8 type2; char unk08[0xF]; } BaseStats821868E8;
-extern u8 D_80065D00[];
+extern u8 gSpeciesData[];
 s32 BattleAi_CalcDefense(s32, s32);
 s32 BattleAi_CalcSpeed(s32, s32);
 s32 BattleAi_CalcSpecial(s32, s32);
@@ -1173,7 +1173,7 @@ void BattleAi_LoadBattlerFromSpecies(BattleMonRuntime* arg0, s32 species, s32 le
 
     if (species != 0 && species < 0x98) {
         arg0->species = species;
-        stats = &((BaseStats821868E8*)D_80065D00)[species - 1];
+        stats = &((BaseStats821868E8*)gSpeciesData)[species - 1];
         arg0->hp = arg0->maxHp = BattleAi_CalcMaxHp(stats->hp, level);
         arg0->type1 = stats->type1;
         arg0->type2 = stats->type2;
@@ -1229,7 +1229,6 @@ void BattleAi_CopyVisibleBattleState(BattleMonRuntime* arg0, BattleMonRuntime* a
     }
 }
 
-void func_8004FD20(void*, s32);
 
 /**
  * Initializes one side of the COM's model from a party: links each battler to the
@@ -1254,7 +1253,7 @@ void BattleAi_InitSide(ComSide *arg0, TeamRoster *arg1, s32 arg2)
   }
   for (i = 0; i < 6; i++)
   {
-    func_8004FD20(&arg0->battlers[i], sizeof(ComBattler));
+    bzero(&arg0->battlers[i], sizeof(ComBattler));
     arg0->battlers[i].partyBit = 1 << i;
     arg0->battlers[i].side = arg0;
     arg0->battlers[i].species = arg1->pokemonPicked[i].species.id;
@@ -1559,7 +1558,6 @@ s32 BattleAi_PickTeam(s32 arg0)
 extern ComSide D_821CF618;
 extern ComSide D_821CF998;
 extern s32 D_821CF2A4;
-void func_8004FD20(void*, s32);
 void BattleAi_InitSide(); /* real types are declared with the definition below */
 s32 BattleAi_PickTeam(s32);
 
@@ -1576,7 +1574,7 @@ s32 BattleAi_SelectTeam(u8* arg0, u8* arg1, s32 arg2, s8* arg3, s32 arg4) {
     D_821CF2B0 = 0x3039;
     D_821CF2B4 = 0x1A85;
     BattleAi_StirRandom();
-    func_8004FD20(&D_821CF618, 0x700);
+    bzero(&D_821CF618, 0x700);
     D_821CF2A4 = 0xFEDC;
     if (*arg0 & 2) {
         D_821CF294 = &D_821CF618;

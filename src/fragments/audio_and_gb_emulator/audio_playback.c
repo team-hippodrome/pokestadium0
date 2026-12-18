@@ -220,7 +220,6 @@ void AudioPlayback_AudioListRemove(s8*);
 void AudioPlayback_AudioListPushFront(M2C_UNK* arg0, M2C_UNK* arg1);
 s32 AudioSeq_AudioListPushBack(s8*, struct Note*);
 void AudioPlayback_NoteInitForLayer(s8* arg0, s8* arg1);
-void func_81112B84(SequenceChannel*);
 void AudioEffects_InitVibrato(Note*);
 f32 AudioEffects_UpdateAdsr(u8*);
 void AudioEffects_UpdatePortamentoAndVibrato(Note*);
@@ -268,7 +267,7 @@ void AudioPlayback_ProcessNotes(void)
       else
         if (playback_state->parentLayer->channel->seqPlayer == 0)
       {
-        func_81112B84(playback_state->parentLayer->channel);
+        AudioSeq_SequenceChannelDisable(playback_state->parentLayer->channel);
         playback_state->priority = 1;
         playback_state->unk_04 = 1;
         continue;

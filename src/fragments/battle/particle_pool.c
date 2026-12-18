@@ -11,7 +11,6 @@ extern ParticleDescriptor gDefaultParticleDescriptor;
 #include "m2c_macros.h"
 
 void BattleAnim_FreeEffectSlot(BattleAnimEffectSlot* arg0);
-Particle* Particle_New(void);
 Particle* Particle_AllocChain(u8 arg0);
 void BattleAnim_EmitParticleBurst(Particle* arg0, ParticleUpdateCallback arg1, ParticleDescriptor* arg2, s16 arg3);
 void BattleAnim_UpdateOrDestroyParticle(Particle* arg0);
@@ -78,12 +77,10 @@ void BattleAnim_SetEffectState(s32 arg0);
 Particle* Particle_Alloc(void);
 s32 Particle_CountActive(void);
 s32 Particle_IsInactive(Particle* arg0);
-s32 Particle_HasFlags(Particle* arg0, s32 arg1);
 void Particle_UpdateWorldTransform(Particle* arg0);
 void Particle_UpdateFrameCounters(void);
 
 s32 MainPool_Alloc(M2C_UNK, M2C_UNK);                /* extern */
-M2C_UNK func_8004FD20(s32, M2C_UNK);                /* extern */
 
 /**
  * Allocates and zeroes the effect slot table (0x20D0 bytes) and the 300-particle pool, and resets
@@ -95,8 +92,8 @@ M2C_UNK func_8004FD20(s32, M2C_UNK);                /* extern */
 void BattleAnim_InitParticleSystem(void) {
     gBattleAnimEffectSlots = (void*)MainPool_Alloc(0x20D0, 0);
     gParticlePool = (Particle*)MainPool_Alloc(sizeof(Particle) * 300, 0);
-    func_8004FD20((s32)gBattleAnimEffectSlots, 0x20D0);
-    func_8004FD20((s32)gParticlePool, sizeof(Particle) * 300);
+    bzero((s32)gBattleAnimEffectSlots, 0x20D0);
+    bzero((s32)gParticlePool, sizeof(Particle) * 300);
     gBattleAnimEffectSlotIndex = 0;
     gParticlePoolIndex = 0;
 }
@@ -615,9 +612,6 @@ void BattleAnim_UpdateParticlePool(void) {
 }
 
 void BattleAnim_SetupParticleDraw(Particle*);
-M2C_UNK func_8213A9C4(s8 *, s32);                 /* extern */
-s32 func_8213CAFC(s8 *, M2C_UNK);                 /* extern */
-s32 func_8213CB1C(s8 *, M2C_UNK);                 /* extern */
 
 /**
  * Draws every particle chain whose head lacks flag 8 (world-space particles): each chain member
@@ -632,13 +626,13 @@ void BattleAnim_DrawWorldParticleChains(s32 camera) {
     var_s2 = gParticlePool;
     var_s3 = 0;
     do {
-        if ((var_s2->allocated != 0) && (var_s2->prev == NULL) && (func_8213CB1C((s8*)var_s2, 8) != 0)) {
+        if ((var_s2->allocated != 0) && (var_s2->prev == NULL) && (Particle_LacksFlags((s8*)var_s2, 8) != 0)) {
             BattleAnim_SetupParticleDraw(var_s2);
             var_s0 = var_s2;
             if (var_s2 != NULL) {
                 do {
-                    if ((func_8213CAFC((s8*)var_s0, 4) != 0) && (var_s0->lifecycle >= 2)) {
-                        func_8213A9C4((s8*)var_s0, camera);
+                    if ((Particle_HasFlags((s8*)var_s0, 4) != 0) && (var_s0->lifecycle >= 2)) {
+                        Particle_DispatchDraw((s8*)var_s0, camera);
                     }
                     var_s0 = var_s0->next;
                 } while (var_s0 != NULL);
@@ -650,8 +644,6 @@ void BattleAnim_DrawWorldParticleChains(s32 camera) {
 }
 
 void BattleAnim_SetupParticleDraw(Particle*);
-M2C_UNK func_8213A9C4(s8 *, s32);                 /* extern */
-s32 func_8213CAFC(s8 *, M2C_UNK);                 /* extern */
 
 /**
  * Draws every particle with flag 8 (screen-space particles) that has flag 4 and lifecycle 2 or
@@ -665,10 +657,10 @@ void BattleAnim_DrawScreenParticles(s32 camera) {
     var_s0 = gParticlePool;
     var_s1 = 0;
     do {
-        if ((var_s0->allocated != 0) && (func_8213CAFC((s8*)var_s0, 8) != 0)) {
+        if ((var_s0->allocated != 0) && (Particle_HasFlags((s8*)var_s0, 8) != 0)) {
             BattleAnim_SetupParticleDraw(var_s0);
-            if ((func_8213CAFC((s8*)var_s0, 4) != 0) && (var_s0->lifecycle >= 2)) {
-                func_8213A9C4((s8*)var_s0, camera);
+            if ((Particle_HasFlags((s8*)var_s0, 4) != 0) && (var_s0->lifecycle >= 2)) {
+                Particle_DispatchDraw((s8*)var_s0, camera);
             }
         }
         var_s1 += 1;
@@ -774,7 +766,6 @@ void BattleAnim_InitializeParticleFromEffect(Particle* arg0, ActivePokemon* arg1
     }
 }
 
-s32 func_82139C38();                                /* extern */
 s32 func_82139C58(s32);                             /* extern */
 void BattleAnim_InitializeParticleFromEffect(Particle* arg0, ActivePokemon* arg1, BattleAnimEffectSlot* arg2, s16 arg3);
 
@@ -796,7 +787,7 @@ void BattleAnim_SpawnStandardParticles(BattleAnimEffectSlot* arg0) {
         var_s0 = 0;
         if (temp_s2 > 0) {
             do {
-                BattleAnim_InitializeParticleFromEffect((Particle*)func_82139C38(), (ActivePokemon*)temp_s3, arg0, var_s0);
+                BattleAnim_InitializeParticleFromEffect((Particle*)Particle_New(), (ActivePokemon*)temp_s3, arg0, var_s0);
                 var_s0 += 1;
             } while (var_s0 < temp_s2);
         }
@@ -824,7 +815,7 @@ void BattleAnim_SpawnBatchedParticles(BattleAnimEffectSlot* arg0) {
     count = arg0->param0 / step;
     if (arg0->descriptor->chained == 0) {
         for (i = 0; i < count; i++) {
-            temp_v0 = func_82139C38();
+            temp_v0 = Particle_New();
             arg0->param0 = step;
             BattleAnim_InitializeParticleFromEffect((Particle*)temp_v0, (ActivePokemon*)temp_s4, arg0, i);
         }

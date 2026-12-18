@@ -13,7 +13,6 @@ extern BattleMessageQueues* gBattleMessageQueues;
 
 void Battle_ClearAllMessageQueues(void);
 void Battle_ClearMessageCursor(void);
-void Battle_SimpleStringFormat(s8* arg0, s8* arg1, ...);
 void BattleMessage_UnusedNopA(void);
 void BattleMessage_UnusedNopB(void);
 void BattleScene_ResetMessageQueue(void);
@@ -242,7 +241,6 @@ void BattleMessage_Format(s8* arg0, s8 id, s8* arg1, ...) {
 }
 
 void Battle_ClearMessageCursor(void);
-void func_8211EEC0(void*, s8*);
 void Announcer_CommentOnSideMessage(s32);
 void Announcer_CommentOnMessage(s32);
 
@@ -257,7 +255,7 @@ void BattleMessage_ShowForSide(s8* arg0, s32 side) {
     Battle_ClearMessageCursor();
     ap = sActivePokemon[side];
     gBattleMessageQueues->controllerPort = ap->side->teamMember[ap->thumbnail.shownTeamMemberIndex]->controllerPort;
-    func_8211EEC0(gBattleMessageQueues->fullText, arg0 + 1);
+    Battle_SimpleStringFormat(gBattleMessageQueues->fullText, arg0 + 1);
     if (!(arg0[0] & 0x80)) {
         Announcer_CommentOnSideMessage(arg0[0] & 0x7F);
     } else {
@@ -338,7 +336,7 @@ void ActivePokemon_ClearCaption(ActivePokemon* active_pokemon) {
  * session entry selected by state.unk_2D_zero (+0x7B9) + 2 (from the table at
  * ActivePokemon +0x85C) into gBattleMessageQueues->controllerPort, sets
  * captionState.unk_00 to 1, and formats the string arg1 into
- * captionState.unk_48 with func_8211EEC0 (Battle_SimpleStringFormat). The
+ * captionState.unk_48 with Battle_SimpleStringFormat (Battle_SimpleStringFormat). The
  * function is variadic: the extra arguments are the format's values, which is
  * why retail stores $a2/$a3 to their stack homes.
  */
@@ -352,7 +350,7 @@ void ActivePokemon_ClearCaption(ActivePokemon* active_pokemon) {
 void ActivePokemon_ShowCaption(ActivePokemon* arg0, s8* arg1, ...) {
     gBattleMessageQueues->controllerPort = arg0->side->teamMember[arg0->state.menuTeamMemberIndex]->controllerPort;
     arg0->captionState.active = 1;
-    func_8211EEC0(&arg0->captionState.fullText, arg1);
+    Battle_SimpleStringFormat(&arg0->captionState.fullText, arg1);
 }
 
 void BattleHud_DrawCaptionBox(u8, s32, s32, s8*);

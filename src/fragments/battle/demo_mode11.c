@@ -61,8 +61,6 @@ void SceneMode11_FrameDemoPokemon(s32 active_pokemon, s32 camera, s32 framing) {
 }
 
 void BattleScene_GetParticipantAimPoint(s32, Vec3f*);
-void func_8212254C(s32, s32, Vec3f, s32, s32, f32, f32);
-void func_82122628(s32, Vec3f, s32, s32, f32, f32);
 /**
  * Frames Pokemon active_pokemon from its aim point: target from angle 0x4000 at zoom, eye at the
  * angles (rotation_x, rotation_y) and the distance.
@@ -70,8 +68,8 @@ void func_82122628(s32, Vec3f, s32, s32, f32, f32);
  */
 void SceneMode11_FrameFromAimPoint(s32 camera, s32 active_pokemon, f32 distance, f32 zoom, s16 rotation_x, s16 rotation_y) {
     BattleScene_GetParticipantAimPoint(active_pokemon, &sBattleScene.scene->anchorPosition);
-    func_8212254C(active_pokemon, camera, sBattleScene.scene->anchorPosition, 0, 0x4000, zoom, 0.0f);
-    func_82122628(camera, sBattleScene.scene->anchorPosition, rotation_x, rotation_y, distance, 0.0f);
+    BattleScene_SetCameraAtFromAnchor(active_pokemon, camera, sBattleScene.scene->anchorPosition, 0, 0x4000, zoom, 0.0f);
+    BattleScene_SetCameraEyeFromPosition(camera, sBattleScene.scene->anchorPosition, rotation_x, rotation_y, distance, 0.0f);
 }
 
 extern s16 D_8219A4F0[];
@@ -98,9 +96,7 @@ void SceneMode11_StepInit(CameraNode* camera) {
 s32 Audio_PlaySystemSound(s32);
 void ModelAnim_SetAnimation(s8*, s32);
 void ModelAnim_SetFrame(s8*, s32);
-s32 func_82107A5C(s8*);
 void BattleCamera_StartDemoPath(CameraNode*, s8*);
-extern PokemonBattleCues* D_82189180[];
 extern s16 D_8219A50C;
 extern u8 D_8219A4F4;
 extern u8 D_8219A594;
@@ -114,7 +110,7 @@ extern u8 D_8219A594;
 void SceneMode11_StartCut(CameraNode* camera) {
     u8 sp40[6] = { POUND, FLY, ROLLING_KICK, STOMP, TAKE_DOWN, HYDRO_PUMP };
     u8 sp38[6] = { 0, 12, 14, 15, 70, 27 };
-    MovePresentationCue* cue = D_82189180[func_82107A5C(D_8219A590)]->moveCues + sp40[D_8219A50C] - 1;
+    MovePresentationCue* cue = sSideBattleCues[BattleScene_GetParticipantSideIndex(D_8219A590)]->moveCues + sp40[D_8219A50C] - 1;
 
     switch (D_8219A50C) {
         case 0:
@@ -178,7 +174,6 @@ extern u8 D_8219A594;
 extern u8 D_8219A4F4;
 s16 Math_StepToS32(s16, M2C_UNK, M2C_UNK, M2C_UNK);
 void Announcer_CallMove(s32, s32, s32, s32);
-void func_82104C68(s8*, s32);
 /**
  * Fades the demo Pokemon in over 30 frames. Cuts 0-4 advance after 40 frames; cut 5 follows
  * the Pokemon with the camera and plays its sound when the scene state is 4.
@@ -202,7 +197,7 @@ void SceneMode11_StepFadeInCut(CameraNode* camera) {
             if (sBattleScene.scene->splineSegment == 4) {
                 Announcer_CallMove(0, 0x38, 9, 0);
                 D_8219A4F4 = 1;
-                func_82104C68(D_8219A590, 0x14);
+                BattleScene_EnterStateRow(D_8219A590, 0x14);
                 sBattleScene.scene->phaseStep = (s32) (sBattleScene.scene->phaseStep + 1);
             }
             break;
@@ -298,7 +293,6 @@ void SceneMode11_StepFadeOutAndSwapModel(CameraNode *camera)
 
 M2C_UNK Model_SetMaterialColor(s8 *, M2C_UNK, M2C_UNK, M2C_UNK, s32); /* extern */
 void Battle_LoadOwnerModelForSwitchIn(ActivePokemon* active_pokemon);                      /* extern */
-M2C_UNK func_8213B31C(M2C_UNK);                     /* extern */
 extern s8 *D_8219A590;
 extern u8 D_8219A594;
 
@@ -311,7 +305,7 @@ void SceneMode11_StepWaitModelReload(s32 camera) {
     u8 *temp_v0;
 
     if (((ActivePokemon*)D_8219A590)->side->modelFlags & 0x10) {
-        func_8213B31C(2);
+        BattleAnim_CleanupEffects(2);
         temp_v0 = &((ActivePokemon*)D_8219A590)->side->modelFlags;
         *temp_v0 &= 0xFF6F;
         Battle_LoadOwnerModelForSwitchIn(D_8219A590);

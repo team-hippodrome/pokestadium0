@@ -249,7 +249,6 @@ s32 HypnosisScreechTrail_IsComplete(void) {
     return 0;
 }
 
-s32 func_8000515C(s32);
 s32 BattleAnim_GetCameraContext(void);
 void Vec3f_NormalizeComponents(f32*, f32*, f32*);
 void func_800320A8(s32, f32, f32, f32, f32, f32, f32);
@@ -277,7 +276,7 @@ void Trail40_Reset(void) {
     f32 sp60;
     f32 sp5C;
 
-    D_821A6F60 = func_8000515C(0x40);
+    D_821A6F60 = Gfx_AllocDisplayList(0x40);
     temp_v0 = BattleAnim_GetCameraContext();
 
     tmp4 = *(f32*)(temp_v0 + 0xB4);

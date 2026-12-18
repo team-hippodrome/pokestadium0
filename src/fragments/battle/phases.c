@@ -3,13 +3,10 @@
 #include "audio_commands.h"
 
 // Declared here instead of in a header: the callers of these disagree on their types.
-M2C_UNK func_8211EE8C();
 M2C_UNK BattleScene_BeginCameraReturnTransition();
 extern f32 D_FLT_82189354[][4];
 extern u8* D_82189180[];
 s32 Battle_StepPartyHpToDisplay(ActivePokemon*);
-s32 func_82107A5C(ActivePokemon*);
-s32 func_82107CA0(ActivePokemon*);
 s32 func_8210C020(M2C_UNK, s32);
 s32 BattleScene_FrameParticipantFromAboveThunk(void*, void*);
 void ActivePokemon_SetStateFlags(ActivePokemon*, s32);
@@ -22,8 +19,6 @@ void BattleScene_ReactionNormal(CameraNode*, void*);
 void BattleAnim_SwapToSubstituteModel(ActivePokemon*);
 void BattleScene_EnterStateRow(ActivePokemon*, s32);
 void BattleScene_ResidualPhaseNop(ActivePokemon*);
-void func_82106374(ActivePokemon*);
-void func_82107408(ActivePokemon*);
 void Battle_ResetModelToIdleAnim(ActivePokemon*);
 void BattleScene_ClearCameraOffsetVectors();
 void BattleScene_EaseCameraToFrontView(CameraNode*, ActivePokemon*, f32);
@@ -78,7 +73,7 @@ void BattleAnim_RenderNop2(void) {
  */
 void BattleScene_ReactionMultiHitEnd(CameraNode* arg0, void* arg1) {
     BattleMonRuntime* sp24 = &(sActingPokemon)->state.runtime;
-    MovePresentationCue* temp_v1 = (sp24->usedMove - 1) + (MovePresentationCue*)D_82189180[func_82107A5C(sOtherPokemon)];
+    MovePresentationCue* temp_v1 = (sp24->usedMove - 1) + (MovePresentationCue*)D_82189180[BattleScene_GetParticipantSideIndex(sOtherPokemon)];
     volatile s32 sp1C;
 
     if (sOtherPokemon->displayObject.objectType == 0x98) {
@@ -882,7 +877,7 @@ void BattleScene_PhaseMoveFailedMessage(CameraNode* arg0) {
 
         case 2:
             if (sBattleScene.scene->stepFrameTimer == 55) {
-                func_8211EE8C();
+                Battle_ClearMessageCursor();
             }
             if (BattleScene_AdvanceCameraFrameCounter(60) != 0) {
                 sBattleScene.scene->phaseStep += 1;
@@ -1035,7 +1030,7 @@ void BattleScene_PhaseTransform(CameraNode* arg0) {
             if (*M2C_FIELD(sActingPokemon, u8**, 0x85C) & 0x10) {
                 *M2C_FIELD(sActingPokemon, u8**, 0x85C) &= ~0x90;
                 Battle_LoadOwnerModelForSpecies(sActingPokemon);
-                func_82107408(sActingPokemon);
+                BattleThumbnail_TickOwnerCameraFraming(sActingPokemon);
                 BattleAnim_PlayMoveEffectScript(sActingPokemon, sp30->usedMove);
                 sBattleScene.scene->phaseStep++;
             }
@@ -1413,7 +1408,7 @@ void BattleScene_PhaseChargeUp(CameraNode* arg0) {
 
         case 1:
             if (BattleScene_AdvanceCameraSubstepCounter(0x28) != 0) {
-                func_8211EE8C();
+                Battle_ClearMessageCursor();
             }
             D_8219A560 = Battle_StepPartyHpToDisplay(sActivePokemon[sBattleScene.scene->actingSide]);
             D_8219A564 = Battle_StepPartyHpToDisplay(sActivePokemon[!sBattleScene.scene->actingSide]);
@@ -1681,7 +1676,7 @@ void BattleScene_PhaseEndTurn(s32 arg0) {
     temp_v0 = sBattleScene.scene->phaseStep;
     switch (temp_v0) {                              /* irregular */
     case 0:
-        func_8211EE8C();
+        Battle_ClearMessageCursor();
         BattleScene_BeginCameraReturnTransition();
         /* fallthrough */
     case 1:
@@ -1797,7 +1792,7 @@ void BattleScene_PhaseMoveMissed(CameraNode* arg0) {
                 BattleScene_CleanupParticipantEffectMode(sActingPokemon);
                 BattleScene_ClearPhaseFlag();
                 BattleScene_ResetCameraFrameCounter();
-                func_8211EE8C();
+                Battle_ClearMessageCursor();
                 BattleScene_ResetAnimationStep();
                 BattleScene_StepPartyHpAndUpdateHpBar(arg0);
             }
@@ -1833,7 +1828,7 @@ void BattleScene_PhaseInflictStatus(CameraNode* arg0) {
             if (BattleScene_AdvanceCameraFrameCounter(80) != 0) {
                 BattleScene_ClearPhaseFlag();
                 BattleScene_ResetCameraFrameCounter();
-                func_8211EE8C();
+                Battle_ClearMessageCursor();
                 BattleScene_ResetAnimationStep();
                 BattleScene_StepPartyHpAndUpdateHpBar(arg0);
             }
@@ -1869,7 +1864,7 @@ void BattleScene_PhaseLowerStat(CameraNode* arg0) {
             D_8219A564 = Battle_StepPartyHpToDisplay(sActingPokemon);
             if (BattleScene_AdvanceCameraFrameCounter(110) != 0) {
                 sBattleScene.scene->phaseStep += 1;
-                func_8211EE8C();
+                Battle_ClearMessageCursor();
                 BattleScene_ResetCameraFrameCounter();
             }
             break;
@@ -1913,7 +1908,7 @@ void BattleScene_PhaseDisable(CameraNode* arg0) {
             if (BattleScene_AdvanceCameraFrameCounter(80) != 0) {
                 BattleScene_ClearPhaseFlag();
                 BattleScene_ResetCameraFrameCounter();
-                func_8211EE8C();
+                Battle_ClearMessageCursor();
                 BattleScene_ResetAnimationStep();
                 BattleScene_StepPartyHpAndUpdateHpBar(arg0);
             }
@@ -1999,7 +1994,7 @@ void BattleScene_PhaseResidualDamageAfterMove(CameraNode* arg0) {
             BattleScene_FrameParticipantFrontWide(arg0, sActivePokemon[sBattleScene.scene->actingSide]);
             BattleScene_ResetAnimationStep();
             BattleSound_UpdateSideHp(sActingPokemon);
-            func_82106374(sActingPokemon);
+            BattleScene_CleanupParticipantEffectMode(sActingPokemon);
             BattleAnim_CleanupEffects(2);
             sBattleScene.scene->phaseStep++;
             break;
@@ -2041,7 +2036,7 @@ void BattleScene_PhaseResidualDamageAfterMove(CameraNode* arg0) {
             if ((D_8219A560 == 1) && (D_8219A564 == 1) && (BattleScene_AdvanceCameraFrameCounterUntil(50) != 0)) {
                 BattleScene_ResetCameraFrameCounter();
                 Battle_ClearMessageCursor();
-                if (func_82107CA0(sActivePokemon[sBattleScene.scene->actingSide]) == 0) {
+                if (Battle_GetActiveMonHp(sActivePokemon[sBattleScene.scene->actingSide]) == 0) {
                     BattleScene_ClearPhaseFlag();
                     BattleScene_SetPhase(arg0, 5);
                     sBattleScene.scene->actingSide = !sBattleScene.scene->actingSide;
@@ -2087,7 +2082,6 @@ void BattleScene_PhaseResidualDamageAfterMove(CameraNode* arg0) {
 }
 
 
-void func_82106374(ActivePokemon*);
 s32 BattleScene_ReloadModelForFlag2000(ActivePokemon*);
 void Battle_ResetModelToIdleAnim(ActivePokemon*);
 void BattleAnim_QueueEffectList(u8 arg0, s32 arg1);
@@ -2108,7 +2102,7 @@ void BattleScene_PhaseRecoilDamage(CameraNode* arg0) {
     switch (sBattleScene.scene->phaseStep) {
         case 0:
             BattleSound_UpdateSideHp(sActingPokemon);
-            func_82106374(sActingPokemon);
+            BattleScene_CleanupParticipantEffectMode(sActingPokemon);
             BattleAnim_CleanupEffects(2);
             sBattleScene.scene->phaseStep++;
             break;
@@ -2184,14 +2178,14 @@ void BattleScene_Phase10(CameraNode* arg0) {
 
         case 1:
             if (BattleScene_AdvanceCameraFrameCounter(55) != 0) {
-                func_8211EE8C();
+                Battle_ClearMessageCursor();
                 BattleMessage_ShowForSide((s32)gBattleMessageQueues->messageBuffers[9], !sBattleScene.scene->actingSide);
                 sBattleScene.scene->phaseStep += 1;
             }
             /* fallthrough */
         case 2:
             if (BattleScene_AdvanceCameraFrameCounter(60) != 0) {
-                func_8211EE8C();
+                Battle_ClearMessageCursor();
                 BattleScene_UpdateDisplayedHpAndTransition(arg0);
             }
             break;

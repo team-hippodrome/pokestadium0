@@ -49,8 +49,6 @@ extern s32 sBattleAnimQueuedExtraPending;
 extern s32 sBattleAnimQueuedExtraMoveId;
 extern s32 sBattleAnimQueuedExtraList;
 extern s8 sBattleAnimCurrentEffectList;
-extern s16 gBattleAnimCurrentAnchor;
-extern s16 gBattleAnimDefaultAnchor;
 extern s16 sBattleAnimAlternateAnchor;
 extern ActivePokemon* gBattleAnimCurrentOwner;
 extern ActivePokemon* gBattleAnimSecondaryOwner;
@@ -461,9 +459,6 @@ void ParticipantModels_UnusedNopB(UNUSED s32 unused0, UNUSED s32 unused1) {
 }
 
 void BattleScene_GetParticipantAimPoint(ActivePokemon*, f32*);
-void func_8210BCF0(f32*, Vec3f*, f32*, s16*, s16*);
-void func_8000EEBC(void*, Vec3f*, f32, s16, s32);
-void func_8212254C(s32, s32, Vec3f, s32, s32, f32, f32);
 extern f32 D_FLT_8219A718;
 
 /**
@@ -496,16 +491,14 @@ loop:
     }
     D_8219A5A0->splineKeyframeCount = count;
     BattleScene_GetParticipantAimPoint(active_pokemon, &D_FLT_8219A718);
-    func_8212254C((s32)active_pokemon, (s32)camera, *(Vec3f*)&D_FLT_8219A718, 0, 0, 0.0f, (f32)0.0);
+    BattleScene_SetCameraAtFromAnchor((s32)active_pokemon, (s32)camera, *(Vec3f*)&D_FLT_8219A718, 0, 0, 0.0f, (f32)0.0);
     D_FLT_8219A718 *= active_pokemon->facingDirection;
-    func_8210BCF0(&D_FLT_8219A718, (Vec3f*)&D_FLT_8219A5B0, &sp40, &sp3E, &sp3C);
-    func_8000EEBC((u8*)camera + 0xB4, (Vec3f*)((u8*)camera + 0xA8), sp40, sp3E, M2C_FIELD(active_pokemon, u32*, 0x60C) * *(sp3Cp = &sp3C)); // FAKE
+    BattleAnim_CalculateDistanceAngles(&D_FLT_8219A718, (Vec3f*)&D_FLT_8219A5B0, &sp40, &sp3E, &sp3C);
+    Camera_ComputeEyeFromAngles((u8*)camera + 0xB4, (Vec3f*)((u8*)camera + 0xA8), sp40, sp3E, M2C_FIELD(active_pokemon, u32*, 0x60C) * *(sp3Cp = &sp3C)); // FAKE
     BattleCamera_CaptureModelOrbit(active_pokemon, camera);
 }
 
 void BattleScene_GetParticipantAimPoint(ActivePokemon*, f32*);
-void func_8210BCF0(f32*, Vec3f*, f32*, s16*, s16*);
-void func_8000EEBC(void*, Vec3f*, f32, s16, s32);
 extern f32 D_FLT_8219A718;
 /**
  * Places the camera eye on path point base_index + index around Pokemon active_pokemon's aim point, mirrored
@@ -520,8 +513,8 @@ void BattleCamera_PlacePathPointAroundParticipant(ActivePokemon* active_pokemon,
     s16* sp26p;
     BattleScene_GetParticipantAimPoint(active_pokemon, &D_FLT_8219A718);
     D_FLT_8219A718 *= active_pokemon->facingDirection;
-    func_8210BCF0(&D_FLT_8219A718, &points[base_index + index], &sp2C, &sp28, &sp26);
-    func_8000EEBC((u8*)camera + 0xB4, &out_points[index], sp2C, sp28, M2C_FIELD(active_pokemon, u32*, 0x60C) * *(sp26p = &sp26)); // FAKE
+    BattleAnim_CalculateDistanceAngles(&D_FLT_8219A718, &points[base_index + index], &sp2C, &sp28, &sp26);
+    Camera_ComputeEyeFromAngles((u8*)camera + 0xB4, &out_points[index], sp2C, sp28, M2C_FIELD(active_pokemon, u32*, 0x60C) * *(sp26p = &sp26)); // FAKE
 }
 
 extern f32 D_FLT_82189350[][4];
@@ -708,9 +701,6 @@ void BattleCamera_LoadDemoPathPoints(s32 unused) {
 
 extern u8 D_8219A4F4;
 void BattleScene_GetParticipantAimPoint(ActivePokemon*, f32*);
-void func_8210BCF0(f32*, Vec3f*, f32*, s16*, s16*);
-void func_8000EEBC(void*, Vec3f*, f32, s16, s32);
-void func_8212254C(s32, s32, Vec3f, s32, s32, f32, f32);
 extern f32 D_FLT_8219A718;
 
 /**
@@ -742,10 +732,10 @@ loop:
     }
     D_8219A5A0->splineKeyframeCount = count;
     BattleScene_GetParticipantAimPoint(active_pokemon, &D_FLT_8219A718);
-    func_8212254C((s32)active_pokemon, (s32)camera, *(Vec3f*)&D_FLT_8219A718, 0, 0, 0.0f, (f32)0.0);
+    BattleScene_SetCameraAtFromAnchor((s32)active_pokemon, (s32)camera, *(Vec3f*)&D_FLT_8219A718, 0, 0, 0.0f, (f32)0.0);
     D_FLT_8219A718 *= active_pokemon->facingDirection;
-    func_8210BCF0(&D_FLT_8219A718, (Vec3f*)&D_FLT_8219A5B0, &sp40, &sp3E, &sp3C);
-    func_8000EEBC((u8*)camera + 0xB4, (Vec3f*)((u8*)camera + 0xA8), sp40, sp3E, M2C_FIELD(active_pokemon, u32*, 0x60C) * *(sp3Cp = &sp3C)); // FAKE
+    BattleAnim_CalculateDistanceAngles(&D_FLT_8219A718, (Vec3f*)&D_FLT_8219A5B0, &sp40, &sp3E, &sp3C);
+    Camera_ComputeEyeFromAngles((u8*)camera + 0xB4, (Vec3f*)((u8*)camera + 0xA8), sp40, sp3E, M2C_FIELD(active_pokemon, u32*, 0x60C) * *(sp3Cp = &sp3C)); // FAKE
     BattleCamera_CaptureModelOrbit(active_pokemon, camera);
 }
 
@@ -848,11 +838,8 @@ s32 BattleCamera_StepDemoPath(CameraNode* camera, ActivePokemon* active_pokemon)
     return 0;
 }
 
-M2C_UNK func_82136338();                            /* extern */
 M2C_UNK BattleAnim_AdvanceFrameCounters();                            /* extern */
 M2C_UNK BattleAnim_UpdateParticlePool();                            /* extern */
-M2C_UNK func_8213AE68();                            /* extern */
-M2C_UNK func_8216D970();                            /* extern */
 
 /**
  * Runs the per-frame updates of the battle effect systems: queued effects, effect slots and the
@@ -861,10 +848,10 @@ M2C_UNK func_8216D970();                            /* extern */
  */
 void BattleAnim_UpdateEffectSystems(s32 unused) {
     BattleAnim_AdvanceFrameCounters();
-    func_82136338();
-    func_8213AE68();
+    BattleAnim_ProcessQueuedEffects();
+    BattleAnim_TickEffectSlots();
     BattleAnim_UpdateParticlePool();
-    func_8216D970();
+    BattleAnim_EndEffect16_NoOpDraw();
 }
 
 /**
@@ -996,8 +983,6 @@ void BattleAnim_RunEffectList(s32 arg0, s32 arg1, s32 arg2) {
     }
 }
 
-extern s16 D_8219A80A;
-extern s16 D_8219A80C;
 
 /**
  * Runs whatever effect lists were queued this frame (the move's list, the alternate list
@@ -1008,7 +993,7 @@ extern s16 D_8219A80C;
 void BattleAnim_ProcessQueuedEffects(void) {
     if (sBattleAnimQueuedEffectListMode != BATTLE_ANIMATION_QUEUE_INACTIVE) {
         BattleAnim_ResetSpawnDelayAlias();
-        D_8219A80A = D_8219A80C;
+        gBattleAnimCurrentAnchor = gBattleAnimDefaultAnchor;
         BattleAnim_RunEffectList(sBattleAnimQueuedMoveId, sBattleAnimQueuedEffectList, sBattleAnimQueuedEffectListMode);
         sBattleAnimQueuedEffectListMode = BATTLE_ANIMATION_QUEUE_INACTIVE;
     }
@@ -1038,7 +1023,7 @@ void BattleAnim_SetQueuedEffectList(u8 effect_list_index) {
     sBattleAnimQueuedEffectList = effect_list_index;
 }
 
-extern s8 D_8219A808;
+extern s8 sBattleAnimCurrentEffectList;
 /**
  * Stores the kind of effect list that BattleAnim_RunEffectList is about to run (0-1 move scripts, 3
  * and up other lists).
@@ -1046,5 +1031,5 @@ extern s8 D_8219A808;
  */
 void BattleAnim_SetCurrentEffectListKind(u8 list_kind)
 {
-  D_8219A808 = list_kind;
+  sBattleAnimCurrentEffectList = list_kind;
 }

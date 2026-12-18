@@ -21,12 +21,10 @@ M2C_UNK Ui_DrawRoundedFrame(s32, s32, s32, s32, Color_RGBA8);
 extern s32 D_8910A7F8[3];
 void func_80027410(void*, void*, s32, s32, s32);
 void LabPCList_InitSourceBoxes(void*, void*, void*, s32);
-extern s32 D_800603C0;
 void func_8000B2F4(s32);
 void Window_SetRect(s8 *, s32, s32, s32, s32);
 void func_80027804(s8*, s8*, s32, s32);
 void LabPCList_LoadAllBoxes(s8*);
-void func_80027D68(s32, s32);
 void ScrollList_Init(s8*, s8*, s8*, s32, void*, s32, s32);
 void LabPCList_DrawMonRow();
 extern s32 D_8910D990[];
@@ -38,11 +36,7 @@ extern u8 D_8910A84C[];
 s32 LabPCList_GetColumnCursorX();
 extern Entry80066AD8 D_80066AD8[];
 s32 Pokemon_GetTypeIndex(u8*, s32);
-M2C_UNK func_8001A384(M2C_UNK, M2C_UNK);
 void Font_Printf(s32 x, s32 y, const char* fmt, ...);
-M2C_UNK func_8001AA9C(u8, u8, u8, u8);
-M2C_UNK func_8001AB6C();
-M2C_UNK func_8001ABBC();
 extern Entry89100FC4 D_8006A9D4[];
 extern M2C_UNK D_800734A8;
 extern char D_8910DBAC[];
@@ -64,7 +58,6 @@ void Gfx_DrawTextureRgba16(s32, s32, s32, s32, u8*, s32, s32);
 extern s32 D_8910D990[];
 void ScrollList_SetItems(s32*, void*, void*);
 void func_80027D94(s32, void*, void*, void*);
-void func_80027D68(s32, s32);
 int LabPCList_FilterByLevelRange();
 s32 LabPCList_FilterByAnyType();
 s32 LabPCList_FilterByAnyMove();
@@ -99,7 +92,6 @@ s32 LabPCList_UpdateHeaderCursor(void*);
 M2C_UNK LabPCList_ApplyFiltersAndSort();
 extern s32 D_8910E37C;
 s32 LabPCList_UpdatePopupMenu(LabPopupMenu*);
-void func_80027D68(s32, s32);
 M2C_UNK LabPCList_ApplyFiltersAndSort();
 extern s32 D_8910D9D0;
 extern s32 D_8910D9D4;
@@ -119,10 +111,10 @@ s32 LabPCList_UpdateColumnMenu(LabPCListScreen* screen) {
 
     sel = screen->headerCursor.cursor + screen->pageColumnStart[screen->page] - 2;
     LabPCList_UpdatePopupMenu(&screen->popup);
-    if (((u16*)D_800603C0)[4] & 0x4000) {
+    if (((u16*)gPlayer1Controller)[4] & 0x4000) {
         Audio_PlaySystemSound(3);
         screen->state = 0;
-    } else if (((u16*)D_800603C0)[4] & 0x8000) {
+    } else if (((u16*)gPlayer1Controller)[4] & 0x8000) {
         Audio_PlaySystemSound(2);
         switch (screen->popup.menu.cursor) {
             case 0:
@@ -158,7 +150,7 @@ s32 LabPCList_UpdateColumnMenu(LabPCListScreen* screen) {
                         screen->sortKey = 12;
                         break;
                 }
-                func_80027D68(M2C_FIELD(screen, s32*, 0xB160), D_8910D990[screen->sortKey]);
+                PointerList_Sort(M2C_FIELD(screen, s32*, 0xB160), D_8910D990[screen->sortKey]);
                 screen->state = 0;
                 break;
             case 1:
@@ -182,7 +174,7 @@ s32 LabPCList_UpdateColumnMenu(LabPCListScreen* screen) {
                         screen->sortKey = 11;
                         break;
                 }
-                func_80027D68(M2C_FIELD(screen, s32*, 0xB160), D_8910D990[screen->sortKey]);
+                PointerList_Sort(M2C_FIELD(screen, s32*, 0xB160), D_8910D990[screen->sortKey]);
                 screen->state = 0;
                 break;
             case 2:
@@ -411,7 +403,7 @@ s32 LabPCList_IsLastPartyMon(s8 **entry) {
 }
 
 void TextBox_Init(s8* arg0, s32 arg1, s32 arg2, s32 arg3, u32 arg4);
-extern Info891033A0 D_80065D00[];
+extern Info891033A0 gSpeciesData[];
 extern s8 D_8910DD40[];
 extern s8 D_8910DD58[];
 
@@ -425,10 +417,10 @@ s32 LabPCList_UpdateMonMenu(LabPCListScreen* screen) {
     s8* entry;
 
     LabPCList_UpdatePopupMenu(&screen->popup);
-    if (((u16*)D_800603C0)[4] & 0x4000) {
+    if (((u16*)gPlayer1Controller)[4] & 0x4000) {
         Audio_PlaySystemSound(3);
         screen->state = 0;
-    } else if (((u16*)D_800603C0)[4] & 0x8000) {
+    } else if (((u16*)gPlayer1Controller)[4] & 0x8000) {
         entry = ((PointerList*)screen->list.items)->items[screen->list.cursor];
         switch (screen->popup.menu.cursor) {
             case 0:
@@ -446,9 +438,9 @@ s32 LabPCList_UpdateMonMenu(LabPCListScreen* screen) {
 
                     id = M2C_FIELD(entry, u8*, 8) - 1;
                     screen->sameTypeFilterCount = 1;
-                    screen->sameTypeFilterTypes[0] = D_80065D00[id].unk06;
-                    if (D_80065D00[id].unk06 != D_80065D00[id].unk07) {
-                        screen->sameTypeFilterTypes[1] = D_80065D00[id].unk07;
+                    screen->sameTypeFilterTypes[0] = gSpeciesData[id].unk06;
+                    if (gSpeciesData[id].unk06 != gSpeciesData[id].unk07) {
+                        screen->sameTypeFilterTypes[1] = gSpeciesData[id].unk07;
                         screen->sameTypeFilterCount++;
                     }
                 }

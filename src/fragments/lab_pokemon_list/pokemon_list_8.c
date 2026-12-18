@@ -23,12 +23,11 @@ M2C_UNK Ui_DrawRoundedFrame(s32, s32, s32, s32, Color_RGBA8);
 extern s32 D_8910A7F8[3];
 void func_80027410(void*, void*, s32, s32, s32);
 void LabPCList_InitSourceBoxes(void*, void*, void*, s32);
-extern s32 D_800603C0;
+extern Controller* gPlayer1Controller;
 void func_8000B2F4(s32);
 void Window_SetRect(s8 *, s32, s32, s32, s32);
 void func_80027804(s8*, s8*, s32, s32);
 void LabPCList_LoadAllBoxes(s8*);
-void func_80027D68(s32, s32);
 void ScrollList_Init(s8*, s8*, s8*, s32, void*, s32, s32);
 void LabPCList_DrawMonRow();
 extern s32 D_8910D990[];
@@ -40,11 +39,7 @@ extern u8 D_8910A84C[];
 s32 LabPCList_GetColumnCursorX();
 extern Entry80066AD8 D_80066AD8[];
 s32 Pokemon_GetTypeIndex(u8*, s32);
-M2C_UNK func_8001A384(M2C_UNK, M2C_UNK);
 void Font_Printf(s32 x, s32 y, const char* fmt, ...);
-M2C_UNK func_8001AA9C(u8, u8, u8, u8);
-M2C_UNK func_8001AB6C();
-M2C_UNK func_8001ABBC();
 extern Entry89100FC4 D_8006A9D4[];
 extern M2C_UNK D_800734A8;
 extern char D_8910DBAC[];
@@ -66,7 +61,6 @@ void Gfx_DrawTextureRgba16(s32, s32, s32, s32, u8*, s32, s32);
 extern s32 D_8910D990[];
 void ScrollList_SetItems(s32*, void*, void*);
 void func_80027D94(s32, void*, void*, void*);
-void func_80027D68(s32, s32);
 int LabPCList_FilterByLevelRange();
 s32 LabPCList_FilterByAnyType();
 s32 LabPCList_FilterByAnyMove();
@@ -101,7 +95,6 @@ s32 LabPCList_UpdateHeaderCursor(void*);
 M2C_UNK LabPCList_ApplyFiltersAndSort();
 extern s32 D_8910E37C;
 s32 LabPCList_UpdatePopupMenu(LabPopupMenu*);
-void func_80027D68(s32, s32);
 M2C_UNK LabPCList_ApplyFiltersAndSort();
 extern s32 D_8910D9D0;
 extern s32 D_8910D9D4;
@@ -110,7 +103,6 @@ M2C_UNK LabPCList_ApplyFiltersAndSort();
 extern u8 D_8910A8DC[];
 extern s32 D_8910DD34[];
 void TextBox_Init(s8* arg0, s32 arg1, s32 arg2, s32 arg3, u32 arg4);
-extern Info891033A0 D_80065D00[];
 extern s8 D_8910DD40[];
 extern s8 D_8910DD58[];
 u32 func_800566BC(s8*);
@@ -169,10 +161,10 @@ s32 LabPCList_UpdateDestinationMenu(LabPCListScreen* screen) {
     s32 top;
 
     LabPCList_UpdatePopupMenu(&screen->subPopup.window.frame.x);
-    if (*(u16*)(D_800603C0 + 8) & 0x4000) {
+    if (gPlayer1Controller->buttonPressed & 0x4000) {
         Audio_PlaySystemSound(3);
         screen->state = 7;
-    } else if (*(u16*)(D_800603C0 + 8) & 0x8000) {
+    } else if (gPlayer1Controller->buttonPressed & 0x8000) {
         if (!(screen->subPopup.menu.itemFlags[screen->subPopup.menu.cursor] & 1)) {
             switch (screen->subPopup.menu.cursor) {
                 case 0:
@@ -241,10 +233,10 @@ s32 LabPCList_UpdateGbBoxMenu(LabPCListScreen* screen) {
     s32 top;
 
     LabPCList_UpdatePopupMenu(&screen->subPopup2);
-    if (*(u16*)(D_800603C0 + 8) & 0x4000) {
+    if (gPlayer1Controller->buttonPressed & 0x4000) {
         Audio_PlaySystemSound(3);
         screen->state = 8;
-    } else if (*(u16*)(D_800603C0 + 8) & 0x8000) {
+    } else if (gPlayer1Controller->buttonPressed & 0x8000) {
         if (!(screen->subPopup2.menu.itemFlags[screen->subPopup2.menu.cursor] & 1)) {
             cursor = screen->list.cursor;
             top = screen->list.cursor - screen->list.scrollY / screen->list.cellHeight;
@@ -273,10 +265,10 @@ s32 LabPCList_UpdateStadiumBoxMenu(LabPCListScreen* screen) {
     s32 top;
 
     LabPCList_UpdatePopupMenu(&screen->subPopup2);
-    if (*(u16*)(D_800603C0 + 8) & 0x4000) {
+    if (gPlayer1Controller->buttonPressed & 0x4000) {
         Audio_PlaySystemSound(3);
         screen->state = 8;
-    } else if (*(u16*)(D_800603C0 + 8) & 0x8000) {
+    } else if (gPlayer1Controller->buttonPressed & 0x8000) {
         if (!(screen->subPopup2.menu.itemFlags[screen->subPopup2.menu.cursor] & 1)) {
             cursor = screen->list.cursor;
             top = screen->list.cursor - screen->list.scrollY / screen->list.cellHeight;

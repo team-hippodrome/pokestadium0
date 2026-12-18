@@ -13,12 +13,9 @@ extern s32 D_800AAF3C;
 #include "m2c_macros.h"
 
 u16 Save_Checksum(u8* arg0, s32 arg1);
-s32 Save_RecordIsValid(u8* arg0, s32 arg1);
 void Save_WriteFooter(u8* arg0, s32 arg1, s32 arg2);
 s32 Save_GetBuffer(void);
 void Save_UnusedStub(void);
-void Save_ResetAndCommitTypedRecord(s32 arg0, s32 arg1);
-s32 Deck_IsSaveEntryPresent(s32 arg0, s32 arg1);
 
 s32 Save_IsTypedRecordFlagSet(s32 arg0, s32 arg1, s16 arg2);
 void Save_CommitTypedRecord(s32 arg0, s32 arg1);
@@ -36,6 +33,7 @@ u16 Save_Checksum(u8* arg0, s32 arg1) {
     }
     return var_v1;
 }
+s32 MainPool_AllocWithFunc(M2C_UNK, M2C_UNK, M2C_UNK, M2C_UNK *); /* extern */
 
 /**
  * Returns 1 if a save record ends in 'PO' 'KE' followed by Save_Checksum of the record.
@@ -86,7 +84,7 @@ void Save_WriteFooter(u8* arg0, s32 arg1, s32 arg2) {
 }
 
 M2C_UNK func_80058410(s32, s32, s32);
-M2C_UNK func_80003774(s32, M2C_UNK, M2C_UNK, M2C_UNK);
+M2C_UNK Sram_TransferChunked(s32, M2C_UNK, M2C_UNK, M2C_UNK);
 extern s32 gSaveBuffer;
 #define gSaveSram (*(SaveSram**)&gSaveBuffer)
 /**
@@ -97,7 +95,7 @@ void Save_CopyRecordAndWrite(s32 arg0, s32 arg1, s32 arg2) {
     s32 sp1C = arg1 - gSaveBuffer;
 
     func_80058410(arg0, arg1, arg2);
-    func_80003774(arg1, sp1C, arg2, 1);
+    Sram_TransferChunked(arg1, sp1C, arg2, 1);
 }
 
 /**
@@ -120,7 +118,7 @@ void Save_CommitRecord(arg0, arg1)
         *(s16*)arg0 = flags & 0xFFFD;
         Save_WriteFooter((u8*)arg0, arg1, 1);
         func_80058410(arg0, arg0 + arg1, arg1);
-        func_80003774(arg0, offset, arg1 * 2, 1);
+        Sram_TransferChunked(arg0, offset, arg1 * 2, 1);
     }
 }
 
@@ -142,7 +140,7 @@ void Save_InvalidateRecord(arg0, arg1)
         offset = arg0 - gSaveBuffer;
         Save_WriteFooter((u8*)arg0, arg1, 0);
         func_80058410(arg0, arg0 + arg1, arg1);
-        func_80003774(arg0, offset, arg1 * 2, 1);
+        Sram_TransferChunked(arg0, offset, arg1 * 2, 1);
     }
 }
 
@@ -170,8 +168,6 @@ void Save_ClearRecord(arg0)
   }
 }
 
-s32 func_800237AC(s32, s32);
-void func_800245E0(s32, s32);
 /**
  * Validates both copies of save record (arg0 kind, arg1 slot) after the SRAM read. Both bad: the record is reset
  * and committed. Only one good: it is copied over the bad one and written back. Both good: nothing is done.
@@ -216,11 +212,11 @@ void Save_LoadTypedRecordWithRepair(s32 arg0, s32 arg1) {
             size = 0x288;
             break;
     }
-    status = func_800237AC(primary, size);
-    status = (func_800237AC(backup, size) << 1) | status;
+    status = Save_RecordIsValid(primary, size);
+    status = (Save_RecordIsValid(backup, size) << 1) | status;
     switch (status) {
         case 0:
-            func_800245E0(arg0, arg1);
+            Save_ResetAndCommitTypedRecord(arg0, arg1);
             break;
         case 1:
             Save_CopyRecordAndWrite(primary, backup, size);
@@ -245,8 +241,6 @@ void Save_OnBufferFreed(s32 arg0, s32 arg1) {
     }
 }
 
-s32 func_8000234C(M2C_UNK, M2C_UNK, M2C_UNK, M2C_UNK *); /* extern */
-M2C_UNK func_80003774(s32, M2C_UNK, M2C_UNK, M2C_UNK); /* extern */
 void Save_LoadTypedRecordWithRepair(s32, s32);
 M2C_UNK func_8004FD20(s32, M2C_UNK);                /**
  * Loads the 32 KiB SRAM image into a new 'BU64' block once (gSaveBufferLoaded) and validates or repairs every record.
@@ -259,12 +253,12 @@ s32 Save_LoadSram(void)
   s32 i;
   if (gSaveBufferLoaded == 0)
   {
-    temp_v0 = func_8000234C(0x8000, 0, 0x42553634, Save_OnBufferFreed); gSaveBuffer = temp_v0; // IDO: both statements must share one source line
+    temp_v0 = MainPool_AllocWithFunc(0x8000, 0, 0x42553634, Save_OnBufferFreed); gSaveBuffer = temp_v0; // IDO: both statements must share one source line
     if (temp_v0 != 0)
     {
       gSaveBufferLoaded = 1;
       func_8004FD20(temp_v0, 0x8000);
-      func_80003774(gSaveBuffer, 0, 0x8000, 0);
+      Sram_TransferChunked(gSaveBuffer, 0, 0x8000, 0);
       for (i = 0; i < 16; i++)
       {
         Save_LoadTypedRecordWithRepair(0x10, i);
@@ -290,8 +284,6 @@ s32 Save_GetBuffer(void) {
     return gSaveBuffer;
 }
 
-M2C_UNK func_8001FB10(s32, s32);                    /* extern */
-M2C_UNK func_800203FC(s32);                         /* extern */
 M2C_UNK func_80058410(s32, s32, M2C_UNK);           /* extern */
 
 /**
@@ -303,13 +295,13 @@ void BattleMon_FromGbSaveRecord(s32 arg0, s32 arg1) {
     s32 temp_a0;
 
     Pokemon_FromGbRecord((BattleMon*)arg0, (GbPokemonRecord*)arg1);
-    func_800203FC(arg0);
+    Pokemon_RecalcStats(arg0);
     temp_a0 = (s32)((SaveMonRecord*)arg1)->otName;
     sp24 = temp_a0;
     func_80058410(temp_a0, (s32)((BattleMon*)arg0)->gbOtNameHead, 3);
     func_80058410((s32)&((SaveMonRecord*)arg1)->otName[3], (s32)((BattleMon*)arg0)->gbOtNameTail, 3);
-    func_8001FB10((s32)((BattleMon*)arg0)->nickname, (s32)((SaveMonRecord*)arg1)->nickname);
-    func_8001FB10((s32)((BattleMon*)arg0)->otName, sp24);
+    Text_UntranscodeName((s32)((BattleMon*)arg0)->nickname, (s32)((SaveMonRecord*)arg1)->nickname);
+    Text_UntranscodeName((s32)((BattleMon*)arg0)->otName, sp24);
 }
 
 /**
@@ -614,7 +606,6 @@ s32 Deck_IsSaveEntryPresent(s32 arg0, s32 arg1) {
     return Save_IsTypedRecordFlagSet(arg0, arg1, 1);
 }
 
-s32 func_800246A8(s32, s32);
 /**
  * Trainer ID stored at +0x08 of a team, box or item record, or -1 when the record is not present.
  * Seen in play (2026-11-12, docs/annotation/n64-save-format.md): IDNo/04660 under a registered team.
@@ -622,7 +613,7 @@ s32 func_800246A8(s32, s32);
 s32 Deck_GetSaveEntryTrainerId(s32 arg0, s32 arg1) {
     s32 ret = -1;
 
-    if (func_800246A8(arg0, arg1) != 0) {
+    if (Deck_IsSaveEntryPresent(arg0, arg1) != 0) {
         switch (arg0) {
             case 16:
                 ret = gSaveSram->teams[arg1][0].trainerId;
@@ -638,7 +629,6 @@ s32 Deck_GetSaveEntryTrainerId(s32 arg0, s32 arg1) {
     return ret;
 }
 
-s32 func_800246A8(s32, s32);
 /**
  * Copies the trainer name at +0x02 of a team, box or item record into arg2; returns its length.
  * Seen in play (2026-11-12, docs/annotation/n64-save-format.md): なまえ サトシ under a registered team.
@@ -648,7 +638,7 @@ s32 Deck_GetSaveEntryName(s32 arg0, s32 arg1, u8* arg2) {
     s32 src;
 
     *arg2 = 0;
-    if (func_800246A8(arg0, arg1) != 0) {
+    if (Deck_IsSaveEntryPresent(arg0, arg1) != 0) {
         src = 0;
         switch (arg0) {
             case 16:
@@ -662,13 +652,12 @@ s32 Deck_GetSaveEntryName(s32 arg0, s32 arg1, u8* arg2) {
                 break;
         }
         if (src != 0) {
-            ret = func_8001FB10((s32)arg2, src);
+            ret = Text_UntranscodeName((s32)arg2, src);
         }
     }
     return ret;
 }
 
-s32 func_800246A8(s32, s32);
 /**
  * Copies the second name field at +0x0A of a team or box record into arg2. It was empty in every record written in play.
  * @unverified Read from the code.
@@ -678,7 +667,7 @@ s32 Deck_GetSaveEntrySecondName(s32 arg0, s32 arg1, u8* arg2) {
     s32 src;
 
     *arg2 = 0;
-    if (func_800246A8(arg0, arg1) != 0) {
+    if (Deck_IsSaveEntryPresent(arg0, arg1) != 0) {
         src = 0;
         switch (arg0) {
             case 16:
@@ -689,7 +678,7 @@ s32 Deck_GetSaveEntrySecondName(s32 arg0, s32 arg1, u8* arg2) {
                 break;
         }
         if (src != 0) {
-            ret = func_8001FB10((s32)arg2, src);
+            ret = Text_UntranscodeName((s32)arg2, src);
         }
     }
     return ret;

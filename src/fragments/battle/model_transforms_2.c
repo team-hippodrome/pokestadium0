@@ -5,9 +5,7 @@
 #include "model_renderer.h"
 
 // Declared here instead of in a header: the callers of these disagree on their types.
-M2C_UNK func_8210C1A8(s32, M2C_UNK, M2C_UNK);
 extern f32 D_FLT_82189354[][4];
-s16 func_8000F1FC(s16, M2C_UNK, M2C_UNK, M2C_UNK);
 
 /**
  * Makes the first two afterimages trail the Pokémon: copies its animation and frame, pulls
@@ -350,7 +348,7 @@ void BattleAnim_SubmissionStart(s32 arg0, ActivePokemon* arg1) {
  * Submission: spins the model and counts three turns before the end step.
  */
 void BattleAnim_SubmissionContinue(s32 arg0, ActivePokemon* arg1) {
-    arg1->oscillationPhase = func_8000F1FC(arg1->oscillationPhase, 0x3330, 0x16C, 0x16C);
+    arg1->oscillationPhase = Math_StepToS32(arg1->oscillationPhase, 0x3330, 0x16C, 0x16C);
     if (BattleAnim_ApproachAngleAndCheckThreshold(arg0, arg1->oscillationPhase, (s16) (arg1->facingDirection << 0xE)) != 0) {
         arg1->animationState = (s32) (arg1->animationState + 1);
     }
@@ -427,7 +425,7 @@ void BattleAnim_DigStart(s32 arg0, ActivePokemon* arg1) {
  * Dig: spins the model and counts three turns before it sinks.
  */
 void BattleAnim_DigContinue(s32 arg0, ActivePokemon* arg1) {
-    arg1->oscillationPhase = func_8000F1FC(arg1->oscillationPhase, 0x3FFC, 0x16C, 0x16C);
+    arg1->oscillationPhase = Math_StepToS32(arg1->oscillationPhase, 0x3FFC, 0x16C, 0x16C);
     if (BattleAnim_ApproachAngleAndCheckThreshold(arg0, arg1->oscillationPhase, (s16) (arg1->facingDirection << 0xE)) != 0) {
         arg1->animationState = (s32) (arg1->animationState + 1);
     }
@@ -707,9 +705,9 @@ void BattleAnim_MinimizeStart(DisplayObject* arg0, ActivePokemon* arg1) {
  * Minimize: eases the model scale toward 0.65.
  */
 void BattleAnim_MinimizeContinue(s32 arg0, s32 arg1) {
-    func_8210C1A8(arg0 + 0x30, 0x3F266666, 0x3D23D70A);
-    func_8210C1A8(arg0 + 0x34, 0x3F266666, 0x3D23D70A);
-    func_8210C1A8(arg0 + 0x38, 0x3F266666, 0x3D23D70A);
+    BattleAnim_ApproachF(arg0 + 0x30, 0.65f, 0.04f);
+    BattleAnim_ApproachF(arg0 + 0x34, 0.65f, 0.04f);
+    BattleAnim_ApproachF(arg0 + 0x38, 0.65f, 0.04f);
     if (BattleAnim_StepMinimizeAfterimages(arg1) != 0) {
         BattleScene_ResetParticipantModelFlags(arg1);
         BattleScene_HideParticipantSecondaryModels(arg1);

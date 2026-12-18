@@ -182,13 +182,8 @@ void BattleAnim_SetupOrphanDescriptor2EScatterFade(Particle* arg0) {
 }
 
 void Particle_DisableAndDetach(Particle* arg0);                      /* extern */
-M2C_UNK func_8213CA80(s8 *, M2C_UNK);             /* extern */
-M2C_UNK func_8213CB3C(s8 *);                      /* extern */
-s32 func_8213CB7C(s8 *);                          /* extern */
 void Particle_AddVelocityFromRotationTemplate1(s32 arg0);                      /* extern */
 M2C_UNK Particle_AddRotationZ(s8 *, M2C_UNK);             /* extern */
-s32 func_821406B4(s8 *);                          /* extern */
-M2C_UNK func_821519AC(s8 *);                      /* extern */
 
 /**
  * Particle lifecycle callback (orphan descriptor2 escatter fade): steps the particle by its
@@ -201,21 +196,21 @@ void BattleAnim_CallbackOrphanDescriptor2EScatterFade(Particle* particle) {
     temp_v0 = particle->lifecycle;
     switch (temp_v0) {                              /* irregular */
     case 1:
-        func_821519AC(particle);
+        BattleAnim_SetupOrphanDescriptor2EScatterFade(particle);
         break;
     case 2:
-        if (func_821406B4(particle) != 0) {
-            func_8213CB3C(particle);
+        if (Particle_DecrementParam0ToZeroThenAdvance(particle) != 0) {
+            Particle_EnableRendering(particle);
         }
         break;
     case 3:
-        func_8213CA80(particle, 70);
+        Particle_TickDelayAndAdvanceLifecycle(particle, 70);
         break;
     case 4:
         Particle_DisableAndDetach(particle);
         break;
     }
-    if (func_8213CB7C(particle) != 0) {
+    if (Particle_IsRenderingEnabled(particle) != 0) {
         Particle_AddVelocityFromRotationTemplate1(particle);
         Particle_AddRotationZ(particle, 0x2000);
     }
