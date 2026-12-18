@@ -11,7 +11,6 @@
 #include "string.h"
 #include "stdarg.h"
 #include "lib/ultralib/src/libc/xstdio.h"
-extern FontContext* font_context;
 
 #include "m2c_macros.h"
 extern Gfx D_80060950[];
@@ -286,30 +285,27 @@ void Gfx_SetPrimColor(s32 r, s32 g, s32 b, s32 a) {
     gDPSetPrimColor(gDisplayListHead++, 0, 0, r, g, b, a);
 }
 
-extern s8 *D_800AD200;
 /** Sets the line height used for text. */
 void Font_SetLineHeight(s32 arg0) {
-    M2C_FIELD(D_800AD200, s8 *, 0x3A) = arg0;
+    M2C_FIELD(font_context, s8 *, 0x3A) = arg0;
 }
 
-extern s8 *D_800AD200;
 
 /**
  * Makes Font_Printf draw '\n' as a character instead of breaking the line.
  * @unverified Name read from the code.
  */
 void Font_DisableNewlines(void) {
-    M2C_FIELD(D_800AD200, u8 *, 0x3B) = (u8) (M2C_FIELD(D_800AD200, u8 *, 0x3B) | 4);
+    M2C_FIELD(font_context, u8 *, 0x3B) = (u8) (M2C_FIELD(font_context, u8 *, 0x3B) | 4);
 }
 
-extern s8 *D_800AD200;
 
 /**
  * Undoes Font_DisableNewlines.
  * @unverified Name read from the code.
  */
 void Font_EnableNewlines(void) {
-    M2C_FIELD(D_800AD200, u8 *, 0x3B) = (u8) (M2C_FIELD(D_800AD200, u8 *, 0x3B) & 0xFFFB);
+    M2C_FIELD(font_context, u8 *, 0x3B) = (u8) (M2C_FIELD(font_context, u8 *, 0x3B) & 0xFFFB);
 }
 
 /** Begins rendering text with translucency. */
@@ -448,7 +444,7 @@ typedef struct Font8001B32C {
  */
 s32 Font_GetCenteredStartX(s32 x, s32 scale, const char* str) {
     s32 width;
-    Font8001B32C* font = (Font8001B32C*)D_800AD200;
+    Font8001B32C* font = (Font8001B32C*)font_context;
 
     width = (font->glyphs[font->current].width + font->spacing) * scale / 100;
 
@@ -482,7 +478,7 @@ Gfx* Font_PrintfToDisplayList(s16 x, s16 y, s16 scale_x, s16 scale_y, Color_RGBA
         while (chr != 0) {
             if (chr == 0xA) {
                 x = start_x;
-                y -= ((u8)((FontEntry8001A118*)D_800AD200)[M2C_FIELD(D_800AD200, u8*, 0x38)].size_b * ((scale_y * 0xB) / 10)) / 100;
+                y -= ((u8)((FontEntry8001A118*)font_context)[M2C_FIELD(font_context, u8*, 0x38)].size_b * ((scale_y * 0xB) / 10)) / 100;
             } else if (chr == 9) {
                 x = Font_GetCenteredStartX(x, scale_x, (const char*)p);
             } else {

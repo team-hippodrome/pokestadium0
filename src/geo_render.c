@@ -44,8 +44,6 @@ typedef union AnimFixedFrame {
 
 void GeoRender_InitMatrixStack(void);
 void GeoRender_CommitMatrix(void);
-void GeoRender_SetMatrix(MtxF* arg0);
-void GeoRender_PushMultipliedMatrix(MtxF* arg0);
 void GeoRender_PushScaledMatrix(Vec3f* arg0);
 MtxF* GeoRender_GetRelativeMatrix(s32 arg0);
 void GeoRender_ResetTransformStack(void);
@@ -59,7 +57,6 @@ Vtx* GeoOverlay_BuildRotatingQuad(CameraOverlay* arg0);
 void GeoOverlay_DrawRotatingQuad(CameraOverlay* arg0, UNUSED CameraOrthographic* arg1);
 void GeoOverlay_Draw(CameraOverlay* arg0, CameraOrthographic* arg1);
 void GeoRender_SetCombineMode(Gfx* arg0, arg1_func_81407874_014_000_010* arg1);
-void Geo_ProcessNodeChildren(GraphNode* arg0);
 void Geo_NodeReference(GraphNode* arg0);
 void Geo_NodeCamera(GraphNode* arg0);
 void Geo_NodeType3Pass(GraphNode* arg0);
@@ -184,7 +181,6 @@ extern ModelAnimCurveContext D_800ABCC0[2];
  * streams of its TransformAnimData. Geo_NodeAnimatedPart then evaluates three
  * channels per part from it.
  */
-s32 func_80002C80(s32);
 s32 ModelAnim_AdvanceCurveFrame(TransformAnimState* arg0);
 extern ModelAnimCurveContext D_800AC690;
 
@@ -201,10 +197,10 @@ void ModelAnim_BeginCurveContext(void* arg0, s32 arg1) {
     D_800AC690.wideTranslation = (s8) (((TransformAnimState*)arg0)->data->flags & 4);
     D_800AC690.frame = (s16) (((TransformAnimState*)arg0)->frameFixed >> 0x10);
     D_800AC690.data = temp_s1;
-    D_800AC690.channels = (void*) func_80002C80(temp_s1->channelTable);
-    D_800AC690.scaleValues = (void*) func_80002C80(temp_s1->scaleData);
-    D_800AC690.rotationValues = (void*) func_80002C80(temp_s1->rotationData);
-    D_800AC690.translationValues = (void*) func_80002C80(temp_s1->translationData);
+    D_800AC690.channels = (void*) Util_ConvertAddrToVirtAddr(temp_s1->channelTable);
+    D_800AC690.scaleValues = (void*) Util_ConvertAddrToVirtAddr(temp_s1->scaleData);
+    D_800AC690.rotationValues = (void*) Util_ConvertAddrToVirtAddr(temp_s1->rotationData);
+    D_800AC690.translationValues = (void*) Util_ConvertAddrToVirtAddr(temp_s1->translationData);
     if (D_800AC690.frame < 0) {
         D_800AC690.frame = 0;
     }
@@ -350,8 +346,8 @@ void ModelAnim_PrepareEventTrackRender(EventTrackState* track, s32 advance) {
     D_800AC6A8.active = 1;
     D_800AC6A8.frame = track->frame;
     D_800AC6A8.data = data;
-    D_800AC6A8.trackTable = func_80002C80((s32)data->trackTable);
-    D_800AC6A8.frameValues = func_80002C80((s32)data->frameValues);
+    D_800AC6A8.trackTable = Util_ConvertAddrToVirtAddr((s32)data->trackTable);
+    D_800AC6A8.frameValues = Util_ConvertAddrToVirtAddr((s32)data->frameValues);
     if (D_800AC6A8.frame < 0) {
         D_800AC6A8.frame = 0;
     }
@@ -444,7 +440,6 @@ void GeoOverlay_DrawFadeQuad(CameraOverlay* arg0, CameraOrthographic* arg1) {
     }
 }
 
-void func_8000A560();
 
 /**
  * Writes one vertex of the rotating screen overlay: offset (dx, dy) rotated by the overlay's angle
@@ -460,7 +455,7 @@ void GeoOverlay_SetRotatedVertex(Vtx* vtx, CameraOverlay* overlay, s16 cx, s16 c
     x = (s16)(cx + (s16)(dx * gCosineTable[idx] - dy * gSineTable[idx]));
     y = (s16)(cy + (s16)(dx * gSineTable[idx] + dy * gCosineTable[idx]));
 
-    func_8000A560(vtx, x, y, -1, s << 5, t << 5,
+    Gfx_SetVertexAttributes(vtx, x, y, -1, s << 5, t << 5,
                   overlay->color.r, overlay->color.g, overlay->color.b, 0xFF);
 }
 
@@ -1105,10 +1100,8 @@ extern s32 D_800AB454;
 extern s32 D_800AB458;
 extern s32 D_800AB45C;
 s32 MainPool_GetAvailable(void);
-s32 func_80002B10(s32, s32);
 void MainPool_TryFree(s32 arg0);
 void GeoRender_DrawModelLayers(Root80013DC8*);
-s32 func_8001380C();
 /**
  * Renders a model part root once: resets the material state, renders the children, then flushes the layers. Stadium 1 name for the same handler.
  * Seen in play (2026-11-13) (tour of menus and a COM battle): ran in the Pokédex, the party screen,
@@ -1129,9 +1122,9 @@ void Geo_NodeModelPartRoot(Root80013DC8* arg0) {
         D_800AB454 = 0;
         D_800AB458 = 0;
         D_800AB45C = 0;
-        D_800AB240 = func_80002B10(MainPool_GetAvailable(), 0);
+        D_800AB240 = MainPool_AllocState(MainPool_GetAvailable(), 0);
         D_80060494 = (CameraNode*)arg0;
-        func_8001380C(arg0);
+        Geo_ProcessNodeChildren(arg0);
         GeoRender_DrawModelLayers(arg0);
         D_80060494 = NULL;
         MainPool_TryFree(D_800AB240);
@@ -1320,7 +1313,6 @@ void Geo_NodeTextureBank(GraphNode* arg0) {
     D_800604A0 = NULL;
 }
 
-M2C_UNK func_8001380C();                            /* extern */
 /**
  * Geo node handler: processes the children only while the current matrix's z translation is inside
  * the node's [min, max) range (node +0x18 / +0x1A).
@@ -1330,7 +1322,7 @@ void Geo_NodeDepthRange(GeoCullDistanceNode* node) {
     s16 depth = D_800AB460.unk_0000[D_800AB460.unk_10A0].mf[3][2];
 
     if (depth >= node->unk_18 && depth < node->unk_1A) {
-        func_8001380C(node);
+        Geo_ProcessNodeChildren(node);
     }
 }
 
@@ -1458,7 +1450,7 @@ void Geo_NodeAnimatedPart(GraphNode* arg0) {
  *
  * If the word at +0x18 of arg0 is not 0, calls
  * GeoRender_SubmitLayerDisplayList(byte at +3, that word, D_800AB248[halfword at +0x1C],
- * byte at +2 & 4), and then in every case calls func_8001380C(arg0)
+ * byte at +2 & 4), and then in every case calls Geo_ProcessNodeChildren(arg0)
  * (Geo_ProcessNodeChildren in symbol_addrs.txt).  D_800AB248 is read as an
  * array of words indexed by a signed halfword of arg0.  What GeoRender_SubmitLayerDisplayList
  * does with these values is not established (it is still assembly).
@@ -1486,7 +1478,7 @@ void Geo_NodeDisplayListPart(void *arg0) {
     if (temp_a1 != 0) {
         GeoRender_SubmitLayerDisplayList(((GeoDisplayListPartNode*)arg0)->node.renderLayer, temp_a1, D_800AB248[((GeoDisplayListPartNode*)arg0)->matrixSlot], ((GeoDisplayListPartNode*)arg0)->node.renderFlags & 4);
     }
-    func_8001380C(arg0);
+    Geo_ProcessNodeChildren(arg0);
 }
 
 void ModelAnim_PrepareEventTrackRender(EventTrackState*, s32);
@@ -1551,8 +1543,6 @@ void Geo_NodeModelPart(GraphNode* arg0) {
     }
 }
 
-M2C_UNK func_80011294(s32);                         /* extern */
-M2C_UNK func_8001380C(s8 *);                      /* extern */
 
 /**
  * Pushes the node's matrix, then submits its display list. Stadium 1 name for the same handler.
@@ -1563,19 +1553,16 @@ M2C_UNK func_8001380C(s8 *);                      /* extern */
 void Geo_NodeDisplayListMatrix(s8 *arg0) {
     s32 temp_a1;
 
-    func_80011294(arg0 + 0x1C);
+    GeoRender_PushMultipliedMatrix(arg0 + 0x1C);
     temp_a1 = (s32)((GeoDisplayListMatrixNode*)arg0)->displayList;
     if (temp_a1 != 0) {
         GeoRender_SubmitLayerDisplayList(((GeoDisplayListMatrixNode*)arg0)->node.renderLayer, temp_a1, 0, ((GeoDisplayListMatrixNode*)arg0)->node.renderFlags & 4);
     }
-    func_8001380C(arg0);
+    Geo_ProcessNodeChildren(arg0);
     D_800AB460.unk_10A0 = (s32) (D_800AB460.unk_10A0 - 1);
 }
 
-M2C_UNK func_8001380C();
 void MtxF_SetBillboard(MtxF*, MtxF*, MtxF*, Vec3f*);
-M2C_UNK func_8001380C(s8 *);
-M2C_UNK func_80011210(MtxF *);                      /* extern */
 
 /**
  * Pushes a scaled copy of the current matrix, then submits the node's display list. Stadium 1 name for the same handler.
@@ -1589,16 +1576,15 @@ void Geo_NodeBillboard(s8 *arg0) {
 
     MtxF_SetBillboard(&sp28, &D_80060488->view.floatMatrix, &D_800AB460.unk_0000[D_800AB460.unk_10A0], arg0 + 0x1C);
     D_800AB460.unk_10A0 += 1;
-    func_80011210(&sp28);
+    GeoRender_SetMatrix(&sp28);
     temp_a1 = (s32)((GeoBillboardNode*)arg0)->displayList;
     if (temp_a1 != 0) {
         GeoRender_SubmitLayerDisplayList(((GeoBillboardNode*)arg0)->node.renderLayer, temp_a1, 0, ((GeoBillboardNode*)arg0)->node.renderFlags & 4);
     }
-    func_8001380C(arg0);
+    Geo_ProcessNodeChildren(arg0);
     D_800AB460.unk_10A0 -= 1;
 }
 
-M2C_UNK func_8001380C(s8 *);                      /* extern */
 /**
  * Submits the node's display list with no matrix, then renders the children. Stadium 1 name for the same handler.
  * Seen in play (2026-11-13) (tour of menus and a COM battle): ran in the Pokédex, the party screen,
@@ -1613,7 +1599,7 @@ void Geo_NodeDisplayList(GeoDisplayListPartNode* arg0) {
         if (arg0) {} // karodo
         GeoRender_SubmitLayerDisplayList(arg0->node.renderLayer, (s32)dl, 0, arg0->node.renderFlags & 4);
     }
-    func_8001380C(arg0);
+    Geo_ProcessNodeChildren(arg0);
 }
 
 #define GEO_TINT (*(Color_RGBA8_u32*)&D_800AB450)
@@ -1671,7 +1657,7 @@ void Geo_NodeMaterial(GeoMaterialNode *arg0)
     }
     break;
   }
-  func_8001380C((s8 *) arg0);
+  Geo_ProcessNodeChildren((s8 *) arg0);
 }
 
 /** Records the current matrix position for a model anchor. */

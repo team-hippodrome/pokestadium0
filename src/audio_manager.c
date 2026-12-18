@@ -784,7 +784,6 @@ s32 Cry_IsPlaying(void) {
  * @unverified Name was previously used only by callers of this address; the definition was still func_.
  */
 s32 Audio_GetActivityScore();                                /* extern */
-M2C_UNK func_80058100(s32);                         /* extern */
 extern u8 D_80075E0C;
 extern s32 D_80075E30;
 extern s8 D_800B3F78;
@@ -806,7 +805,7 @@ s32 Audio_SetEnabled(s32 arg0) {
         D_80075E0C = 1;
         goto block_5; // FAKE: goto
     }
-    func_80058100(D_800B3F94);
+    osAiSetFrequency(D_800B3F94);
     D_80075E30 = 0;
     D_800B3F78 = 0;
     D_80075E0C = 0;

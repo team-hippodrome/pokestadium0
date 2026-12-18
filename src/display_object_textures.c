@@ -340,14 +340,12 @@ void PokeIcon_StartThread(void) {
     osStartThread(&D_800AC7A0.thread);
 }
 
-s8 *func_800023C4(M2C_UNK, M2C_UNK);              /* extern */
-M2C_UNK func_800567E0(s8 *, s8 *, M2C_UNK);     /* extern */
 
 /** Allocates the framebuffers used by the icon loader. */
 s8 *PokeIcon_AllocFramebuffers(s32 arg0) {
     s8 *temp_v0;
 
-    temp_v0 = func_800023C4(0x64, 1);
+    temp_v0 = MainPool_Alloc(0x64, 1);
     M2C_FIELD(temp_v0, s8 *, 1) = 0;
     M2C_FIELD(temp_v0, s8 *, 2) = 0;
     M2C_FIELD(temp_v0, s32 *, 0x18) = 0;
@@ -357,20 +355,19 @@ s8 *PokeIcon_AllocFramebuffers(s32 arg0) {
     M2C_FIELD(temp_v0, s32 *, 0x20) = 0;
     M2C_FIELD(temp_v0, s8 *, 0) = (s8) arg0;
     if (arg0 & 1) {
-        M2C_FIELD(temp_v0, s8 **, 4) = func_800023C4(0x3C000, 1);
+        M2C_FIELD(temp_v0, s8 **, 4) = MainPool_Alloc(0x3C000, 1);
         if (arg0 & 4) {
-            M2C_FIELD(temp_v0, s8 **, 8) = func_800023C4(0x3C000, 1);
+            M2C_FIELD(temp_v0, s8 **, 8) = MainPool_Alloc(0x3C000, 1);
         }
     }
     if (arg0 & 2) {
-        M2C_FIELD(temp_v0, s8 **, 0xC) = func_800023C4(0x18000, 1);
+        M2C_FIELD(temp_v0, s8 **, 0xC) = MainPool_Alloc(0x18000, 1);
     }
-    func_800567E0(temp_v0 + 0x24, temp_v0 + 0x3C, 2);
-    func_800567E0(temp_v0 + 0x44, temp_v0 + 0x5C, 2);
+    osCreateMesgQueue(temp_v0 + 0x24, temp_v0 + 0x3C, 2);
+    osCreateMesgQueue(temp_v0 + 0x44, temp_v0 + 0x5C, 2);
     return temp_v0;
 }
 
-s32 func_80004154(M2C_UNK, M2C_UNK, M2C_UNK, M2C_UNK); /* extern */
 extern s32 D_800AD1A4;
 extern s32 D_800AD1A8;
 extern s32 D_800AD1AC;
@@ -392,9 +389,9 @@ extern u8 D_004A8000[];
  * @unverified Name was previously used only by callers of this address; the definition was still func_.
  */
 void PokeIcon_OpenModelArchives(void) {
-    D_800AD1A4 = func_80004154(ARCHIVE_500000, 0, 1, 1);
-    D_800AD1A8 = func_80004154(ARCHIVE_4A8000, 0, 1, 1);
-    D_800AD1AC = func_800023C4(0x28000, 1);
+    D_800AD1A4 = BinArchive_Open(ARCHIVE_500000, 0, 1, 1);
+    D_800AD1A8 = BinArchive_Open(ARCHIVE_4A8000, 0, 1, 1);
+    D_800AD1AC = MainPool_Alloc(0x28000, 1);
 }
 
 /** Sends a model load request to the icon loader thread. */
@@ -530,15 +527,13 @@ s32 PokeIcon_WaitFrameLoad(ModelLoadContext* ctx) {
     return PokeIcon_ApplyLoadResult(ctx, req);
 }
 
-M2C_UNK func_80017BA0(s32, s32);                    /* extern */
-M2C_UNK func_8004D1C0(s32, s32 *, M2C_UNK);         /* extern */
 
 /** Blocks until the icon loader finishes a background load. */
 void PokeIcon_WaitBackgroundLoad(s32 arg0) {
     s32 sp1C;
 
-    func_8004D1C0(arg0 + 0x44, &sp1C, 1);
-    func_80017BA0(arg0, sp1C);
+    osRecvMesg(arg0 + 0x44, &sp1C, 1);
+    PokeIcon_ApplyLoadResult(arg0, sp1C);
 }
 
 /** Loads a model by its archive index. */

@@ -30,7 +30,6 @@ s32 Audio_QueueSetMonoOutputCommand(s32 handle);
 s32 func_80037AC4(s32, s32);
 void func_80037C04(s32, u32);
 s32 func_8003834C(s32, s32, s32, s32, s32, s32, s32);
-s32 func_80047260(s32);
 void Announcer_Reset(s32, s32);
 
 /**
@@ -72,7 +71,7 @@ s32 Audio_PlayCommand(u32 arg0, s32 arg1, s32 arg2) {
             break;
 
         case 2:
-            if (func_80047260(D_800FD66C) != 0) {
+            if (Audio_SetMonoOutput(D_800FD66C) != 0) {
                 func_80037AC4(D_800FD66C, 20);
                 D_800FD66C = 0;
             }

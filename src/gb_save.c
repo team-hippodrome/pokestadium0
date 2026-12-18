@@ -7,7 +7,6 @@
 
 // Declared here instead of in a header: the callers of these disagree on their types.
 s32 Window_DrawAnimatedFrame(Window* arg0);
-s32 Ui_GetSelectionDirection(Controller* arg0);
 s32 Ui_HandleHorizontalSelectionInput(UiSelection* arg0);
 extern u32 D_8007360C[];
 extern u8 pad_D_80075944[];
@@ -25,22 +24,20 @@ s32 Ui_HandleHorizontalSelectionInput(UiSelection* arg0);
 void Ui_AdjustSteppedScrollSelection(UiRangeValue* arg0);
 s32 Ui_HandleNumericSelectionInput(UiNumberInput* arg0);
 s32 Ui_AdjustSteppedRangeSelection(UiRangeValue* arg0);
-s32 Ui_GetSelectionDirection(Controller* arg0);
 Color_RGBA8 Color_InterpolateFromGray(Color_RGBA8 arg0, f32 arg1);
 
 s32 Ui_AdjustNumericSelection(UiNumberInput* arg0, s32 arg1);
 s32 Window_DrawAnimatedFrame(Window* arg0);
 s32 Window_UpdateAnimation(Window* arg0);
 
-void func_8001AA9C(u8, u8, u8, u8);
-void func_8001AB6C(void);
-void func_8001A384(s32, s32);
+void Gfx_SetEnvColor(u8, u8, u8, u8);
+void Font_BeginTranslucentTextRendering(void);
+void Font_SetActive(s32, s32);
 void Font_Printf(s32 x, s32 y, const char* fmt, ...);
-void func_8001ABBC(void);
+void Font_EndTexturedTextRendering(void);
 void Font_SetLineHeight(s32 arg0);
-void func_8001ABE8(void);
-void func_8001AAE4(u8, u8, u8, u8);
-void func_8001AC3C(void);
+void Font_EnableTwoCycleTexturing(void);
+void Gfx_SetPrimColor(u8, u8, u8, u8);
 extern Color_RGBA8 D_800734A8[2];
 extern Color_RGBA8 D_800734B0[2];
 extern Color_RGBA8 D_800734B8[2];
@@ -65,7 +62,7 @@ void Font_SetColorForFlags(s32 arg0) {
     if (!(arg0 & 2)) {
         color++;
     }
-    func_8001AA9C(color->r, color->g, color->b, color->a);
+    Gfx_SetEnvColor(color->r, color->g, color->b, color->a);
 }
 
 extern s8 D_800734C0;
@@ -88,7 +85,7 @@ void Ui_SetTextColorForFlags(s32 flags) {
     if (!(flags & 2)) {
         entry += 4;
     }
-    func_8001AA9C(entry[0], entry[1], entry[2], entry[3]);
+    Gfx_SetEnvColor(entry[0], entry[1], entry[2], entry[3]);
 }
 
 /**
@@ -130,7 +127,6 @@ void Ui_FillRectRgba5551(s32 arg0, s32 arg1, s32 arg2, s32 arg3, Color_RGBA8 arg
 s32 GbSave_GameToCategoryIndex(s32 arg0);
 void Font_DrawCharAt(s32 x, s32 y, s32 chr);
 void Ui_DrawNumberZeroPadded(s32 x, s32 y, s32 value, s32 digits);
-u32 func_800566BC(s32);
 
 /**
  * Draws a save summary bar at `y`, colored by the summary's game, with `label`.
@@ -171,13 +167,13 @@ void GbSave_DrawSummaryBar(s32 y, GbSaveSummary* summary, char* label, s32 arg3)
     Ui_FillRectRgba5551(0, y + 54, 640, 2, D_800734DC);
 
     if (summary != NULL) {
-        func_8001AB6C();
-        func_8001A384(8, 0);
-        func_8001AA9C(((u8*)&D_800734A8)[0], ((u8*)&D_800734A8)[1], ((u8*)&D_800734A8)[2], ((u8*)&D_800734A8)[3]);
+        Font_BeginTranslucentTextRendering();
+        Font_SetActive(8, 0);
+        Gfx_SetEnvColor(((u8*)&D_800734A8)[0], ((u8*)&D_800734A8)[1], ((u8*)&D_800734A8)[2], ((u8*)&D_800734A8)[3]);
         Font_DrawCharAt(74, (y + 32), arg3 + 0x31); // '1' + player
         Font_DrawCharAt(94, (y + 32), 0x50); // 'P'
         Font_Printf(134, (y + 32), (s32)((summary->state == 0) ? summary->name : D_8007B8E0));
-        func_8001ABBC();
+        Font_EndTexturedTextRendering();
 
         gSPDisplayList(gDisplayListHead++, D_80073450);
         gDPLoadTextureBlock(gDisplayListHead++, D_04010918, G_IM_FMT_IA, G_IM_SIZ_8b, 40, 10, 0, G_TX_NOMIRROR | G_TX_WRAP,
@@ -196,11 +192,11 @@ void GbSave_DrawSummaryBar(s32 y, GbSaveSummary* summary, char* label, s32 arg3)
         gSPDisplayList(gDisplayListHead++, D_80073438);
     }
 
-    func_8001AB6C();
-    func_8001A384(8, 0);
-    func_8001AA9C(((u8*)&D_800734A8)[0], ((u8*)&D_800734A8)[1], ((u8*)&D_800734A8)[2], ((u8*)&D_800734A8)[3]);
-    Font_Printf(596 - ((func_800566BC((s32)label) * 20) >> 1), (y + 32), (s32)label);
-    func_8001ABBC();
+    Font_BeginTranslucentTextRendering();
+    Font_SetActive(8, 0);
+    Gfx_SetEnvColor(((u8*)&D_800734A8)[0], ((u8*)&D_800734A8)[1], ((u8*)&D_800734A8)[2], ((u8*)&D_800734A8)[3]);
+    Font_Printf(596 - ((strlen((s32)label) * 20) >> 1), (y + 32), (s32)label);
+    Font_EndTexturedTextRendering();
 }
 
 /**
@@ -468,7 +464,6 @@ typedef struct Img8002A3F8 {
 } Img8002A3F8;
 extern Gfx D_80073408[];
 extern Gfx D_80073438[];
-void func_8001B884(s32, s32, s32, s32, u8*, s32, s32);
 /**
  * Draws an RGBA16 image at (x, y) in horizontal strips that fit the 4 KB texture memory.
  * Seen in play (2026-11-13) (menu tour from the main menu): called in the Lab list, the Pokédex and
@@ -495,7 +490,7 @@ void Ui_DrawImageInStrips(Img8002A3F8 *arg0, s32 x, s32 y) {
         } else {
             n = rows;
         }
-        func_8001B884(x, cur_y, arg0->width, n, pixels, stride, 0x200000);
+        Gfx_DrawTextureRgba16(x, cur_y, arg0->width, n, pixels, stride, 0x200000);
         stride = arg0->stride;
         rows -= n;
         cur_y += n;
@@ -769,11 +764,11 @@ void Window_DrawLabeled(LabeledButton* arg0, s32 arg1) {
     } else if (arg1 & 2) {
         Ui_DrawRoundedFrame(arg0->x, arg0->y, arg0->width, arg0->height, D_80073520);
     }
-    func_8001AB6C();
-    func_8001A384(arg0->fontSize, arg0->unk_34);
+    Font_BeginTranslucentTextRendering();
+    Font_SetActive(arg0->fontSize, arg0->unk_34);
     Font_SetColorForFlags(arg0->flags | arg1);
     Font_Printf(arg0->x + arg0->labelX, arg0->y + arg0->labelY, arg0->label);
-    func_8001ABBC();
+    Font_EndTexturedTextRendering();
 }
 
 /**
@@ -1194,7 +1189,6 @@ void Ui_DrawTintedScreenBackground(s32 start, s32 end, s32 r, s32 g, s32 b) {
 extern u8 D_04010E10[];
 extern u8 D_04010FD8[];
 extern Img8002A3F8 D_800735F4;
-u32 func_800566BC(s32);
 
 /**
  * Draws a window's title tab above it at (x, y): a stretched tab sized to the title `str`, its end
@@ -1206,7 +1200,7 @@ void Window_DrawTitleTab(s32 x, s32 y, s32 str, s32 flags) {
     s32 width;
     s32 text_x;
 
-    width = (func_800566BC(str) >> 1) * 20;
+    width = (strlen(str) >> 1) * 20;
     text_x = x + 8;
     if (flags & 0x2000) {
         text_x += 40;
@@ -1221,11 +1215,11 @@ void Window_DrawTitleTab(s32 x, s32 y, s32 str, s32 flags) {
     if (flags & 0x2000) {
         Ui_DrawImageInStrips(&D_800735F4, x + 8, y + 4);
     }
-    func_8001AB6C();
-    func_8001A384(8, 0);
-    func_8001AA9C(((u8*)&D_800734A8)[0], ((u8*)&D_800734A8)[1], ((u8*)&D_800734A8)[2], ((u8*)&D_800734A8)[3]);
+    Font_BeginTranslucentTextRendering();
+    Font_SetActive(8, 0);
+    Gfx_SetEnvColor(((u8*)&D_800734A8)[0], ((u8*)&D_800734A8)[1], ((u8*)&D_800734A8)[2], ((u8*)&D_800734A8)[3]);
     Font_Printf(text_x, y + 4, str);
-    func_8001ABBC();
+    Font_EndTexturedTextRendering();
 }
 
 extern u8 D_0400E680[];
@@ -1275,14 +1269,12 @@ void BattleInfoWidget_DrawLabel(s32 arg0, s32 arg1, char* arg2, s32 arg3, s32 ar
     Font_EndTexturedTextRendering();
 }
 
-M2C_UNK func_80027804(s8 *, M2C_UNK *, M2C_UNK, M2C_UNK); /* extern */
 M2C_UNK Menu_Init(s8 *, s8 *, s8 *, M2C_UNK *, s32, s32); /* extern */
 extern M2C_UNK D_800736AC;
-extern M2C_UNK func_8002C998;
 
 /**
  * Sets up the save-before-leaving window (248x174, style 0x1001) at (arg1, arg2) with its three-item menu
- * (items D_800736AC, callback func_8002C998, 236 wide, 28-pixel rows).
+ * (items D_800736AC, callback BattleInfoWidget_DrawLabel, 236 wide, 28-pixel rows).
  * Seen in play (2026-11-12) in いちらん: B after using an item opened 「ないようが へんこうされています」 with
  * レポートしてやめる, レポートしないでやめる and キャンセル.
  */
@@ -1297,8 +1289,8 @@ void SavePrompt_Init(SavePrompt* arg0, s32 arg1, s32 arg2) {
     arg0->window.frame.style = 0x1001;
     temp_a0 = (s8*)&arg0->items;
     sp2C = temp_a0;
-    func_80027804(temp_a0, &D_800736AC, 3, 3);
-    Menu_Init((s8*)&arg0->menu, sp2C, (s8*)arg0->itemFlags, &func_8002C998, 236, 28);
+    PointerList_Initialize(temp_a0, &D_800736AC, 3, 3);
+    Menu_Init((s8*)&arg0->menu, sp2C, (s8*)arg0->itemFlags, &BattleInfoWidget_DrawLabel, 236, 28);
     arg0->menu.options |= 0x10000;
 }
 
@@ -1324,12 +1316,12 @@ void SavePrompt_Draw(SavePrompt* arg0) {
     gSPDisplayList(gDisplayListHead++, D_80060270);
     func_80029028(arg0->window.frame.x + 6, arg0->window.frame.y + 76, arg0->window.frame.width - 12, 92, D_800736C0);
     Menu_DrawItems((s8*)&arg0->menu, arg0->window.frame.x + 6, arg0->window.frame.y + 80, 0xFFEF, 0);
-    func_8001AB6C();
-    func_8001AA9C(((u8*)&D_800734A8)[0], ((u8*)&D_800734A8)[1], ((u8*)&D_800734A8)[2], ((u8*)&D_800734A8)[3]);
-    func_8001A384(8, 0);
+    Font_BeginTranslucentTextRendering();
+    Gfx_SetEnvColor(((u8*)&D_800734A8)[0], ((u8*)&D_800734A8)[1], ((u8*)&D_800734A8)[2], ((u8*)&D_800734A8)[3]);
+    Font_SetActive(8, 0);
     Font_SetLineHeight(28);
     Font_Printf(arg0->window.frame.x + 14, arg0->window.frame.y + 10, (s32)D_8007B920);
-    func_8001ABBC();
+    Font_EndTexturedTextRendering();
 }
 
 extern Color_RGBA8 D_800736C4;
@@ -1347,22 +1339,20 @@ void Save_DrawReportingWindow(SavePrompt* arg0) {
     while (i-- > 0) {
         BgStage_DrawFrame();
         Ui_FillRectPrimEnvColor(arg0->window.frame.x + 6, arg0->window.frame.y + 6, arg0->window.frame.width - 12, 0x40, D_800736C4, D_800736C8);
-        func_8001AB6C();
-        func_8001AA9C(0xFF, 0xFF, 0xFF, 0xFF); // #FFFFFF
-        func_8001A384(0x10, 0);
-        func_8001ABE8();
-        func_8001AAE4(0xFF, 0xB2, 0xB2, 0xFF); // #FFB2B2
+        Font_BeginTranslucentTextRendering();
+        Gfx_SetEnvColor(0xFF, 0xFF, 0xFF, 0xFF); // #FFFFFF
+        Font_SetActive(0x10, 0);
+        Font_EnableTwoCycleTexturing();
+        Gfx_SetPrimColor(0xFF, 0xB2, 0xB2, 0xFF); // #FFB2B2
         Font_Printf(arg0->window.frame.x + 0x20, arg0->window.frame.y + 22, (s32)str);
-        func_8001AC3C();
-        func_8001ABBC();
+        Font_DisableTwoCycleTexturing();
+        Font_EndTexturedTextRendering();
         BgStage_AdvanceFrame();
     }
     BgStage_DrawFrame();
 }
 
-s32 func_8002BC14(s32);
 s32 Menu_UpdateCursor(void *, void *);
-extern s32 D_800603C0;
 
 /**
  * Handles the save-before-leaving window. Returns -1 on cancel, 1 to save, 2 to leave without saving.
@@ -1376,7 +1366,7 @@ s32 SavePrompt_Update(SavePrompt* arg0) {
         return 0;
     }
     if (Menu_UpdateCursor(&arg0->menu, arg0) == 0) {
-        s32 res = func_8002BC14(D_800603C0);
+        s32 res = Ui_GetSelectionDirection(gPlayer1Controller);
 
         if (res == -1) {
             Audio_PlaySystemSound(3);
@@ -1428,7 +1418,6 @@ s32 Window_DrawBlinkingFrame(BlinkingTextBox* arg0) {
 typedef struct Ent8002D188 { s32 w; s32 h; s32 unk8; } Ent8002D188;
 typedef struct Rgba8002D188 { u8 r, g, b, a; } Rgba8002D188;
 extern Ent8002D188 D_800736D0[];
-u32 func_800566BC(s32);
 extern u8 D_800736E8[];
 extern u8 D_800736EC[];
 /**
@@ -1444,7 +1433,7 @@ void TextBox_Init(TextBox* arg0, s32 arg1, s32 arg2, s32 arg3, u32 arg4) {
     s32 ch;
 
     if (arg4 == 0) {
-        len = func_800566BC(arg1) >> 1;
+        len = strlen(arg1) >> 1;
     } else {
         len = arg4;
     }
@@ -1474,15 +1463,15 @@ void TextBox_Draw(TextBox* arg0) {
     if (func_8002AE6C(arg0) != 0) {
         return;
     }
-    func_8001AB6C();
-    func_8001A384(D_800736D0[arg0->fontStyle].unk8, 0);
-    func_8001AA9C(D_800736F0[0].r, D_800736F0[0].g, D_800736F0[0].b, D_800736F0[0].a);
+    Font_BeginTranslucentTextRendering();
+    Font_SetActive(D_800736D0[arg0->fontStyle].unk8, 0);
+    Gfx_SetEnvColor(D_800736F0[0].r, D_800736F0[0].g, D_800736F0[0].b, D_800736F0[0].a);
     Font_SetLineHeight(D_800736D0[arg0->fontStyle].w + D_800736D0[arg0->fontStyle].h);
-    func_8001ABE8();
-    func_8001AAE4(D_800736F0[1].r, D_800736F0[1].g, D_800736F0[1].b, D_800736F0[1].a);
+    Font_EnableTwoCycleTexturing();
+    Gfx_SetPrimColor(D_800736F0[1].r, D_800736F0[1].g, D_800736F0[1].b, D_800736F0[1].a);
     Font_Printf(arg0->window.frame.x + D_800736D0[arg0->fontStyle].h + 6, arg0->window.frame.y + D_800736D0[arg0->fontStyle].h + 6, (s32)arg0->text);
-    func_8001AC3C();
-    func_8001ABBC();
+    Font_DisableTwoCycleTexturing();
+    Font_EndTexturedTextRendering();
 }
 
 /**
@@ -1503,7 +1492,6 @@ s32 Ui_CheckConfirmPressed(UNUSED s32 arg0) {
 
 extern u8 D_800736F8[];
 extern u8 D_800736FC[];
-u32 func_800566BC(s32);
 /**
  * Sets up a blinking text box sized to string `arg1`.
  * Seen in play (2026-11-13) ran when the COM entry was confirmed (このデータでエントリーします, はい), just before
@@ -1519,7 +1507,7 @@ void BlinkingTextBox_Init(BlinkingTextBox* arg0, s32 arg1, s32 arg2, s32 arg3, u
     s32 ch;
 
     if (arg4 == 0) {
-        len = func_800566BC(arg1) >> 1;
+        len = strlen(arg1) >> 1;
     } else {
         len = arg4;
     }
@@ -1550,15 +1538,15 @@ void BlinkingTextBox_Draw(BlinkingTextBox* arg0) {
     if (Window_DrawBlinkingFrame(arg0) != 0) {
         return;
     }
-    func_8001AB6C();
-    func_8001A384(D_800736D0[arg0->fontStyle].unk8, 0);
-    func_8001AA9C(D_80073700[0].r, D_80073700[0].g, D_80073700[0].b, D_80073700[0].a);
+    Font_BeginTranslucentTextRendering();
+    Font_SetActive(D_800736D0[arg0->fontStyle].unk8, 0);
+    Gfx_SetEnvColor(D_80073700[0].r, D_80073700[0].g, D_80073700[0].b, D_80073700[0].a);
     Font_SetLineHeight(D_800736D0[arg0->fontStyle].w + D_800736D0[arg0->fontStyle].h);
-    func_8001ABE8();
-    func_8001AAE4(D_80073700[1].r, D_80073700[1].g, D_80073700[1].b, D_80073700[1].a);
+    Font_EnableTwoCycleTexturing();
+    Gfx_SetPrimColor(D_80073700[1].r, D_80073700[1].g, D_80073700[1].b, D_80073700[1].a);
     Font_Printf(arg0->frame.x + D_800736D0[arg0->fontStyle].h + 6, arg0->frame.y + D_800736D0[arg0->fontStyle].h + 6, arg0->text);
-    func_8001AC3C();
-    func_8001ABBC();
+    Font_DisableTwoCycleTexturing();
+    Font_EndTexturedTextRendering();
 }
 
 /**
@@ -1632,7 +1620,6 @@ s32 Pokemon_GetTypeIndex(BattleMon* arg0, s32 arg1) {
     return Type_ToTableIndex(type);
 }
 
-s32 func_80006780();
 void BgStage_DrawFrame(void);
 extern u8 D_80073554[];
 extern Color8002A354 D_80073708;
@@ -1654,57 +1641,55 @@ void Save_DrawReportResultWindow(s32 arg0) {
     gSPDisplayList(gDisplayListHead++, D_80060270);
     func_80029028(116, 120, 408, 264, D_80073708);
     if (arg0 == 0) {
-        func_8001AB6C();
-        func_8001A384(0x10, 0);
-        func_8001AA9C(0xFF, 0xFF, 0xFF, 0xFF); // #FFFFFF
-        func_8001ABE8();
-        func_8001AAE4(0xFF, 0xF1, 0x78, 0xFF); // #FFF178
+        Font_BeginTranslucentTextRendering();
+        Font_SetActive(0x10, 0);
+        Gfx_SetEnvColor(0xFF, 0xFF, 0xFF, 0xFF); // #FFFFFF
+        Font_EnableTwoCycleTexturing();
+        Gfx_SetPrimColor(0xFF, 0xF1, 0x78, 0xFF); // #FFF178
         Font_Printf(236, 168, (s32)D_8007B950);
-        func_8001AC3C();
-        func_8001ABBC();
+        Font_DisableTwoCycleTexturing();
+        Font_EndTexturedTextRendering();
     } else if (arg0 == 2) {
-        func_8001AB6C();
-        func_8001A384(0x10, 0);
-        func_8001AA9C(0xFF, 0xFF, 0xFF, 0xFF); // #FFFFFF
-        func_8001ABE8();
-        func_8001AAE4(0xFF, 0xF1, 0x78, 0xFF); // #FFF178
+        Font_BeginTranslucentTextRendering();
+        Font_SetActive(0x10, 0);
+        Gfx_SetEnvColor(0xFF, 0xFF, 0xFF, 0xFF); // #FFFFFF
+        Font_EnableTwoCycleTexturing();
+        Gfx_SetPrimColor(0xFF, 0xF1, 0x78, 0xFF); // #FFF178
         Font_Printf(176, 168, (s32)D_8007B960);
-        func_8001AC3C();
-        func_8001ABBC();
+        Font_DisableTwoCycleTexturing();
+        Font_EndTexturedTextRendering();
     } else if (arg0 == 3) {
-        func_8001AB6C();
-        func_8001A384(0x10, 0);
-        func_8001AA9C(0xFF, 0xFF, 0xFF, 0xFF); // #FFFFFF
-        func_8001ABE8();
-        func_8001AAE4(0xFF, 0xF1, 0x78, 0xFF); // #FFF178
+        Font_BeginTranslucentTextRendering();
+        Font_SetActive(0x10, 0);
+        Gfx_SetEnvColor(0xFF, 0xFF, 0xFF, 0xFF); // #FFFFFF
+        Font_EnableTwoCycleTexturing();
+        Gfx_SetPrimColor(0xFF, 0xF1, 0x78, 0xFF); // #FFF178
         Font_Printf(0x80, 132, (s32)D_8007B97C);
-        func_8001AC3C();
-        func_8001ABBC();
+        Font_DisableTwoCycleTexturing();
+        Font_EndTexturedTextRendering();
     }
     if (arg0 != 0) {
-        func_8001AB6C();
-        func_8001A384(0x10, 0);
-        func_8001AA9C(0xFF, 0xFF, 0xFF, 0xFF); // #FFFFFF
-        func_8001ABE8();
-        func_8001AAE4(0xFF, 0xF1, 0x78, 0xFF); // #FFF178
+        Font_BeginTranslucentTextRendering();
+        Font_SetActive(0x10, 0);
+        Gfx_SetEnvColor(0xFF, 0xFF, 0xFF, 0xFF); // #FFFFFF
+        Font_EnableTwoCycleTexturing();
+        Gfx_SetPrimColor(0xFF, 0xF1, 0x78, 0xFF); // #FFF178
         Font_Printf(296, 240, (s32)D_8007B9BC);
-        func_8001AC3C();
-        func_8001AA9C(((u8*)&D_800734A8)[0], ((u8*)&D_800734A8)[1], ((u8*)&D_800734A8)[2], ((u8*)&D_800734A8)[3]);
+        Font_DisableTwoCycleTexturing();
+        Gfx_SetEnvColor(((u8*)&D_800734A8)[0], ((u8*)&D_800734A8)[1], ((u8*)&D_800734A8)[2], ((u8*)&D_800734A8)[3]);
         Font_SetLineHeight(36);
         Font_Printf(0x80, 240, (s32)D_8007B9D0);
-        func_8001ABBC();
+        Font_EndTexturedTextRendering();
     }
-    func_80006780();
+    BgStage_AdvanceFrame();
 }
 
-M2C_UNK func_80006780();                            /* extern */
 s32 GbSave_PollCartRemoval(s32);                             /* extern */
-s32 func_8002207C(s32);                             /* extern */
 void Save_DrawReportResultWindow(s32);
 
 /**
  * Shows the report (save) error window until the cartridge has been taken out and put back, and
- * repeats until the save to port `port` succeeds (func_8002207C, GbSave_RebuildAndWriteSave). The
+ * repeats until the save to port `port` succeeds (GbSave_RebuildAndWriteSave, GbSave_RebuildAndWriteSave). The
  * window state starts at 2 and follows GbSave_PollCartRemoval's result 1 or 3 until it returns 2. In
  * Stadium 1 the same loop (LabUI_ShowSavingPrompt) reads the poll as 0 nothing yet, 1 waiting for the
  * cart, 2 same pak verified and 3 a different pak reinitialized.
@@ -1714,7 +1699,7 @@ void GbSave_RunReportErrorLoop(s32 port) {
     s32 state;
     s32 result;
 
-    func_80006780();
+    BgStage_AdvanceFrame();
     do {
         state = 2;
         do {
@@ -1728,5 +1713,5 @@ void GbSave_RunReportErrorLoop(s32 port) {
         } while (result != 2);
         Save_DrawReportResultWindow(0);
         Save_DrawReportResultWindow(0);
-    } while (func_8002207C(port) == 0);
+    } while (GbSave_RebuildAndWriteSave(port) == 0);
 }

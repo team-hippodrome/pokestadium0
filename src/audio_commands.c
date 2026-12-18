@@ -122,12 +122,7 @@ extern u8 D_80077528;
 extern u8 D_80077534;
 extern u8 D_80077538;
 extern u8 D_8007753C;
-s32 func_80058100(s32);
-void func_80056610(void*, void*, s32);
-void* func_8005C0D0(s32, s32, void*, s32, s32);
 void Rom_InitDevice(s32);
-void func_8004609C(u32, u8*, s32);
-void func_80047FB0(u8*, s32, s32);
 void Audio_RelocateSoundBankWrapper(s32, s32);
 void Block_RelocateSelf(u8*);
 s32 func_800371A4(s8*);
@@ -146,115 +141,115 @@ s32 Audio_LoadSoundData(void) {
     s32 ret;
     AudioInitConfig config;
 
-    rate = func_80058100(32000);
+    rate = osAiSetFrequency(32000);
     D_80075C30 = 0;
-    func_80056610(D_800B41F8, D_800B4208, 300000);
-    D_800B41F0 = func_8005C0D0(0, 0, D_800B41F8, 1, 22000);
+    alHeapInit(D_800B41F8, D_800B4208, 300000);
+    D_800B41F0 = alHeapDBAlloc(0, 0, D_800B41F8, 1, 22000);
     Rom_InitDevice(0);
 
-    D_800B4160 = func_8005C0D0(0, 0, D_800B41F8, 10, 4);
-    func_8004609C((u32)D_00B98000, (u8*)D_800B4160, 40);
+    D_800B4160 = alHeapDBAlloc(0, 0, D_800B41F8, 10, 4);
+    Rom_DmaRead((u32)D_00B98000, (u8*)D_800B4160, 40);
     Audio_RelocateOffsets((u32*)D_800B4160 + 1, (u32)D_00B98000, 9);
 
-    hdr = D_800B4170 = func_8005C0D0(0, 0, D_800B41F8, 4, 4);
-    func_8004609C(D_800B4160->wave_tables_offset, (u8*)hdr, 12);
+    hdr = D_800B4170 = alHeapDBAlloc(0, 0, D_800B41F8, 4, 4);
+    Rom_DmaRead(D_800B4160->wave_tables_offset, (u8*)hdr, 12);
     num = hdr[2];
-    D_800B4164 = func_8005C0D0(0, 0, D_800B41F8, 4, num + 3);
-    func_8004609C(D_800B4160->wave_tables_offset, (u8*)D_800B4164, num * 4 + 12);
+    D_800B4164 = alHeapDBAlloc(0, 0, D_800B41F8, 4, num + 3);
+    Rom_DmaRead(D_800B4160->wave_tables_offset, (u8*)D_800B4164, num * 4 + 12);
     Audio_RelocateOffsets(&D_800B4164->offset1, D_800B4160->wave_tables_offset, 2);
     Audio_RelocateOffsets(D_800B4164->files, D_800B4160->wave_tables_offset, num);
-    func_8004609C(D_800B4164->offset1, D_800B41F0, D_800B4164->wave_tables_offset - D_800B4164->offset1);
-    D_800B4180 = (s32)func_8005C0D0(0, 0, D_800B41F8, 1, 12992);
-    func_80047FB0(D_800B41F0, D_800B4180, 12992);
+    Rom_DmaRead(D_800B4164->offset1, D_800B41F0, D_800B4164->wave_tables_offset - D_800B4164->offset1);
+    D_800B4180 = (s32)alHeapDBAlloc(0, 0, D_800B41F8, 1, 12992);
+    Audio_CopyDataWithCacheSync(D_800B41F0, D_800B4180, 12992);
     Audio_RelocateSoundBankWrapper(D_800B4180, D_800B4164->wave_tables_offset);
 
-    D_800B4168 = func_8005C0D0(0, 0, D_800B41F8, 4, 3);
-    func_8004609C(D_800B4160->num_files, (u8*)D_800B4168, 12);
+    D_800B4168 = alHeapDBAlloc(0, 0, D_800B41F8, 4, 3);
+    Rom_DmaRead(D_800B4160->num_files, (u8*)D_800B4168, 12);
     Audio_RelocateOffsets(D_800B4168, D_800B4160->num_files, 3);
-    func_8004609C(D_800B4168[0], D_800B41F0, D_800B4168[1] - D_800B4168[0]);
-    D_800B41A0 = (s32)func_8005C0D0(0, 0, D_800B41F8, 1, 2752);
-    func_80047FB0(D_800B41F0, D_800B41A0, 2752);
+    Rom_DmaRead(D_800B4168[0], D_800B41F0, D_800B4168[1] - D_800B4168[0]);
+    D_800B41A0 = (s32)alHeapDBAlloc(0, 0, D_800B41F8, 1, 2752);
+    Audio_CopyDataWithCacheSync(D_800B41F0, D_800B41A0, 2752);
     Block_RelocateSelf((u8*)D_800B41A0);
-    func_8004609C(D_800B4168[1], D_800B41F0, D_800B4168[2] - D_800B4168[1]);
-    D_800B4184 = (s32)func_8005C0D0(0, 0, D_800B41F8, 1, 3424);
-    func_80047FB0(D_800B41F0, D_800B4184, 3424);
+    Rom_DmaRead(D_800B4168[1], D_800B41F0, D_800B4168[2] - D_800B4168[1]);
+    D_800B4184 = (s32)alHeapDBAlloc(0, 0, D_800B41F8, 1, 3424);
+    Audio_CopyDataWithCacheSync(D_800B41F0, D_800B4184, 3424);
     Audio_RelocateSoundBankWrapper(D_800B4184, D_800B4168[2]);
 
-    D_800B416C = func_8005C0D0(0, 0, D_800B41F8, 4, 3);
-    func_8004609C(D_800B4160->files[0], (u8*)D_800B416C, 12);
+    D_800B416C = alHeapDBAlloc(0, 0, D_800B41F8, 4, 3);
+    Rom_DmaRead(D_800B4160->files[0], (u8*)D_800B416C, 12);
     Audio_RelocateOffsets(D_800B416C, D_800B4160->files[0], 3);
-    func_8004609C(D_800B416C[0], D_800B41F0, D_800B416C[1] - D_800B416C[0]);
-    D_800B41A4 = (s32)func_8005C0D0(0, 0, D_800B41F8, 1, 3200);
-    func_80047FB0(D_800B41F0, D_800B41A4, 3200);
+    Rom_DmaRead(D_800B416C[0], D_800B41F0, D_800B416C[1] - D_800B416C[0]);
+    D_800B41A4 = (s32)alHeapDBAlloc(0, 0, D_800B41F8, 1, 3200);
+    Audio_CopyDataWithCacheSync(D_800B41F0, D_800B41A4, 3200);
     Block_RelocateSelf((u8*)D_800B41A4);
-    func_8004609C(D_800B416C[1], D_800B41F0, D_800B416C[2] - D_800B416C[1]);
-    D_800B4188 = (s32)func_8005C0D0(0, 0, D_800B41F8, 1, 8288);
-    func_80047FB0(D_800B41F0, D_800B4188, 8288);
+    Rom_DmaRead(D_800B416C[1], D_800B41F0, D_800B416C[2] - D_800B416C[1]);
+    D_800B4188 = (s32)alHeapDBAlloc(0, 0, D_800B41F8, 1, 8288);
+    Audio_CopyDataWithCacheSync(D_800B41F0, D_800B4188, 8288);
     Audio_RelocateSoundBankWrapper(D_800B4188, D_800B416C[2]);
 
-    func_8004609C(D_800B4160->files[2], (u8*)hdr, 12);
+    Rom_DmaRead(D_800B4160->files[2], (u8*)hdr, 12);
     num = hdr[0];
-    D_800B4174 = func_8005C0D0(0, 0, D_800B41F8, 4, num + 3);
-    func_8004609C(D_800B4160->files[2], (u8*)D_800B4174, num * 4 + 12);
+    D_800B4174 = alHeapDBAlloc(0, 0, D_800B41F8, 4, num + 3);
+    Rom_DmaRead(D_800B4160->files[2], (u8*)D_800B4174, num * 4 + 12);
     Audio_RelocateOffsets((u32*)D_800B4174 + 1, D_800B4160->files[2], num + 2);
-    func_8004609C(((u32*)D_800B4174)[1], D_800B41F0, ((u32*)D_800B4174)[2] - ((u32*)D_800B4174)[1]);
-    D_800B4190 = (s32)func_8005C0D0(0, 0, D_800B41F8, 1, 7712);
-    func_80047FB0(D_800B41F0, D_800B4190, 7712);
+    Rom_DmaRead(((u32*)D_800B4174)[1], D_800B41F0, ((u32*)D_800B4174)[2] - ((u32*)D_800B4174)[1]);
+    D_800B4190 = (s32)alHeapDBAlloc(0, 0, D_800B41F8, 1, 7712);
+    Audio_CopyDataWithCacheSync(D_800B41F0, D_800B4190, 7712);
     Audio_RelocateSoundBankWrapper(D_800B4190, ((u32*)D_800B4174)[2]);
 
-    func_8004609C(D_800B4160->files[3], (u8*)hdr, 12);
+    Rom_DmaRead(D_800B4160->files[3], (u8*)hdr, 12);
     num = hdr[0];
-    D_800B4178 = (SoundFileTable*) func_8005C0D0(0, 0, D_800B41F8, 4, num + 3);
-    func_8004609C(D_800B4160->files[3], (u8*)D_800B4178, num * 4 + 12);
+    D_800B4178 = (SoundFileTable*) alHeapDBAlloc(0, 0, D_800B41F8, 4, num + 3);
+    Rom_DmaRead(D_800B4160->files[3], (u8*)D_800B4178, num * 4 + 12);
     Audio_RelocateOffsets(&D_800B4178->offset1, D_800B4160->files[3], num + 2);
-    func_8004609C(D_800B4178->offset1, D_800B41F0, D_800B4178->wave_tables_offset - D_800B4178->offset1);
-    D_800B4194 = (s32)func_8005C0D0(0, 0, D_800B41F8, 1, 12000);
-    func_80047FB0(D_800B41F0, D_800B4194, 12000);
+    Rom_DmaRead(D_800B4178->offset1, D_800B41F0, D_800B4178->wave_tables_offset - D_800B4178->offset1);
+    D_800B4194 = (s32)alHeapDBAlloc(0, 0, D_800B41F8, 1, 12000);
+    Audio_CopyDataWithCacheSync(D_800B41F0, D_800B4194, 12000);
     Audio_RelocateSoundBankWrapper(D_800B4194, D_800B4178->wave_tables_offset);
 
-    func_8004609C(D_800B4160->files[4], (u8*)hdr, 12);
+    Rom_DmaRead(D_800B4160->files[4], (u8*)hdr, 12);
     num = hdr[0];
-    D_800B417C = func_8005C0D0(0, 0, D_800B41F8, 4, num + 3);
-    func_8004609C(D_800B4160->files[4], (u8*)D_800B417C, num * 4 + 12);
+    D_800B417C = alHeapDBAlloc(0, 0, D_800B41F8, 4, num + 3);
+    Rom_DmaRead(D_800B4160->files[4], (u8*)D_800B417C, num * 4 + 12);
     Audio_RelocateOffsets(D_800B417C + 1, D_800B4160->files[4], num + 2);
-    func_8004609C(D_800B417C[1], D_800B41F0, D_800B417C[2] - D_800B417C[1]);
-    D_800B4198 = (s32)func_8005C0D0(0, 0, D_800B41F8, 1, 2000);
-    func_80047FB0(D_800B41F0, D_800B4198, 2000);
+    Rom_DmaRead(D_800B417C[1], D_800B41F0, D_800B417C[2] - D_800B417C[1]);
+    D_800B4198 = (s32)alHeapDBAlloc(0, 0, D_800B41F8, 1, 2000);
+    Audio_CopyDataWithCacheSync(D_800B41F0, D_800B4198, 2000);
     Audio_RelocateSoundBankWrapper(D_800B4198, D_800B417C[2]);
 
-    func_8004609C(D_800B4160->files[1], (u8*)D_800B4170, 12);
+    Rom_DmaRead(D_800B4160->files[1], (u8*)D_800B4170, 12);
     Audio_RelocateOffsets(D_800B4170, D_800B4160->files[1], 3);
-    func_8004609C(D_800B4170[0], D_800B41F0, D_800B4170[1] - D_800B4170[0]);
-    D_800B41A8 = (s32)func_8005C0D0(0, 0, D_800B41F8, 1, 3200);
-    func_80047FB0(D_800B41F0, D_800B41A8, 3200);
+    Rom_DmaRead(D_800B4170[0], D_800B41F0, D_800B4170[1] - D_800B4170[0]);
+    D_800B41A8 = (s32)alHeapDBAlloc(0, 0, D_800B41F8, 1, 3200);
+    Audio_CopyDataWithCacheSync(D_800B41F0, D_800B41A8, 3200);
     Block_RelocateSelf((u8*)D_800B41A8);
-    func_8004609C(D_800B4170[1], D_800B41F0, D_800B4170[2] - D_800B4170[1]);
-    D_800B418C = (s32)func_8005C0D0(0, 0, D_800B41F8, 1, 24288);
-    func_80047FB0(D_800B41F0, D_800B418C, 24288);
+    Rom_DmaRead(D_800B4170[1], D_800B41F0, D_800B4170[2] - D_800B4170[1]);
+    D_800B418C = (s32)alHeapDBAlloc(0, 0, D_800B41F8, 1, 24288);
+    Audio_CopyDataWithCacheSync(D_800B41F0, D_800B418C, 24288);
     Audio_RelocateSoundBankWrapper(D_800B418C, D_800B4170[2]);
 
-    D_800B41EC = func_8005C0D0(0, 0, D_800B41F8, 2, 2944);
-    D_800FD688 = func_8005C0D0(0, 0, D_800B41F8, 1, 5000);
-    func_8004609C(D_800B4160->files[5], (u8*)D_800FD688, D_800B4160->files[6] - D_800B4160->files[5]);
-    D_800B41E4 = func_8005C0D0(0, 0, D_800B41F8, 1, 0x100);
-    func_8004609C(D_800B4160->files[6], (u8*)D_800B41E4, 0x100);
+    D_800B41EC = alHeapDBAlloc(0, 0, D_800B41F8, 2, 2944);
+    D_800FD688 = alHeapDBAlloc(0, 0, D_800B41F8, 1, 5000);
+    Rom_DmaRead(D_800B4160->files[5], (u8*)D_800FD688, D_800B4160->files[6] - D_800B4160->files[5]);
+    D_800B41E4 = alHeapDBAlloc(0, 0, D_800B41F8, 1, 0x100);
+    Rom_DmaRead(D_800B4160->files[6], (u8*)D_800B41E4, 0x100);
     for (i = 0; i < 32; i++) {
         D_800B41E4[i].romAddr += D_800B4160->files[6];
     }
 
-    D_800B41E8 = func_8005C0D0(0, 0, D_800B41F8, 1, 9000);
-    D_800B419C = (s32)func_8005C0D0(0, 0, D_800B41F8, 1, 36000);
-    D_800B41B0[0] = func_8005C0D0(0, 0, D_800B41F8, 1, 320);
-    D_800B41B0[1] = func_8005C0D0(0, 0, D_800B41F8, 1, 320);
-    D_800B41B0[2] = func_8005C0D0(0, 0, D_800B41F8, 1, 320);
-    D_800B41C0[0] = func_8005C0D0(0, 0, D_800B41F8, 1, 800);
-    D_800B41C0[1] = func_8005C0D0(0, 0, D_800B41F8, 1, 800);
-    D_800B41C0[2] = func_8005C0D0(0, 0, D_800B41F8, 1, 800);
-    D_800B41D0[0] = func_8005C0D0(0, 0, D_800B41F8, 1, 0x200);
-    D_800B41D0[1] = func_8005C0D0(0, 0, D_800B41F8, 1, 0x200);
-    D_800B41D0[2] = func_8005C0D0(0, 0, D_800B41F8, 1, 0x200);
-    D_800B41D0[3] = func_8005C0D0(0, 0, D_800B41F8, 1, 0x200);
-    D_800B41D0[4] = func_8005C0D0(0, 0, D_800B41F8, 1, 0x200);
+    D_800B41E8 = alHeapDBAlloc(0, 0, D_800B41F8, 1, 9000);
+    D_800B419C = (s32)alHeapDBAlloc(0, 0, D_800B41F8, 1, 36000);
+    D_800B41B0[0] = alHeapDBAlloc(0, 0, D_800B41F8, 1, 320);
+    D_800B41B0[1] = alHeapDBAlloc(0, 0, D_800B41F8, 1, 320);
+    D_800B41B0[2] = alHeapDBAlloc(0, 0, D_800B41F8, 1, 320);
+    D_800B41C0[0] = alHeapDBAlloc(0, 0, D_800B41F8, 1, 800);
+    D_800B41C0[1] = alHeapDBAlloc(0, 0, D_800B41F8, 1, 800);
+    D_800B41C0[2] = alHeapDBAlloc(0, 0, D_800B41F8, 1, 800);
+    D_800B41D0[0] = alHeapDBAlloc(0, 0, D_800B41F8, 1, 0x200);
+    D_800B41D0[1] = alHeapDBAlloc(0, 0, D_800B41F8, 1, 0x200);
+    D_800B41D0[2] = alHeapDBAlloc(0, 0, D_800B41F8, 1, 0x200);
+    D_800B41D0[3] = alHeapDBAlloc(0, 0, D_800B41F8, 1, 0x200);
+    D_800B41D0[4] = alHeapDBAlloc(0, 0, D_800B41F8, 1, 0x200);
 
     D_800FD5E8 = 2;
     D_800FD5EC = 0;
@@ -318,8 +313,6 @@ s32 Audio_LoadSoundData(void) {
 void Audio_StopAllSoundEffects(void);
 s32 func_80037F68(s32, s32);
 void Announcer_QueueLine(s32, f32, s32);
-void func_8004609C(u32, u8*, s32);
-void func_80047FB0(u8*, s32, s32);
 extern u8 D_80077524;
 extern u8 D_80077528;
 extern u8 D_8007752C;
@@ -610,8 +603,8 @@ s32 Audio_StartMusicTrack(u32 track_id) {
         start = D_800B4164->files[file_index[0]];
         file_size = D_800B4160->num_files - start;
     }
-    func_8004609C(start, D_800B41F0, file_size);
-    func_80047FB0(D_800B41F0, D_800B419C, 36000);
+    Rom_DmaRead(start, D_800B41F0, file_size);
+    Audio_CopyDataWithCacheSync(D_800B41F0, D_800B419C, 36000);
     D_800FD608 = func_80037F68(D_800B4180, D_800B419C);
     func_80037C04(D_800FD608, volume_scale[0]);
     return D_800FD608;
@@ -1117,8 +1110,8 @@ skip:
         size = D_800B4160->files[4] - D_800B4178->files[move_id];
     }
 
-    func_8004609C(D_800B4178->files[move_id], D_800B41F0, size);
-    func_80047FB0(D_800B41F0, (s32)D_800B41C0[D_800FD604], 800);
+    Rom_DmaRead(D_800B4178->files[move_id], D_800B41F0, size);
+    Audio_CopyDataWithCacheSync(D_800B41F0, (s32)D_800B41C0[D_800FD604], 800);
     Block_RelocateSelf(D_800B41C0[D_800FD604]);
 
     if (sound_kind == 255) {

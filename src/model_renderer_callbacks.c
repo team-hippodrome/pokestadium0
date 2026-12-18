@@ -184,7 +184,6 @@ Gfx* ModelRenderer_SetSlotModelColor(Gfx* gfx) {
 }
 
 Gfx* ModelRenderer_SetSlotModelColor(Gfx*);
-void func_80032A6C(void);
 extern Gfx D_80074410[];
 extern Gfx D_800744C0[];
 /**
@@ -218,7 +217,7 @@ Gfx* ModelRenderer_DrawSlotModel(Gfx* gfx) {
     }
     switch (D_800AFB30[mode]) {
         case 1:
-            func_80032A6C();
+            ModelRenderer_UpdateSlotModel();
             break;
         case 2:
         case 3:
