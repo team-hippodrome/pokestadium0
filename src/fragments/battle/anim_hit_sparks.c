@@ -2,10 +2,8 @@
 #include "battle.h"
 
 // Declared here instead of in a header: the callers of these disagree on their types.
-M2C_UNK func_8213B5D8(M2C_UNK, M2C_UNK, M2C_UNK, M2C_UNK *, M2C_UNK *, s32, s32, s32, s32, s32, s32);
 extern M2C_UNK BattleAnim_RunOscillatingFlameUnderneathPokemon;
 extern M2C_UNK D_8218E7B8;
-s32 func_82107CF0(s32);
 void BattleAnim_PowderCloudScaleMotion(Particle* arg0);
 void BattleAnim_CallbackSharedAnimatedVerticalFade(Particle* arg0);
 
@@ -183,7 +181,7 @@ void BattleAnim_InitializeIcePunchHit(void) {
 void BattleAnim_InitializeThunderPunchHit(void) {
     BattleAnim_CreateEffectSlotForCurrentOwner(0, &BattleAnim_RunDefaultHitSpark, &D_8218E728, 0, 1, 0x11, 9, 3, 5);
     BattleAnim_CreateEffectSlotForCurrentOwner(4, &BattleAnim_RunThunderPunchHitEffect, &D_8218E788, 0, 1, 0x10, 0x64, 0, 0);
-    func_8213B5D8(0, 4, 5, &BattleAnim_CallbackStart18And73Desc11ScatterRise, &D_8218E610, 8, 4, 2, 0, 0, 0);
+    BattleAnim_CreateRepeatEffectSlotForCurrentOwner(0, 4, 5, &BattleAnim_CallbackStart18And73Desc11ScatterRise, &D_8218E610, 8, 4, 2, 0, 0, 0);
     BattleAnim_SpawnDesc25AlphaHoldFadeOut(0, 0, 0x40, 8, 0xC8);
     BattleAnim_SpawnOwnerTintRampDetach(0, 0x17, 0xE1, 0, 0x40);
 }
@@ -298,8 +296,8 @@ void BattleAnim_StartEffect137Descriptor3FRisingFade(void) {
  * @unverified Name guessed from the code.
  */
 void BattleAnim_StartEffect136Sand(void) {
-    func_8213B5D8(0, 3, 2, &BattleAnim_RunSmallSand, &D_8218E7D0, 0, 6, 0x11, (s32) D_8219A80A, 0x11, 0);
-    func_8213B5D8(0, 4, 2, &BattleAnim_RunLargeSand, &D_8218E7D0, 0, 4, 0x11, (s32) D_8219A80A, 0x11, 0);
+    BattleAnim_CreateRepeatEffectSlotForCurrentOwner(0, 3, 2, &BattleAnim_RunSmallSand, &D_8218E7D0, 0, 6, 0x11, (s32) gBattleAnimCurrentAnchor, 0x11, 0);
+    BattleAnim_CreateRepeatEffectSlotForCurrentOwner(0, 4, 2, &BattleAnim_RunLargeSand, &D_8218E7D0, 0, 4, 0x11, (s32) gBattleAnimCurrentAnchor, 0x11, 0);
 }
 
 /**
@@ -312,14 +310,14 @@ void BattleAnim_StartEffect136Sand(void) {
 void BattleAnim_InitializeScratchSlashUse(void) {
     void (*sp30)(s8*);
 
-    if (func_82107CF0(D_8219A814) == SCYTHER) {
+    if (BattleAnim_GetOwnerSpecies(gBattleAnimSecondaryOwner) == SCYTHER) {
         BattleAnim_InitializeCutUse();
         return;
     }
     sp30 = BattleAnim_CallbackSharedDescriptor29ScaleAnimFade;
-    BattleAnim_CreateEffectSlotForCurrentOwner(0, (M2C_UNK*)sp30, &D_8218E6D0, 0, 3, 0x10, (s32) D_8219A80A, 0xB, 0);
-    BattleAnim_CreateEffectSlotForCurrentOwner(4, (M2C_UNK*)sp30, &D_8218E6D0, 0, 3, 0x10, (s32) D_8219A80A, 0xB, 1);
-    BattleAnim_CreateEffectSlotForCurrentOwner(10, (M2C_UNK*)sp30, &D_8218E6D0, 0, 3, 0x10, (s32) D_8219A80A, 0xB, 2);
+    BattleAnim_CreateEffectSlotForCurrentOwner(0, (M2C_UNK*)sp30, &D_8218E6D0, 0, 3, 0x10, (s32) gBattleAnimCurrentAnchor, 0xB, 0);
+    BattleAnim_CreateEffectSlotForCurrentOwner(4, (M2C_UNK*)sp30, &D_8218E6D0, 0, 3, 0x10, (s32) gBattleAnimCurrentAnchor, 0xB, 1);
+    BattleAnim_CreateEffectSlotForCurrentOwner(10, (M2C_UNK*)sp30, &D_8218E6D0, 0, 3, 0x10, (s32) gBattleAnimCurrentAnchor, 0xB, 2);
     BattleAnim_CreateEffectSlotForCurrentOwner(30, &BattleAnim_RunSlashingMoveFullScreenFlash, &D_8218E6C8, 0, 1, 0x18, 0, 0xF, 0);
     BattleAnim_SpawnDesc25AlphaHoldFadeOutFullAlpha(35, 0, 0x10, 0x12);
 }
@@ -369,7 +367,7 @@ void BattleAnim_InitializeCutEffect(void) {
  */
 void BattleAnim_InitializeCutCrabhammerHit(void) {
     BattleAnim_SpawnDesc25AlphaHoldFadeOut(0, 2, 0x10, 0x12, 0xFF);
-    BattleAnim_CreateEffectSlotForCurrentOwner(3, &BattleAnim_SlashGrowFade, &D_8218E6D8, 0, 1, 0x10, (s32) D_8219A80A, 0x10, 2);
+    BattleAnim_CreateEffectSlotForCurrentOwner(3, &BattleAnim_SlashGrowFade, &D_8218E6D8, 0, 1, 0x10, (s32) gBattleAnimCurrentAnchor, 0x10, 2);
     BattleAnim_CreateEffectSlotForCurrentOwner(3, &BattleAnim_RunSlashMoveWhiteFlashOverlay, &D_8218E790, 0, 1, 0x18, 0, 0xF, 0);
 }
 
@@ -413,8 +411,8 @@ void BattleAnim_InitializeVineWhipHit(void) {
  * it ran for exactly Fire Punch.
  */
 void BattleAnim_InitializeFirePunchUse(void) {
-    func_8213B5D8(0, 1, 36, &BattleAnim_FirePunchParticleUpdate, &D_8218E7B0, 0, 1, 0x11, (s32) D_8219A80A, 0, 0);
-    BattleAnim_CreateEffectSlotForCurrentOwner(0, &BattleAnim_RunFirePunchUseEffect1, &D_8218E788, 0, 1, 0x10, (s32) D_8219A80A, 0, 0);
+    BattleAnim_CreateRepeatEffectSlotForCurrentOwner(0, 1, 36, &BattleAnim_FirePunchParticleUpdate, &D_8218E7B0, 0, 1, 0x11, (s32) gBattleAnimCurrentAnchor, 0, 0);
+    BattleAnim_CreateEffectSlotForCurrentOwner(0, &BattleAnim_RunFirePunchUseEffect1, &D_8218E788, 0, 1, 0x10, (s32) gBattleAnimCurrentAnchor, 0, 0);
 }
 
 /**
@@ -517,9 +515,9 @@ void BattleAnim_InitializePowderSporeGasMoveHit(void) {
  * it ran for exactly Sand Attack.
  */
 void BattleAnim_InitializeSandAttackUse(void) {
-    func_8213B5D8(0, 2, 3, &BattleAnim_SandAttackParticleUpdate, &D_8218E7C8, 0, 8, 0x11, (s32) D_8219A80A, 0, 0);
-    func_8213B5D8(0, 3, 2, &BattleAnim_RunSmallSand, &D_8218E7B8, 0, 6, 0x11, (s32) D_8219A80A, 0x31, 0);
-    func_8213B5D8(0, 4, 2, &BattleAnim_RunLargeSand, &D_8218E7B8, 0, 4, 0x11, (s32) D_8219A80A, 0x31, 0);
+    BattleAnim_CreateRepeatEffectSlotForCurrentOwner(0, 2, 3, &BattleAnim_SandAttackParticleUpdate, &D_8218E7C8, 0, 8, 0x11, (s32) gBattleAnimCurrentAnchor, 0, 0);
+    BattleAnim_CreateRepeatEffectSlotForCurrentOwner(0, 3, 2, &BattleAnim_RunSmallSand, &D_8218E7B8, 0, 6, 0x11, (s32) gBattleAnimCurrentAnchor, 0x31, 0);
+    BattleAnim_CreateRepeatEffectSlotForCurrentOwner(0, 4, 2, &BattleAnim_RunLargeSand, &D_8218E7B8, 0, 4, 0x11, (s32) gBattleAnimCurrentAnchor, 0x31, 0);
 }
 
 /**
@@ -546,7 +544,7 @@ void BattleAnim_InitializeAcidArmorUse(void) {
     BattleAnim_SpawnOwnerTintRampDetach(0, 0x21, 0, 0xFF, 8);
     BattleAnim_AddSpawnDelay(6);
     BattleAnim_CreateEffectSlotForCurrentOwner(2, &BattleAnim_AcidArmorParticleUpdateA, &D_8218E7D8, 0, 1, 0xA, 0, 0x2F, 0);
-    func_8213B5D8(0, 8, 4, &BattleAnim_RunAcidArmorUseEffect2, &D_8218E770, 0, 3, 9, 0, 0x30, 0);
+    BattleAnim_CreateRepeatEffectSlotForCurrentOwner(0, 8, 4, &BattleAnim_RunAcidArmorUseEffect2, &D_8218E770, 0, 3, 9, 0, 0x30, 0);
 }
 
 /**
@@ -595,8 +593,8 @@ void BattleAnim_InitializeBideRageUse(void) {
 
     BattleAnim_SpawnOwnerTintPulseDetach(0, 1, 0xA, 0, 0xC8, 0x10);
     sp38 = &BattleAnim_CallbackSharedAnimatedVerticalFade;
-    func_8213B5D8(6, 4, 14, &BattleAnim_CallbackSharedAnimatedVerticalFade, &D_8218E770, 0, 1, 0x11, 7, 0x1A, 0);
-    func_8213B5D8(7, 8, 7, &BattleAnim_CallbackSharedAnimatedVerticalFade, &D_8218E770, 0, 1, 0x11, 7, 0x1A, 0);
+    BattleAnim_CreateRepeatEffectSlotForCurrentOwner(6, 4, 14, &BattleAnim_CallbackSharedAnimatedVerticalFade, &D_8218E770, 0, 1, 0x11, 7, 0x1A, 0);
+    BattleAnim_CreateRepeatEffectSlotForCurrentOwner(7, 8, 7, &BattleAnim_CallbackSharedAnimatedVerticalFade, &D_8218E770, 0, 1, 0x11, 7, 0x1A, 0);
     BattleAnim_CreateEffectSlotForCurrentOwner(0, &BattleAnim_RunOscillatingFlameUnderneathPokemon, &D_8218E7F8, 0, 0x20, 7, 0, 0, 0);
     BattleAnim_InitializeBideRageUseSequence();
 }
@@ -774,5 +772,5 @@ void BattleAnim_InitializeRecoverUse(void) {
  */
 void BattleAnim_InitializeHardenUse(void) {
     BattleAnim_SpawnOwnerTintRampDetach(0, 8, 0xFF, 0, 0x20);
-    func_8213B5D8(4, 2, 2, &BattleAnim_RunSparkleHit, &D_8218E798, 0, 8, 9, 0, 0x17, 1);
+    BattleAnim_CreateRepeatEffectSlotForCurrentOwner(4, 2, 2, &BattleAnim_RunSparkleHit, &D_8218E798, 0, 8, 9, 0, 0x17, 1);
 }

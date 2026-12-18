@@ -4,7 +4,6 @@
 #include "matrix.h"
 
 // Declared here instead of in a header: the callers of these disagree on their types.
-M2C_UNK func_8000EEBC(s32, s32, f32, s16, s32);
 extern f32 D_FLT_82189358[];
 f32 BattleScene_GetParticipantHeight();
 void BattleScene_FrameParticipantFrontAltThunk();
@@ -14,7 +13,6 @@ extern f32 D_FLT_82189358[];
 extern const f32 D_FLT_82196258;
 extern const f64 D_DBL_82196260;
 extern const f32 D_FLT_82196268;
-extern f32 D_8219A530;
 
 /**
  * Returns the Pokémon's scaled model radius times arg1, capped at arg2. Used to pick a
@@ -425,7 +423,7 @@ s32 BattleScene_ApproachCameraRotationY(s32 arg0, s16 arg1, s16 arg2) {
         return 1;
     }
 block_7:
-    func_8000EEBC(arg0 + 0xB4, arg0 + 0xA8, sBattleScene.scene->distance, sBattleScene.scene->rotationX, (s32) var_v0);
+    Camera_ComputeEyeFromAngles(arg0 + 0xB4, arg0 + 0xA8, sBattleScene.scene->distance, sBattleScene.scene->rotationX, (s32) var_v0);
     return 0;
 }
 
@@ -604,8 +602,8 @@ void BattleScene_CameraHelperNop(UNUSED CameraNode* arg0) {
  * node, eases the resulting distance towards the scene distance (1.5 times it,
  * with speed 1.0, when the participant's object type is 0x65; otherwise the
  * scene distance itself with speed 0.5), and passes the camera node's eye and
- * target vectors, the eased distance and the two angles to func_8000EEBC.
- * What func_8000EEBC does with them is not established here.
+ * target vectors, the eased distance and the two angles to Camera_ComputeEyeFromAngles.
+ * What Camera_ComputeEyeFromAngles does with them is not established here.
  * Note: the "pad" array only reproduces the retail frame size.
  * @unverified Name guessed from the code.
  */
@@ -625,7 +623,7 @@ void BattleScene_EaseSideOnCameraDistance(CameraNode* camera, ActivePokemon* act
         } else {
             BattleAnim_ApproachF(&sp38, sp30, 0.5f);
         }
-        func_8000EEBC((s32)camera + 0xB4, (s32)camera + 0xA8, sp38, sp36, sp34);
+        Camera_ComputeEyeFromAngles((s32)camera + 0xB4, (s32)camera + 0xA8, sp38, sp36, sp34);
     }
 }
 
@@ -1174,9 +1172,9 @@ void BattleScene_FrameParticipantFrontAlt(CameraNode* camera, ActivePokemon* act
  */
 void BattleScene_FrameParticipantImpact(CameraNode* camera, ActivePokemon* active_pokemon, f32 eye_height) {
     BattleAnim_GetOwnerDefaultAnchorPosition(active_pokemon, &sBattleScene.scene->anchorPosition);
-    D_8219A530 = BattleScene_ScaleCameraDistance(active_pokemon, 3.5f, 200.0f);
+    gCameraDistTarget = BattleScene_ScaleCameraDistance(active_pokemon, 3.5f, 200.0f);
     D_8219A534 = BattleScene_ScaleCameraDistance(active_pokemon, 5.0f, 400.0f);
-    BattleScene_SetCameraAtFromAnchor(active_pokemon, camera, sBattleScene.scene->anchorPosition, 0, active_pokemon->facingDirection << 14, sBattleScene.scene->orbitDistance = D_8219A530, 0.0f);
+    BattleScene_SetCameraAtFromAnchor(active_pokemon, camera, sBattleScene.scene->anchorPosition, 0, active_pokemon->facingDirection << 14, sBattleScene.scene->orbitDistance = gCameraDistTarget, 0.0f);
     BattleScene_SetCameraEyeFromPosition(camera, sBattleScene.scene->anchorPosition, 0, active_pokemon->facingDirection * 0x1555, D_8219A534, eye_height);
     if (M2C_FIELD(camera, f32*, 0xAC) <= 15.0f) {
         M2C_FIELD(camera, f32*, 0xAC) = 15.0f;

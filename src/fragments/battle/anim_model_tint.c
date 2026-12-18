@@ -6,8 +6,6 @@
 
 #include "m2c_macros.h"
 
-void BattleAnim_SetupDrainFlameHueChange(Particle* arg0);
-void BattleAnim_SetupParticleRecolorTransparent(Particle* arg0);
 void BattleAnim_SetupWhiteHueChange(Particle* arg0);
 void BattleAnim_SetupDescriptor25AlphaFadeInHold(Particle* arg0);
 void BattleAnim_SetupDescriptor25PaletteFadeOut(Particle* arg0);
@@ -27,14 +25,9 @@ void BattleAnim_SetupDrainFlameHueChange(Particle* arg0) {
     Particle_AdvanceLifecycle(arg0);
 }
 
-M2C_UNK func_80019B28(s32, u8, u8, u8, s32);        /* extern */
 void Particle_MarkInactive(Particle* arg0);                      /* extern */
 s32 Particle_IsRunning(Particle* arg0);                          /* extern */
-s32 func_8213C484(); // Particle_GetByteParam1 with the s32 return this call needs
-M2C_UNK func_8213C9D0(s8 *);                      /* extern */
 s32 Particle_ApproachScratchA(s8 *, s16, u8);                 /* extern */
-s32 func_821436A0(s8 *, u8, u8);                  /* extern */
-M2C_UNK func_82144130(s8 *);                      /* extern */
 
 /**
  * Particle callback for an owner model tint: inits the drain or flame hue change, ramps the tint
@@ -47,16 +40,16 @@ void BattleAnim_CallbackOwnerTintPaletteFade(Particle* arg0) {
     temp_v0 = arg0->lifecycle;
     switch (temp_v0) {                              /* irregular */
     case 1:
-        func_82144130(arg0);
+        BattleAnim_SetupDrainFlameHueChange(arg0);
         break;
     case 2:
         if (Particle_ApproachScratchA(arg0, arg0->param0, arg0->byteParam2) != 0) {
-            func_8213C9D0(arg0);
+            Particle_AdvanceLifecycle(arg0);
         }
         break;
     case 3:
-        if (func_821436A0(arg0, arg0->byteParam0, M2C_FIELD(arg0, u8 *, 0xA7)) != 0) {
-            func_8213C9D0(arg0);
+        if (ParticleGfx_ApproachPrimPalette(arg0, arg0->byteParam0, M2C_FIELD(arg0, u8 *, 0xA7)) != 0) {
+            Particle_AdvanceLifecycle(arg0);
         }
         break;
     case 4:
@@ -64,7 +57,7 @@ void BattleAnim_CallbackOwnerTintPaletteFade(Particle* arg0) {
         break;
     }
     if (Particle_IsRunning(arg0) != 0) {
-        func_80019B28(M2C_FIELD(arg0, s32 *, 0x10), arg0->prim_r, arg0->prim_g, arg0->prim_b, (s32) arg0->scratchA);
+        Model_SetMaterialColor(M2C_FIELD(arg0, s32 *, 0x10), arg0->prim_r, arg0->prim_g, arg0->prim_b, (s32) arg0->scratchA);
     }
 }
 
@@ -181,12 +174,9 @@ void BattleAnim_SetupInvisibility(Particle* arg0) {
     Particle_AdvanceLifecycle(arg0);
 }
 
-M2C_UNK func_80019B6C(s32, u8);                     /* extern */
 void Particle_MarkInactive(Particle* arg0);                      /* extern */
 s32 Particle_IsRunning(Particle* arg0);                          /* extern */
-M2C_UNK func_8213C9D0(s8 *);                      /* extern */
 s32 Particle_ApproachPrimAlpha(s8 *, u8, u8);                  /* extern */
-M2C_UNK func_82144644(s8 *);                      /* extern */
 
 /**
  * Particle callback for an owner model alpha fade (used to turn the Pokémon invisible): inits it,
@@ -199,11 +189,11 @@ void BattleAnim_CallbackOwnerModelAlphaFade(Particle* arg0) {
     temp_v0 = arg0->lifecycle;
     switch (temp_v0) {                              /* irregular */
     case 1:
-        func_82144644(arg0);
+        BattleAnim_SetupInvisibility(arg0);
         break;
     case 2:
         if (Particle_ApproachPrimAlpha(arg0, arg0->byteParam0, M2C_FIELD(arg0, u8 *, 0xA7)) != 0) {
-            func_8213C9D0(arg0);
+            Particle_AdvanceLifecycle(arg0);
         }
         break;
     case 3:
@@ -211,7 +201,7 @@ void BattleAnim_CallbackOwnerModelAlphaFade(Particle* arg0) {
         break;
     }
     if (Particle_IsRunning(arg0) != 0) {
-        func_80019B6C(M2C_FIELD(arg0, s32 *, 0x10), arg0->prim_a);
+        Model_SetMaterialAlpha(M2C_FIELD(arg0, s32 *, 0x10), arg0->prim_a);
     }
 }
 
@@ -227,9 +217,7 @@ void BattleAnim_SetupParticleRecolorTransparent(Particle* arg0) {
     Particle_AdvanceLifecycle(arg0);
 }
 
-M2C_UNK func_80019B28(s32, u8, u8, u8, s32);        /* extern */
 void Particle_DisableAndDetach(Particle* arg0);                      /* extern */
-M2C_UNK func_82144710(s8 *);                      /* extern */
 
 /**
  * Particle callback queued by start effect 123: init, fade in toward alpha 128, then fade out by 8
@@ -242,7 +230,7 @@ void BattleAnim_CallbackModelBurstAlphaFade(Particle* particle) {
     temp_v0 = particle->lifecycle;
     switch (temp_v0) {                              /* irregular */
     case 1:
-        func_82144710(particle);
+        BattleAnim_SetupParticleRecolorTransparent(particle);
         break;
     case 2:
         Particle_ApproachPrimAlpha(particle, 0x80, 4);
@@ -253,7 +241,7 @@ void BattleAnim_CallbackModelBurstAlphaFade(Particle* particle) {
         }
         break;
     }
-    func_80019B28(M2C_FIELD(particle, s32 *, 0x10), particle->prim_r, particle->prim_g, particle->prim_b, (s32) particle->prim_a);
+    Model_SetMaterialColor(M2C_FIELD(particle, s32 *, 0x10), particle->prim_r, particle->prim_g, particle->prim_b, (s32) particle->prim_a);
 }
 
 /**

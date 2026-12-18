@@ -48,7 +48,6 @@ void ParticleGfx_RecolorEnvRandomPalette(Particle* arg0);
 s32 ParticleGfx_ApproachPrimPalette(Particle* arg0, u16 arg1, u8 arg2);
 s32 ParticleGfx_ApproachEnvPalette(Particle* arg0, u16 arg1, u8 arg2);
 s32 ParticleGfx_ApproachPrimEnvPalettePair(Particle* arg0, u16 arg1, u8 arg2);
-void BattleAnim_SetupBackgroundRecolor(Particle* arg0);
 void ParticlePalette_UnusedNop(void);
 void BattleAnim_SetupIceBeamBlizzardHitHueChange(Particle* arg0);
 
@@ -298,12 +297,9 @@ void BattleAnim_SetupBackgroundRecolor(Particle* arg0) {
     Particle_AdvanceLifecycle(arg0);
 }
 
-s32 func_8213C494(s8 *);                          /* extern */
 void Particle_DisableAndDetach(Particle* arg0);                      /* extern */
-M2C_UNK func_8213C9D0(s8 *);                      /* extern */
 M2C_UNK Particle_StorePrimColorInTemp(s8 *);                      /* extern */
 s32 func_821436A0(s8 *, u8, s32);                 /* extern */
-M2C_UNK func_8214390C(s8 *);                      /* extern */
 
 /**
  * Particle lifecycle callback (global tint color fade detach): steps the particle by its lifecycle
@@ -316,11 +312,11 @@ void BattleAnim_CallbackGlobalTintColorFadeDetach(s8 *arg0) {
     temp_v0 = M2C_FIELD(arg0, s16 *, 0xAE);
     switch (temp_v0) {                              /* irregular */
     case 1:
-        func_8214390C(arg0);
+        BattleAnim_SetupBackgroundRecolor(arg0);
         break;
     case 2:
-        if (func_821436A0(arg0, M2C_FIELD(arg0, u8 *, 0xCB), func_8213C494(arg0) & 0xFF) != 0) {
-            func_8213C9D0(arg0);
+        if (func_821436A0(arg0, M2C_FIELD(arg0, u8 *, 0xCB), Particle_GetParam1(arg0) & 0xFF) != 0) {
+            Particle_AdvanceLifecycle(arg0);
         }
         break;
     case 3:
@@ -347,12 +343,9 @@ void BattleAnim_SetupTargetHueChange(Particle* arg0) {
     Particle_AdvanceLifecycle(arg0);
 }
 
-M2C_UNK func_80019B28(s32, u8, u8, u8, s32);        /* extern */
 void Particle_DisableAndDetach(Particle* arg0);                      /* extern */
 s32 Particle_IsRunning(Particle* arg0);                          /* extern */
-M2C_UNK func_8213C9D0(s8 *);                      /* extern */
 s32 Particle_ApproachScratchA(s8 *, u8, s16);                 /* extern */
-M2C_UNK func_821439D0(s8 *);                      /* extern */
 
 /**
  * Particle lifecycle callback (owner model tint ramp detach): steps the particle by its lifecycle
@@ -365,11 +358,11 @@ void BattleAnim_CallbackOwnerTintRampDetach(s8 *arg0) {
     temp_v0 = M2C_FIELD(arg0, s16 *, 0xAE);
     switch (temp_v0) {                              /* irregular */
     case 1:
-        func_821439D0(arg0);
+        BattleAnim_SetupTargetHueChange(arg0);
         break;
     case 2:
         if (Particle_ApproachScratchA(arg0, M2C_FIELD(arg0, u8 *, 0xC9), M2C_FIELD(arg0, s16 *, 0xA6)) != 0) {
-            func_8213C9D0(arg0);
+            Particle_AdvanceLifecycle(arg0);
         }
         break;
     case 3:
@@ -377,7 +370,7 @@ void BattleAnim_CallbackOwnerTintRampDetach(s8 *arg0) {
         break;
     }
     if (Particle_IsRunning(arg0) != 0) {
-        func_80019B28(M2C_FIELD(arg0, s32 *, 0x10), M2C_FIELD(arg0, u8 *, 0xBA), M2C_FIELD(arg0, u8 *, 0xBB), M2C_FIELD(arg0, u8 *, 0xBC), (s32) M2C_FIELD(arg0, s16 *, 0xAA));
+        Model_SetMaterialColor(M2C_FIELD(arg0, s32 *, 0x10), M2C_FIELD(arg0, u8 *, 0xBA), M2C_FIELD(arg0, u8 *, 0xBB), M2C_FIELD(arg0, u8 *, 0xBC), (s32) M2C_FIELD(arg0, s16 *, 0xAA));
     }
 }
 
@@ -442,12 +435,8 @@ void BattleAnim_RunUserHueChange(Particle* arg0) {
 void ParticlePalette_UnusedNop(void) {
 }
 
-M2C_UNK func_80019B28(s32, u8, u8, u8, s32);        /* extern */
 void Particle_DisableAndDetach(Particle* arg0);                      /* extern */
 s32 Particle_IsRunning(Particle* arg0);                          /* extern */
-M2C_UNK func_8213C9D0(s8 *);                      /* extern */
-M2C_UNK func_821406B4(s8 *);                      /* extern */
-M2C_UNK func_82143AD0(s8 *);                      /* extern */
 
 /**
  * Particle lifecycle callback (owner model tint hold fade detach): steps the particle by its
@@ -460,14 +449,14 @@ void BattleAnim_CallbackOwnerTintHoldFadeDetach(s8 *arg0) {
     temp_v0 = M2C_FIELD(arg0, s16 *, 0xAE);
     switch (temp_v0) {                              /* irregular */
     case 1:
-        func_82143AD0(arg0);
+        BattleAnim_SetupUserHueChange(arg0);
         break;
     case 2:
-        func_821406B4(arg0);
+        Particle_DecrementParam0ToZeroThenAdvance(arg0);
         break;
     case 3:
         if (Particle_ApproachScratchA(arg0, 0, M2C_FIELD(arg0, s16 *, 0xA6)) != 0) {
-            func_8213C9D0(arg0);
+            Particle_AdvanceLifecycle(arg0);
         }
         break;
     case 4:
@@ -475,7 +464,7 @@ void BattleAnim_CallbackOwnerTintHoldFadeDetach(s8 *arg0) {
         break;
     }
     if (Particle_IsRunning(arg0) != 0) {
-        func_80019B28(M2C_FIELD(arg0, s32 *, 0x10), M2C_FIELD(arg0, u8 *, 0xBA), M2C_FIELD(arg0, u8 *, 0xBB), M2C_FIELD(arg0, u8 *, 0xBC), (s32) M2C_FIELD(arg0, s16 *, 0xAA));
+        Model_SetMaterialColor(M2C_FIELD(arg0, s32 *, 0x10), M2C_FIELD(arg0, u8 *, 0xBA), M2C_FIELD(arg0, u8 *, 0xBB), M2C_FIELD(arg0, u8 *, 0xBC), (s32) M2C_FIELD(arg0, s16 *, 0xAA));
     }
 }
 
@@ -492,10 +481,8 @@ void BattleAnim_SetupOwnerTintPaletteApproach(Particle* particle) {
     Particle_AdvanceLifecycle(particle);
 }
 
-M2C_UNK func_80019B28(s32, u8, u8, u8, s32);        /* extern */
 void Particle_MarkInactive(Particle* arg0);                      /* extern */
 s32 Particle_IsRunning(Particle* arg0);                          /* extern */
-M2C_UNK func_8213C9D0(s8 *);                      /* extern */
 M2C_UNK Particle_SetScratchA(s8 *, M2C_UNK);             /* extern */
 
 /**
@@ -517,7 +504,7 @@ void BattleAnim_CallbackOwnerTintPaletteApproachStop(s8 *arg0) {
     case 2:
         if (func_821436A0(arg0, M2C_FIELD(arg0, u8 *, 0xC9), M2C_FIELD(arg0, u8 *, 0xA7)) != 0) {
             Particle_SetScratchA(arg0, 0);
-            func_8213C9D0(arg0);
+            Particle_AdvanceLifecycle(arg0);
         }
         break;
     case 3:
@@ -525,7 +512,7 @@ void BattleAnim_CallbackOwnerTintPaletteApproachStop(s8 *arg0) {
         break;
     }
     if (Particle_IsRunning(arg0) != 0) {
-        func_80019B28(M2C_FIELD(arg0, s32 *, 0x10), M2C_FIELD(arg0, u8 *, 0xBA), M2C_FIELD(arg0, u8 *, 0xBB), M2C_FIELD(arg0, u8 *, 0xBC), (s32) M2C_FIELD(arg0, s16 *, 0xAA));
+        Model_SetMaterialColor(M2C_FIELD(arg0, s32 *, 0x10), M2C_FIELD(arg0, u8 *, 0xBA), M2C_FIELD(arg0, u8 *, 0xBB), M2C_FIELD(arg0, u8 *, 0xBC), (s32) M2C_FIELD(arg0, s16 *, 0xAA));
     }
 }
 
@@ -539,10 +526,8 @@ void BattleAnim_SetupOwnerTintPaletteHold(Particle* particle) {
     Particle_AdvanceLifecycle(particle);
 }
 
-M2C_UNK func_80019B28(s32, u8, u8, u8, s32);        /* extern */
 void Particle_MarkInactive(Particle* arg0);                      /* extern */
 s32 Particle_IsRunning(Particle* arg0);                          /* extern */
-M2C_UNK func_8213C9D0(s8 *);                      /* extern */
 
 /**
  * Particle callback: tints the owner's model toward palette byteParam0 and keeps the tint when done
@@ -559,7 +544,7 @@ void BattleAnim_CallbackOwnerTintPaletteApproachHold(s8 *particle) {
         break;
     case 2:
         if (func_821436A0(particle, M2C_FIELD(particle, u8 *, 0xC9), M2C_FIELD(particle, u8 *, 0xA7)) != 0) {
-            func_8213C9D0(particle);
+            Particle_AdvanceLifecycle(particle);
         }
         break;
     case 3:
@@ -567,7 +552,7 @@ void BattleAnim_CallbackOwnerTintPaletteApproachHold(s8 *particle) {
         break;
     }
     if (Particle_IsRunning(particle) != 0) {
-        func_80019B28(M2C_FIELD(particle, s32 *, 0x10), M2C_FIELD(particle, u8 *, 0xBA), M2C_FIELD(particle, u8 *, 0xBB), M2C_FIELD(particle, u8 *, 0xBC), (s32) M2C_FIELD(particle, s16 *, 0xAA));
+        Model_SetMaterialColor(M2C_FIELD(particle, s32 *, 0x10), M2C_FIELD(particle, u8 *, 0xBA), M2C_FIELD(particle, u8 *, 0xBB), M2C_FIELD(particle, u8 *, 0xBC), (s32) M2C_FIELD(particle, s16 *, 0xAA));
     }
 }
 
@@ -627,11 +612,8 @@ void BattleAnim_SetupOwnerTintPaletteFade(Particle* particle) {
     Particle_AdvanceLifecycle(particle);
 }
 
-M2C_UNK func_80019B28(s32, u8, u8, u8, s32);        /* extern */
 void Particle_MarkInactive(Particle* arg0);                      /* extern */
 s32 Particle_IsRunning(Particle* arg0);                          /* extern */
-M2C_UNK func_8213C9D0(s8 *);                      /* extern */
-M2C_UNK func_82140874(s8 *, M2C_UNK, u8);         /* extern */
 
 /**
  * Particle callback: tints the owner's model toward palette byteParam0, then fades the tint alpha
@@ -648,17 +630,17 @@ void BattleAnim_CallbackOwnerTintPaletteApproachFade(s8 *particle) {
         break;
     case 2:
         if (func_821436A0(particle, M2C_FIELD(particle, u8 *, 0xC9), M2C_FIELD(particle, u8 *, 0xA7)) != 0) {
-            func_8213C9D0(particle);
+            Particle_AdvanceLifecycle(particle);
         }
         break;
     case 3:
-        func_82140874(particle, 0, M2C_FIELD(particle, u8 *, 0xCA));
+        Particle_ApproachScratchAThenAdvance(particle, 0, M2C_FIELD(particle, u8 *, 0xCA));
         break;
     case 4:
         Particle_MarkInactive(particle);
         break;
     }
     if (Particle_IsRunning(particle) != 0) {
-        func_80019B28(M2C_FIELD(particle, s32 *, 0x10), M2C_FIELD(particle, u8 *, 0xBA), M2C_FIELD(particle, u8 *, 0xBB), M2C_FIELD(particle, u8 *, 0xBC), (s32) M2C_FIELD(particle, s16 *, 0xAA));
+        Model_SetMaterialColor(M2C_FIELD(particle, s32 *, 0x10), M2C_FIELD(particle, u8 *, 0xBA), M2C_FIELD(particle, u8 *, 0xBB), M2C_FIELD(particle, u8 *, 0xBC), (s32) M2C_FIELD(particle, s16 *, 0xAA));
     }
 }

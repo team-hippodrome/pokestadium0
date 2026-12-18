@@ -383,7 +383,6 @@ void BattleCamera_StartNextBRollShot(CameraNode*);
 void BattleScene_ResetCameraFrameCounter(void);
 void BattleScene_UpdateParticipantsInView(CameraNode*);
 void Battle_ResetModelToIdleAnim(ActivePokemon*);
-s32 func_8210C020(s32);
 void BattleScene_BRollCameraSetupArenaOrbit(CameraNode*);
 void BattleScene_BRollCameraSetupRotatingArenaOverview(CameraNode*);
 void BattleScene_BRollShotFrontHigh(CameraNode*);
@@ -460,7 +459,7 @@ void BattleScene_SelectNextBRollCameraShot(CameraNode* arg0) {
         st = &p->state;
         if (st) {}  // karodo
         if ((st->flags & 0x200) || (p->displayObject.objectType == 0x8E)) {
-            if (func_8210C020(0x64) & 1) {
+            if (BattleAnim_RandomRange(0x64) & 1) {
                 sBattleScene.scene->phaseStep = 0x10;
                 BattleScene_BRollShotWideFovRotatedX(arg0);
             } else {
@@ -612,13 +611,12 @@ void BattleScene_BRollHoldOrbit(CameraNode* camera) {
     }
 }
 
-void func_82122628(s32, Vec3f, s32, s32, f32, f32);
 /**
  * Same early-out as BattleScene_BRollHoldFollow60Frames: when the active Pokemon at index
  * sBattleScene.scene->unk_2C has state byte unk_2D == 0x10 or state flag bit
  * 0x4000 it just calls BattleScene_SelectNextBRollCameraShot(camera).  Otherwise it steps the scene
  * halfword at +0x6E towards 0x149E (step 0x2D) with BattleAnim_StepToS16,
- * calls func_82122628 with camera, the scene's Vec3f at +0xC0, that halfword,
+ * calls BattleScene_SetCameraEyeFromPosition with camera, the scene's Vec3f at +0xC0, that halfword,
  * the Pokemon's facing angle (BattleScene_GetParticipantFacingAngle), the scene
  * float unk_74 and 0.0, and eases the camera node's float at +0x2C towards the
  * scene float unk_60 (speed 0.08).  When the camera float is below unk_60 + 1.0
@@ -635,7 +633,7 @@ void BattleScene_BRollRaiseRotationXRestoreFov(CameraNode* camera) {
         return;
     }
     BattleAnim_StepToS16(&sBattleScene.scene->orbitRotationX, 0x149E, 0x2D);
-    func_82122628((s32)camera, sBattleScene.scene->anchorPosition, sBattleScene.scene->orbitRotationX,
+    BattleScene_SetCameraEyeFromPosition((s32)camera, sBattleScene.scene->anchorPosition, sBattleScene.scene->orbitRotationX,
                   BattleScene_GetParticipantFacingAngle(sActivePokemon[sBattleScene.scene->actingSide]), sBattleScene.scene->orbitDistance, 0.0f);
     BattleAnim_ApproachF(&M2C_FIELD(camera, f32*, 0x2C), sBattleScene.scene->verticalFieldOfView, 0.08f);
     temp_f0 = sBattleScene.scene->verticalFieldOfView;
@@ -652,7 +650,7 @@ f32 BattleScene_ScaleCameraDistance(ActivePokemon*, f32, f32);
  * at index sBattleScene.scene->unk_2C has state byte unk_2D == 0x10 or state
  * flag bit 0x4000 it just calls BattleScene_SelectNextBRollCameraShot(camera).  Otherwise it asks
  * BattleScene_ScaleCameraDistance(Pokemon, 2.5, 300.0) for a float, eases the scene float unk_74
- * towards it (speed 0.08), calls func_82122628 with camera, the scene's Vec3f at
+ * towards it (speed 0.08), calls BattleScene_SetCameraEyeFromPosition with camera, the scene's Vec3f at
  * +0xC0, 0, the Pokemon's facing angle, unk_74 and 0.0, and calls
  * BattleScene_SelectNextBRollCameraShot(camera) while unk_74 is still below that float plus
  * 0.2f.  What the fields and BattleScene_ScaleCameraDistance mean is not established
@@ -669,7 +667,7 @@ void BattleScene_BRollDollyIn(CameraNode* camera) {
     }
     temp_f0 = BattleScene_ScaleCameraDistance(sActivePokemon[sBattleScene.scene->actingSide], 2.5f, 300.0f);
     BattleAnim_ApproachF(&sBattleScene.scene->orbitDistance, temp_f0, 0.08f);
-    func_82122628((s32)camera, sBattleScene.scene->anchorPosition, 0,
+    BattleScene_SetCameraEyeFromPosition((s32)camera, sBattleScene.scene->anchorPosition, 0,
                   BattleScene_GetParticipantFacingAngle(sActivePokemon[sBattleScene.scene->actingSide]), sBattleScene.scene->orbitDistance, 0.0f);
     if (sBattleScene.scene->orbitDistance < (temp_f0 + 0.2f)) {
         BattleScene_SelectNextBRollCameraShot(camera);
@@ -741,11 +739,11 @@ void BattleScene_BRollWait440Frames(s32 camera) {
  * Sets the camera's clip planes to 20.0f (near) and 4000.0f (far), the same
  * call that BattleScene_InitializeBattlePresentation makes.  Then, if any of
  * the bits in 0xE03F is set in the halfword at offset 8 of the structure that
- * D_800603C0 points to, calls Audio_FadeCategoriesAndStreams(1) and stores 3 in
+ * gPlayer1Controller points to, calls Audio_FadeCategoriesAndStreams(1) and stores 3 in
  * sBattleScene.scene->winner.  What those two structures are is
  * not established from this function alone.
  */
-extern u8* D_800603C0;
+extern Controller* gPlayer1Controller;
 void Audio_FadeCategoriesAndStreams(s32 arg0);
 
 /**
@@ -755,7 +753,7 @@ void Audio_FadeCategoriesAndStreams(s32 arg0);
  */
 void BattleScene_BRollWaitForButtonToExit(CameraNode* camera) {
     BattleScene_SetCameraClipPlanes(camera, 20.0f, 4000.0f);
-    if (*(u16*)(D_800603C0 + 8) & 0xE03F) {
+    if (gPlayer1Controller->buttonPressed & 0xE03F) {
         Audio_FadeCategoriesAndStreams(1);
         sBattleScene.scene->winner = 3;
     }

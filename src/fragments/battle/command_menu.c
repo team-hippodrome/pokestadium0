@@ -66,7 +66,6 @@ void BattleScene_SelectActiveController(ActivePokemon* arg0) {
 s32 func_82107A5C(void);
 void func_8210C738(ActivePokemon* arg0, ActivePokemonState* arg1, Controller* arg2);
 M2C_UNK func_82134D80();
-extern s8 D_82199DE0;
 
 /**
  * While the command menu option is 3, waits for L on the Pokemon's controller (unless the
@@ -76,7 +75,7 @@ extern s8 D_82199DE0;
  */
 s32 BattleMenu_WaitForLAfterCommit(ActivePokemon* active_pokemon) {
     ActivePokemonState* state = &active_pokemon->state;
-    ActivePokemonState* other = &((ActivePokemon**)&D_82199DE0)[func_82107A5C() == 0]->state;
+    ActivePokemonState* other = &((ActivePokemon**)&sActivePokemon)[func_82107A5C() == 0]->state;
     Controller* controller = state->controller;
     s32 pad; // FAKE: stack padding
 
@@ -592,7 +591,7 @@ void BattleMenu_UpdateSwitchMenu(ActivePokemon* arg0) {
     }
 }
 
-extern u8 D_800AAF50[];
+extern Controller gControllers[4];
 void BattleMenu_UpdateSwitchMenu(ActivePokemon* active_pokemon);
 void BattleMenu_TakeControlOnCButtonPress(ActivePokemon*, u8*, u8*, s32);
 /**
@@ -608,11 +607,11 @@ s32 BattleScene_HandlePlayerFaintedSwitch(ActivePokemon* arg0, ActivePokemon* ar
     ActivePokemonState* other = &arg1->state;
 
     if (arg0->side->tagTeamSize == 1) {
-        c1 = c2 = &D_800AAF50[M2C_FIELD(arg0->side->teamMember[0], u8*, 1) * 0x24];
+        c1 = c2 = (u8*)&gControllers[M2C_FIELD(arg0->side->teamMember[0], u8*, 1)];
     } else {
         team = M2C_FIELD(arg0, s8**, 0x85C);
-        c1 = &D_800AAF50[M2C_FIELD(M2C_FIELD(team, s8**, 8), u8*, 1) * 0x24];
-        c2 = &D_800AAF50[M2C_FIELD(M2C_FIELD(team, s8**, 0xC), u8*, 1) * 0x24];
+        c1 = (u8*)&gControllers[M2C_FIELD(M2C_FIELD(team, s8**, 8), u8*, 1)];
+        c2 = (u8*)&gControllers[M2C_FIELD(M2C_FIELD(team, s8**, 0xC), u8*, 1)];
     }
     if ((state->faintState == 0x10) && (other->faintState == 0x10)) {
         if (state->selectedCommandOption == 3) {
@@ -691,7 +690,7 @@ void BattleMenu_UpdateSurrenderPrompt(ActivePokemon* arg0) {
     }
 }
 
-extern u8 D_800AAF50[];
+extern Controller gControllers[4];
 void BattleMenu_TakeControlOnBPress(ActivePokemon*, u8*, u8*, s32);
 void BattleAnim_PlaySoundEffect2(void);
 
@@ -713,11 +712,11 @@ void BattleMenu_ReadCommandButtons(ActivePokemon* active_pokemon) {
         return;
     }
     if (active_pokemon->side->tagTeamSize == 1U) {
-        c1 = c2 = &D_800AAF50[M2C_FIELD(active_pokemon->side->teamMember[0], u8*, 1) * 0x24];
+        c1 = c2 = (u8*)&gControllers[M2C_FIELD(active_pokemon->side->teamMember[0], u8*, 1)];
     } else {
         team = M2C_FIELD(active_pokemon, s8**, 0x85C);
-        c1 = &D_800AAF50[M2C_FIELD(M2C_FIELD(team, s8**, 8), u8*, 1) * 0x24];
-        c2 = &D_800AAF50[M2C_FIELD(M2C_FIELD(team, s8**, 0xC), u8*, 1) * 0x24];
+        c1 = (u8*)&gControllers[M2C_FIELD(M2C_FIELD(team, s8**, 8), u8*, 1)];
+        c2 = (u8*)&gControllers[M2C_FIELD(M2C_FIELD(team, s8**, 0xC), u8*, 1)];
     }
     if (M2C_FIELD(state->controller, u16*, 8) & 0x8000) {
         M2C_FIELD(state, s32*, 4) = 1;
@@ -1114,7 +1113,6 @@ s32 BattleScene_CollectCpuAction(ActivePokemon* arg0, ActivePokemon* arg1) {
     return 0;
 }
 
-extern s8 D_82199DE0;
 /**
  * Sets bit 0 of both Pokemon's thumbnail flag bytes (0x865 and the byte at 0x9CC + 1).
  * @unverified Name guessed from the code.
@@ -1125,17 +1123,16 @@ void BattleDebug_SetThumbnailFlagBothSides(void)
   s8 **new_var; // FAKE: permuter temp
   s8 *temp_a1;
   int pad; // FAKE: stack padding
-  temp_a1 = (s8 *) (*((s8 **) (((s8 *) (*((s8 **) (((s8 *) (&D_82199DE0)) + 0)))) + 0x9CC))); // FAKE: decomp slop, raw pointer casts stand in for struct fields
-  temp_v1 = *((s8 **) (((s8 *) (*((s8 **) (((s8 *) (&D_82199DE0)) + 0)))) + 0x9CC)); // FAKE: decomp slop, raw pointer casts stand in for struct fields
+  temp_a1 = (s8 *) (*((s8 **) (((s8 *) (*((s8 **) (((s8 *) (&sActivePokemon)) + 0)))) + 0x9CC))); // FAKE: decomp slop, raw pointer casts stand in for struct fields
+  temp_v1 = *((s8 **) (((s8 *) (*((s8 **) (((s8 *) (&sActivePokemon)) + 0)))) + 0x9CC)); // FAKE: decomp slop, raw pointer casts stand in for struct fields
   *((u8 *) (temp_a1 + 1)) = (u8) ((*((u8 *) (((s8 *) temp_v1) + 1))) | 1); // FAKE: decomp slop, raw pointer casts stand in for struct fields
-  *((u8 *) (((s8 *) (*((s8 **) (((s8 *) (&D_82199DE0)) + 0)))) + 0x865)) = (u8) ((*((u8 *) (((s8 *) (*((s8 **) (((s8 *) (&D_82199DE0)) + 0)))) + 0x865))) | 1); // FAKE: decomp slop, raw pointer casts stand in for struct fields
-  new_var = (s8 **) (((s8 *) (&D_82199DE0)) + 4); // FAKE
+  *((u8 *) (((s8 *) (*((s8 **) (((s8 *) (&sActivePokemon)) + 0)))) + 0x865)) = (u8) ((*((u8 *) (((s8 *) (*((s8 **) (((s8 *) (&sActivePokemon)) + 0)))) + 0x865))) | 1); // FAKE: decomp slop, raw pointer casts stand in for struct fields
+  new_var = (s8 **) (((s8 *) (&sActivePokemon)) + 4); // FAKE
   ; // FAKE: empty statement
-  *((u8 *) (((s8 *) (*((s8 **) (((s8 *) (*((s8 **) (((s8 *) (&D_82199DE0)) + 4)))) + 0x9CC)))) + 1)) = (u8) ((*((u8 *) (((s8 *) (*((s8 **) (((s8 *) (*((s8 **) (((s8 *) (&D_82199DE0)) + 4)))) + 0x9CC)))) + 1))) | 1); // FAKE: decomp slop, raw pointer casts stand in for struct fields
+  *((u8 *) (((s8 *) (*((s8 **) (((s8 *) (*((s8 **) (((s8 *) (&sActivePokemon)) + 4)))) + 0x9CC)))) + 1)) = (u8) ((*((u8 *) (((s8 *) (*((s8 **) (((s8 *) (*((s8 **) (((s8 *) (&sActivePokemon)) + 4)))) + 0x9CC)))) + 1))) | 1); // FAKE: decomp slop, raw pointer casts stand in for struct fields
   *((u8 *) (((s8 *) (*new_var)) + 0x865)) = (u8) ((*((u8 *) (((s8 *) (*new_var)) + 0x865))) | 1); // FAKE: decomp slop, raw pointer casts stand in for struct fields
 }
 
-extern s8 D_82199DE0;
 /**
  * Clears bit 0 of both Pokemon's thumbnail flag bytes (0x865 and the byte at 0x9CC + 1).
  * @unverified Name guessed from the code.
@@ -1145,11 +1142,11 @@ void BattleDebug_ClearThumbnailFlagBothSides(void)
   s8 *temp_a1;
   s8 *temp_v1;
   ;
-  *((u8 *) (((s8 *) (*((s8 **) (((s8 *) (*((s8 **) (((s8 *) (&D_82199DE0)) + 0)))) + 0x9CC)))) + 1)) = (u8) ((*((u8 *) (((s8 *) (*((s8 **) (((s8 *) (*((s8 **) (((s8 *) (&D_82199DE0)) + 0)))) + 0x9CC)))) + 1))) & 0xFFFE); // FAKE: decomp slop, raw pointer casts stand in for struct fields
-  *((u8 *) (((s8 *) (*((s8 **) (((s8 *) (&D_82199DE0)) + 0)))) + 0x865)) = (u8) ((*((u8 *) (((s8 *) (*((s8 **) (((s8 *) (&D_82199DE0)) + 0)))) + 0x865))) & 0xFFFE); // FAKE: decomp slop, raw pointer casts stand in for struct fields
+  *((u8 *) (((s8 *) (*((s8 **) (((s8 *) (*((s8 **) (((s8 *) (&sActivePokemon)) + 0)))) + 0x9CC)))) + 1)) = (u8) ((*((u8 *) (((s8 *) (*((s8 **) (((s8 *) (*((s8 **) (((s8 *) (&sActivePokemon)) + 0)))) + 0x9CC)))) + 1))) & 0xFFFE); // FAKE: decomp slop, raw pointer casts stand in for struct fields
+  *((u8 *) (((s8 *) (*((s8 **) (((s8 *) (&sActivePokemon)) + 0)))) + 0x865)) = (u8) ((*((u8 *) (((s8 *) (*((s8 **) (((s8 *) (&sActivePokemon)) + 0)))) + 0x865))) & 0xFFFE); // FAKE: decomp slop, raw pointer casts stand in for struct fields
   ;
-  *((u8 *) (((s8 *) (*((s8 **) (((s8 *) (*((s8 **) (((s8 *) (&D_82199DE0)) + 4)))) + 0x9CC)))) + 1)) = (u8) ((*((u8 *) (((s8 *) (*((s8 **) (((s8 *) (*((s8 **) (((s8 *) (&D_82199DE0)) + 4)))) + 0x9CC)))) + 1))) & 0xFFFE); // FAKE: decomp slop, raw pointer casts stand in for struct fields
-  *((u8 *) (((s8 *) (*((s8 **) (((s8 *) (&D_82199DE0)) + 4)))) + 0x865)) = (u8) ((*((u8 *) (((s8 *) (*((s8 **) (((s8 *) (&D_82199DE0)) + 4)))) + 0x865))) & 0xFFFE); // FAKE: decomp slop, raw pointer casts stand in for struct fields
+  *((u8 *) (((s8 *) (*((s8 **) (((s8 *) (*((s8 **) (((s8 *) (&sActivePokemon)) + 4)))) + 0x9CC)))) + 1)) = (u8) ((*((u8 *) (((s8 *) (*((s8 **) (((s8 *) (*((s8 **) (((s8 *) (&sActivePokemon)) + 4)))) + 0x9CC)))) + 1))) & 0xFFFE); // FAKE: decomp slop, raw pointer casts stand in for struct fields
+  *((u8 *) (((s8 *) (*((s8 **) (((s8 *) (&sActivePokemon)) + 4)))) + 0x865)) = (u8) ((*((u8 *) (((s8 *) (*((s8 **) (((s8 *) (&sActivePokemon)) + 4)))) + 0x865))) & 0xFFFE); // FAKE: decomp slop, raw pointer casts stand in for struct fields
 }
 
 typedef struct DemoInput8210E3C0 {
@@ -1296,7 +1293,7 @@ void Battle_InitParticipantRuntime(ActivePokemon* arg0, s32 arg1, s32 arg2) {
  * Battle_InitBothParticipants
  *
  * Resets the battle-scene state for both sides:
- *   - runs Battle_InitParticipantRuntime on the active-Pokemon pointers stored at D_82199DE0
+ *   - runs Battle_InitParticipantRuntime on the active-Pokemon pointers stored at sActivePokemon
  *     and D_82199DE4, passing (0, 1) for the first and (1, 0) for the second
  *     (Battle_InitParticipantRuntime ignores those two arguments);
  *   - calls Battle_ResetTransientRuntimeState(0, 1) and Battle_ResetTransientRuntimeState(1, 0);
@@ -1306,7 +1303,7 @@ void Battle_InitParticipantRuntime(ActivePokemon* arg0, s32 arg1, s32 arg2) {
  * The meaning of Battle_ResetTransientRuntimeState's arguments and of the cleared fields is not
  * established from this function alone.
  *
- * D_82199DE0 is declared as s8 elsewhere in this file, so the pointer it holds
+ * sActivePokemon is declared as s8 elsewhere in this file, so the pointer it holds
  * is read through a cast.
  */
 extern ActivePokemon* D_82199DE4;
@@ -1322,7 +1319,7 @@ void Battle_ResetTransientRuntimeState(s32 arg0, s32 arg1);
  * @unverified Name and comment guessed from the code.
  */
 void Battle_InitBothParticipants(void) {
-    Battle_InitParticipantRuntime(*(ActivePokemon**)&D_82199DE0, 0, 1);
+    Battle_InitParticipantRuntime(*(ActivePokemon**)&sActivePokemon, 0, 1);
     Battle_InitParticipantRuntime(D_82199DE4, 1, 0);
     Battle_ResetTransientRuntimeState(0, 1);
     Battle_ResetTransientRuntimeState(1, 0);
@@ -1339,12 +1336,10 @@ void Battle_InitBothParticipants(void) {
     D_8219A4F0[0x10] = 0;
 }
 
-void func_8210E118(ActivePokemon*, ActivePokemon*);
 void BattleScene_CollectPlayerAction(ActivePokemon*, ActivePokemon*);
 void BattleScene_InitializeSwitchActions(void);
 void Battle_StartTurn(void);
 extern u16 D_82199F24;
-extern u16 D_82199F50;
 
 /**
  * Gets both sides' actions for the turn: the COM AI for a COM side (party flag
@@ -1355,16 +1350,16 @@ void Battle_ChooseActions(void) {
     ActivePokemonState* state1 = &sActivePokemon[1]->state;
 
     if (*M2C_FIELD(sActivePokemon[0], u8**, 0x860) & 2) {
-        D_82199F24 = D_82199F50;
-        func_8210E118(sActivePokemon[0], sActivePokemon[1]);
-        D_82199F50 = D_82199F24;
+        D_82199F24 = sBattleDamage;
+        BattleScene_CollectCpuAction(sActivePokemon[0], sActivePokemon[1]);
+        sBattleDamage = D_82199F24;
     } else {
         BattleScene_CollectPlayerAction(sActivePokemon[0], sActivePokemon[1]);
     }
     if (*M2C_FIELD(sActivePokemon[1], u8**, 0x860) & 2) {
-        D_82199F24 = D_82199F50;
-        func_8210E118(sActivePokemon[1], sActivePokemon[0]);
-        D_82199F50 = D_82199F24;
+        D_82199F24 = sBattleDamage;
+        BattleScene_CollectCpuAction(sActivePokemon[1], sActivePokemon[0]);
+        sBattleDamage = D_82199F24;
     } else {
         BattleScene_CollectPlayerAction(sActivePokemon[1], sActivePokemon[0]);
     }

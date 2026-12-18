@@ -9,7 +9,6 @@ u32 ParticleMath_RandomRange(u32 arg0);
 void Particle_SetRotationStepY(Particle*, s16);
 void Particle_SetStepMagnitudeScaled(Particle*, f32);
 void Particle_SetMotionStepYScaled(Particle*, f32);
-void func_82143478(Particle*, s32);
 void Particle_SetPrimAlpha(s8 *arg0, char arg1);
 void Particle_SetParam0(Particle*, s32);
 void Particle_AdvanceLifecycle(Particle*);
@@ -25,7 +24,7 @@ void BattleAnim_InitBoneDriftEmber(Particle* particle) {
     Particle_SetRotationStepY(particle, ParticleMath_RandomRange(0x10000));
     Particle_SetStepMagnitudeScaled(particle, 0.085f);
     Particle_SetMotionStepYScaled(particle, 0.44f);
-    func_82143478(particle, 0x1A);
+    ParticleGfx_RecolorPrimEnvFromPalettePair(particle, 0x1A);
     Particle_SetPrimAlpha(particle, 0xFF);
     Particle_SetParam0(particle, 2);
     Particle_AdvanceLifecycle(particle);
@@ -73,12 +72,8 @@ void BattleAnim_CallbackBoneDriftEmber(Particle* particle) {
     }
 }
 
-extern void* D_82199DE0[];
-extern void* D_8219A810;
 extern s32 gNextGameState;
 extern u8 D_8218E5A0[];
-s32 func_82107CF0(void*);
-void func_8213B5D8(s32, s32, s32, void (*)(Particle*), u8*, s32, s32, s32, s32, s32, s32);
 
 /**
  * Spawns the BattleAnim_CallbackBoneDriftEmber effect for side arg0 when gNextGameState is 0x8080
@@ -86,10 +81,10 @@ void func_8213B5D8(s32, s32, s32, void (*)(Particle*), u8*, s32, s32, s32, s32, 
  * @unverified Name guessed from the code.
  */
 void BattleAnim_SpawnCharizardBoneDriftEmbers(s32 side) {
-    D_8219A810 = D_82199DE0[side];
+    gBattleAnimCurrentOwner = sActivePokemon[side];
     if (gNextGameState == 0x8080) {
-        if (func_82107CF0(D_8219A810) == 6) {
-            func_8213B5D8(0, 0, -1, BattleAnim_CallbackBoneDriftEmber, D_8218E5A0, 0, 1, 0x11, 0xA, 0, 0);
+        if (BattleAnim_GetOwnerSpecies(gBattleAnimCurrentOwner) == 6) {
+            BattleAnim_CreateRepeatEffectSlotForCurrentOwner(0, 0, -1, BattleAnim_CallbackBoneDriftEmber, D_8218E5A0, 0, 1, 0x11, 0xA, 0, 0);
         }
     }
 }

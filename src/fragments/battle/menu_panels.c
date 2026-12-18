@@ -10,10 +10,7 @@
 // Declared here instead of in a header: the callers of these disagree on their types.
 M2C_UNK Ui_DrawPrimColorRect(s32, s32, s32, s32, s32, s32, s32, s32);
 void Font_Printf(s32 x, s32 y, const char* fmt, ...);
-M2C_UNK func_8001AA9C(M2C_UNK, M2C_UNK, M2C_UNK, M2C_UNK);
-M2C_UNK func_8001AB6C();
 extern StatusLabel D_80066AA0[];
-u32 func_8001FA30(s32);
 u32 func_800566BC(s8*);
 void Font_SetActive(M2C_UNK, M2C_UNK);
 void Font_EndTexturedTextRendering(void);
@@ -59,7 +56,7 @@ s32 BattleHud_DrawMovePpTextLTR(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
         }
 
         if (var_v1 != NULL) {
-            func_8001B884(arg0, arg1, 8, 6, var_v1, 8, 0);
+            Gfx_DrawTextureRgba16(arg0, arg1, 8, 6, var_v1, 8, 0);
             arg0 += 8;
         }
     }
@@ -111,7 +108,7 @@ s32 BattleHud_DrawMovePpTextRTL(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
         }
 
         if (var_v1 != NULL) {
-            func_8001B884(arg0, arg1, 8, 6, var_v1, 8, 0);
+            Gfx_DrawTextureRgba16(arg0, arg1, 8, 6, var_v1, 8, 0);
             arg0 -= 8;
         }
     }
@@ -130,8 +127,6 @@ typedef struct Entry8006A9D4 {
 } Entry8006A9D4; // size = 0xC
 extern Entry8006A9D4 D_8006A9D4[];
 extern u8* D_8218AF70[];
-extern Gfx D_800602C8[];
-extern Gfx D_80060398[];
 extern char D_82195A14[];
 extern char D_82195A20[];
 extern char D_82195A2C[];
@@ -154,7 +149,7 @@ void BattleMenu_DrawMovePanel(ActivePokemon* arg0, s16 arg1, s16 arg2, s32 arg3)
 
     Battle_DrawGradientRectWrapper(arg1 + 1, arg2 + 1, 199, 56, &D_8218B008 + arg3 * 3, &D_8218B014 + arg3 * 3);
     if (arg1) {} // karodo
-    gSPDisplayList(gDisplayListHead++, D_800602C8);
+    gSPDisplayList(gDisplayListHead++, gUiEnvTintTextureDL);
     BattleHud_DrawBorderTile(arg1, arg2 - 1, 8, 8, D_030096C0);
     BattleHud_DrawBorderTile(arg1, arg2 + 5, 8, 8, D_030095C0);
     for (i = 1; i < 7; i++) {
@@ -171,7 +166,7 @@ void BattleMenu_DrawMovePanel(ActivePokemon* arg0, s16 arg1, s16 arg2, s32 arg3)
         BattleHud_DrawBorderTile(arg1 + i * 8, arg2 - 1, 8, 8, D_03009940);
         BattleHud_DrawBorderTile(arg1 + i * 8, arg2 + 51, 8, 8, D_030098C0);
     }
-    gSPDisplayList(gDisplayListHead++, D_80060398);
+    gSPDisplayList(gDisplayListHead++, gUiRestoreTextureDL);
 
     for (i = 0; i < 4; i++) {
         if (runtime->uniqueStatusFlags & 8) {
@@ -224,40 +219,40 @@ void BattleMenu_DrawMovePanel(ActivePokemon* arg0, s16 arg1, s16 arg2, s32 arg3)
     Gfx_DrawTextureRgba16Ia8(arg1 + 93, arg2 + 38, 16, 14, D_03007380, D_03007540, 16, 0x100000);
     Gfx_DrawTextureRgba16Ia8(arg1 + 78, arg2 + 22, 16, 14, D_3007620, D_030077E0, 16, 0x100000);
 
-    gSPDisplayList(gDisplayListHead++, D_80060398);
-    gSPDisplayList(gDisplayListHead++, D_800602C8);
+    gSPDisplayList(gDisplayListHead++, gUiRestoreTextureDL);
+    gSPDisplayList(gDisplayListHead++, gUiEnvTintTextureDL);
 
     if (runtime->uniqueStatusFlags & 8) {
         if (runtime->moves[0] && (runtime->moves[0] < 166)) {
-            func_8001B884(move_pp.pp[0] - 25, arg2 + 14, 32, 9, D_8218AF70[gMoveData[runtime->moves[0] - 1].type], 32, 0);
+            Gfx_DrawTextureRgba16(move_pp.pp[0] - 25, arg2 + 14, 32, 9, D_8218AF70[gMoveData[runtime->moves[0] - 1].type], 32, 0);
         }
         if (runtime->moves[1] && (runtime->moves[1] < 166)) {
-            func_8001B884(move_pp.pp[1], arg2 + 27, 32, 9, D_8218AF70[gMoveData[runtime->moves[1] - 1].type], 32, 0);
+            Gfx_DrawTextureRgba16(move_pp.pp[1], arg2 + 27, 32, 9, D_8218AF70[gMoveData[runtime->moves[1] - 1].type], 32, 0);
         }
         if (runtime->moves[2] && (runtime->moves[2] < 166)) {
-            func_8001B884(move_pp.pp[2], arg2 + 47, 32, 9, D_8218AF70[gMoveData[runtime->moves[2] - 1].type], 32, 0);
+            Gfx_DrawTextureRgba16(move_pp.pp[2], arg2 + 47, 32, 9, D_8218AF70[gMoveData[runtime->moves[2] - 1].type], 32, 0);
         }
         if (runtime->moves[3] && (runtime->moves[3] < 166)) {
-            func_8001B884(move_pp.pp[3] - 24, arg2 + 34, 32, 9, D_8218AF70[gMoveData[runtime->moves[3] - 1].type], 32, 0);
+            Gfx_DrawTextureRgba16(move_pp.pp[3] - 24, arg2 + 34, 32, 9, D_8218AF70[gMoveData[runtime->moves[3] - 1].type], 32, 0);
         }
     } else {
         if (runtime->moves[0] && (runtime->moves[0] < 166)) {
-            func_8001B884(move_pp.pp[0] - 25, arg2 + 14, 32, 9, D_8218AF70[gMoveData[runtime->moves[0] - 1].type], 32, 0);
+            Gfx_DrawTextureRgba16(move_pp.pp[0] - 25, arg2 + 14, 32, 9, D_8218AF70[gMoveData[runtime->moves[0] - 1].type], 32, 0);
         }
         if (runtime->moves[1] && (runtime->moves[1] < 166)) {
-            func_8001B884(move_pp.pp[1], arg2 + 27, 32, 9, D_8218AF70[gMoveData[runtime->moves[1] - 1].type], 32, 0);
+            Gfx_DrawTextureRgba16(move_pp.pp[1], arg2 + 27, 32, 9, D_8218AF70[gMoveData[runtime->moves[1] - 1].type], 32, 0);
         }
         if (runtime->moves[2] && (runtime->moves[2] < 166)) {
-            func_8001B884(move_pp.pp[2], arg2 + 47, 32, 9, D_8218AF70[gMoveData[runtime->moves[2] - 1].type], 32, 0);
+            Gfx_DrawTextureRgba16(move_pp.pp[2], arg2 + 47, 32, 9, D_8218AF70[gMoveData[runtime->moves[2] - 1].type], 32, 0);
         }
         if (runtime->moves[3] && (runtime->moves[3] < 166)) {
-            func_8001B884(move_pp.pp[3] - 24, arg2 + 34, 32, 9, D_8218AF70[gMoveData[runtime->moves[3] - 1].type], 32, 0);
+            Gfx_DrawTextureRgba16(move_pp.pp[3] - 24, arg2 + 34, 32, 9, D_8218AF70[gMoveData[runtime->moves[3] - 1].type], 32, 0);
         }
     }
 
-    gSPDisplayList(gDisplayListHead++, D_80060398);
+    gSPDisplayList(gDisplayListHead++, gUiRestoreTextureDL);
 
-    func_8001AB6C();
+    Font_BeginTranslucentTextRendering();
     Font_SetActive(1, 0);
 
     if (runtime->uniqueStatusFlags & 8) {
@@ -323,7 +318,7 @@ void BattleMenu_DrawSurrenderPrompt(s16 arg0, s16 arg1, s16 arg2, s32 arg3) {
         idx = arg2;
     }
     Battle_DrawGradientRectWrapper(arg0 + 1, arg1 + 1, 0xC6, 0x28, idx * 3 + &D_8218B008, idx * 3 + &D_8218B014);
-    func_8001AB6C();
+    Font_BeginTranslucentTextRendering();
     Font_SetActive(2, 0);
     Font_Printf(arg0 + 46, arg1 + 6, D_82195A44);
     Font_Printf(arg0 + 56, arg1 + 24, D_82195A58);
@@ -489,17 +484,17 @@ void BattleMenu_DrawRosterPanel(TeamRoster* roster, s16 x, s16 y, s32 color_inde
     if (mon0->hp == 0) {
         icon = 1;
     } else {
-        icon = func_8001FA30(mon0->statusCondition);
+        icon = LabPC_StatusToIconIndex(mon0->statusCondition);
     }
     if (mon1->hp == 0) {
         icon = 1;
     } else {
-        icon = func_8001FA30(mon1->statusCondition);
+        icon = LabPC_StatusToIconIndex(mon1->statusCondition);
     }
     if (mon2->hp == 0) {
         icon = 1;
     } else {
-        icon = func_8001FA30(mon2->statusCondition);
+        icon = LabPC_StatusToIconIndex(mon2->statusCondition);
     }
     Battle_DrawGradientRectWrapper(x + 1, y + 1, 0x63, 0xF, sp88[color_index], sp78[color_index]);
     Battle_DrawGradientRectWrapper(x + 1, y + 0x10, 0x63, 0x1D, sp88[color_index] + 3, sp78[color_index] + 3);
@@ -510,7 +505,7 @@ void BattleMenu_DrawRosterPanel(TeamRoster* roster, s16 x, s16 y, s32 color_inde
     BattleMenu_DrawRosterMemberDetails(roster, mon1, x + 1, y + 45, 1);
     BattleMenu_DrawRosterMemberDetails(roster, mon2, x + 1, y + 74, 2);
     gSPDisplayList(gDisplayListHead++, gUiEnvTintTextureDL);
-    func_8001B884(x + 1, y, 0x18, 0x10, D_8218AFF8[color_index], 0x18, 0);
+    Gfx_DrawTextureRgba16(x + 1, y, 0x18, 0x10, D_8218AFF8[color_index], 0x18, 0);
     gSPDisplayList(gDisplayListHead++, gUiRestoreTextureDL);
     gSPDisplayList(gDisplayListHead++, gUiEnvTintTextureDL);
     BattleHud_DrawBorderTile(x, y - 1, 8, 8, D_030096C0);
@@ -537,8 +532,6 @@ typedef struct Colors8211B900 {
 Colors8211B900 D_8218B104 = { { (s8*)D_8218B02C, (s8*)D_8218B044, (s8*)D_8218B05C, (s8*)D_8218B074 } };
 Colors8211B900 D_8218B114 = { { (s8*)D_8218B038, (s8*)D_8218B050, (s8*)D_8218B068, (s8*)D_8218B080 } };
 extern u8* D_8218AFF8[];
-extern Gfx D_800602C8[];
-extern Gfx D_80060398[];
 
 /**
  * Draws the Pokemon (switch) menu panel: the trainer name and one row per Pokemon brought,
@@ -563,41 +556,41 @@ void BattleMenu_DrawSwitchPanel(ActivePokemon* arg0, s16 arg1, s16 arg2, s32 arg
     if (m0->hp == 0) {
         icon = 1;
     } else {
-        icon = func_8001FA30(m0->statusCondition);
+        icon = LabPC_StatusToIconIndex(m0->statusCondition);
     }
     if (m1->hp == 0) {
         icon = 1;
     } else {
-        icon = func_8001FA30(m1->statusCondition);
+        icon = LabPC_StatusToIconIndex(m1->statusCondition);
     }
     if (m2->hp == 0) {
         icon = 1;
     } else {
-        icon = func_8001FA30(m2->statusCondition);
+        icon = LabPC_StatusToIconIndex(m2->statusCondition);
     }
     if (m3->hp == 0) {
         icon = 1;
     } else {
-        icon = func_8001FA30(m3->statusCondition);
+        icon = LabPC_StatusToIconIndex(m3->statusCondition);
     }
     if (m4->hp == 0) {
         icon = 1;
     } else {
-        icon = func_8001FA30(m4->statusCondition);
+        icon = LabPC_StatusToIconIndex(m4->statusCondition);
     }
     if (m5->hp == 0) {
         icon = 1;
     } else {
-        icon = func_8001FA30(m5->statusCondition);
+        icon = LabPC_StatusToIconIndex(m5->statusCondition);
     }
     Battle_DrawGradientRectWrapper(arg1 + 1, arg2 + 1, 0xC8, 0xF, a.p[arg3], b.p[arg3]);
     Battle_DrawGradientRectWrapper(arg1 + 1, arg2 + 0x10, 0xC8, 0x1D, a.p[arg3] + 3, b.p[arg3] + 3);
     Battle_DrawGradientRectWrapper(arg1 + 1, arg2 + 0x2D, 0xC8, 0x1D, a.p[arg3] + 6, b.p[arg3] + 6);
     Battle_DrawGradientRectWrapper(arg1 + 1, arg2 + 0x4A, 0xC8, 0x1D, a.p[arg3] + 9, b.p[arg3] + 9);
     BattleHud_DrawPlainText(arg1 + 0x2C, arg2 + 3, roster->trainerName);
-    gSPDisplayList(gDisplayListHead++, D_800602C8);
+    gSPDisplayList(gDisplayListHead++, gUiEnvTintTextureDL);
     Gfx_DrawTextureRgba16(arg1 + 1, arg2, 24, 16, D_8218AFF8[arg3], 24, 0);
-    gSPDisplayList(gDisplayListHead++, D_80060398);
+    gSPDisplayList(gDisplayListHead++, gUiRestoreTextureDL);
     if (roster->numberOfPokemonBrought > 0) {
         BattleMenu_DrawSwitchPanelEntry(roster, m0, arg1 + 1, arg2 + 0x10, 0);
     }
@@ -616,7 +609,7 @@ void BattleMenu_DrawSwitchPanel(ActivePokemon* arg0, s16 arg1, s16 arg2, s32 arg
     if (roster->numberOfPokemonBrought >= 6) {
         BattleMenu_DrawSwitchPanelEntry(roster, m5, arg1 + 102, arg2 + 74, 5);
     }
-    gSPDisplayList(gDisplayListHead++, D_800602C8);
+    gSPDisplayList(gDisplayListHead++, gUiEnvTintTextureDL);
     BattleHud_DrawBorderTile(arg1, arg2 - 1, 8, 8, D_030096C0);
     for (n = 1; n < 14; n++) {
         BattleHud_DrawBorderTile(arg1, arg2 + n * 7, 8, 8, D_030095C0);
@@ -629,7 +622,7 @@ void BattleMenu_DrawSwitchPanel(ActivePokemon* arg0, s16 arg1, s16 arg2, s32 arg
         BattleHud_DrawBorderTile(arg1 + n * 7, arg2 - 1, 8, 8, D_03009940);
         BattleHud_DrawBorderTile(arg1 + n * 7, arg2 + 96, 8, 8, D_030098C0);
     }
-    gSPDisplayList(gDisplayListHead++, D_80060398);
+    gSPDisplayList(gDisplayListHead++, gUiRestoreTextureDL);
     BattleHud_DrawTranslucentShadowRect(arg1 - 2, arg2 - 2, 206, 106, 0);
 }
 
@@ -656,7 +649,7 @@ void BattleHud_DrawCompactMonStatusBox(ActivePokemon* arg0, s16 arg1, s16 arg2, 
     if (mon->hp == 0) {
         status = 1;
     } else {
-        status = func_8001FA30(mon->statusCondition);
+        status = LabPC_StatusToIconIndex(mon->statusCondition);
     }
     if (state->infoBoxBlinkTimer < 0xFF00) {
         state->infoBoxBlinkTimer -= 0x30;
@@ -701,7 +694,7 @@ void BattleMessage_DrawBox(s32 arg0, s16 arg1, s16 arg2, s32 arg3) {
     s32 n;
 
     Battle_DrawGradientRectWrapper(arg1 + 1, arg2 + 1, 238, 36, (Color_RGB8*)(&D_8218B008 + arg0 * 3), (Color_RGB8*)(&D_8218B014 + arg0 * 3));
-    func_8001AB6C();
+    Font_BeginTranslucentTextRendering();
     Font_SetActive(2, 0);
     Font_SetLineHeight(0x10);
     Font_Printf(arg1 + 10, arg2 + 5, arg3);
@@ -733,7 +726,7 @@ void BattleHud_DrawCaptionBox(s32 arg0, s16 arg1, s16 arg2, s32 arg3) {
     s32 n;
 
     Battle_DrawGradientRectWrapper(arg1 + 1, arg2 + 1, 200, 36, (Color_RGB8*)(&D_8218B008 + arg0 * 3), (Color_RGB8*)(&D_8218B014 + arg0 * 3));
-    func_8001AB6C();
+    Font_BeginTranslucentTextRendering();
     Font_SetActive(2, 0);
     Font_SetLineHeight(0x10);
     Font_Printf(arg1 + 10, arg2 + 5, arg3);
@@ -768,7 +761,7 @@ void BattleMenu_DrawSurrenderPromptWithCursor(ActivePokemon* arg0, s16 arg1, s16
     s32 n;
 
     Battle_DrawGradientRectWrapper(arg1 + 1, arg2 + 1, 200, 36, (Color_RGB8*)(&D_8218B008 + arg3 * 3), (Color_RGB8*)(&D_8218B014 + arg3 * 3));
-    func_8001AB6C();
+    Font_BeginTranslucentTextRendering();
     Font_SetActive(2, 0);
     Font_Printf(arg1 + 40, arg2 + 5, D_82195A68);
     Font_Printf(arg1 + 50, arg2 + 20, D_82195A7C);
@@ -808,9 +801,9 @@ void BattleHud_DrawActingPokemonNickname(void) {
     BattleMon* bm = &sActivePokemon[sBattleScene.scene->actingSide]->side->teamMember[0]->pokemonPicked[state->rosterIndex];
 
     D_8219A4F1 = Math_StepToS32(D_8219A4F1, 0xFF, 5, 5);
-    func_8001AB6C();
+    Font_BeginTranslucentTextRendering();
     Font_EnableTwoCycleTexturing();
-    func_8001AA9C(0xFF, 0xFF, 0xFF, D_8219A4F1); // #FFFFFF
+    Gfx_SetEnvColor(0xFF, 0xFF, 0xFF, D_8219A4F1); // #FFFFFF
     Gfx_SetPrimColor(0xFF, 0xFF, 0xF, D_8219A4F1);
     name = (s8*)bm + 0x30;
     len = func_800566BC((s32)name) >> 1;
@@ -820,8 +813,6 @@ void BattleHud_DrawActingPokemonNickname(void) {
     Font_EndTexturedTextRendering();
 }
 
-extern Gfx D_800602C8[];
-extern Gfx D_80060398[];
 extern u8 D_03003EC0[];
 extern u8 D_03006C40[];
 
@@ -833,14 +824,14 @@ void Battle_DrawSpectatorModeBackgroundPanel(void) {
     s32 i;
     u8* tex;
 
-    gSPDisplayList(gDisplayListHead++, D_800602C8);
+    gSPDisplayList(gDisplayListHead++, gUiEnvTintTextureDL);
     // Keep on one line: IDO schedules the setup differently otherwise.
     tex = D_03003EC0; i = 0x17; do {
         Gfx_DrawTextureRgba32(0x1E, i, 0x68, 1, tex, 0x68, 0);
         tex += 0x1A0;
         i++;
     } while (tex != D_03006C40);
-    gSPDisplayList(gDisplayListHead++, D_80060398);
+    gSPDisplayList(gDisplayListHead++, gUiRestoreTextureDL);
 }
 
 extern s8 D_8219A4A0[];
@@ -952,12 +943,12 @@ void BattleText_DrawTextBox(void) {
             break;
         }
         ty = y + n * 0xF;
-        func_8001AB6C();
+        Font_BeginTranslucentTextRendering();
         Font_EnableTwoCycleTexturing();
         // FAKE: base first, then += index, so D_8218B124 is allocated before the 3 multiplier
         c = (Rgb8211CC8C*)D_8218B124;
         c += D_82189D8C[i].color << 1;
-        func_8001AA9C(c->r, c->g, c->b, D_8219A4F0[2]);
+        Gfx_SetEnvColor(c->r, c->g, c->b, D_8219A4F0[2]);
         c = (Rgb8211CC8C*)D_8218B124;
         c += (D_82189D8C[i].color << 1) + 1;
         Gfx_SetPrimColor(c->r, c->g, c->b, D_8219A4F0[2]);
@@ -1050,7 +1041,6 @@ extern u8 D_8219A731;
 extern s8 D_8219A732;
 extern u8 D_0300A500[];
 extern u8 D_0300A7A0[];
-extern Gfx D_80060398[];
 /**
  * Draws a list panel at (x, y): a translucent black box, the entries from D_8218B13C
  * (dimmed when D_8219A730 is set) and the cursor next to entry D_8219A732.
@@ -1058,11 +1048,11 @@ extern Gfx D_80060398[];
  */
 void BattleMenu_DrawListPanelUnused(s16 x, s16 y) {
     Ui_DrawPrimColorRect(x, y, 100, 125, 0, 0, 0, 0x3C); // #000000
-    func_8001AB6C();
+    Font_BeginTranslucentTextRendering();
     if (D_8219A730 == 0) {
-        func_8001AA9C(0xFF, 0xFF, 0xFF, 0xFF); // #FFFFFF
+        Gfx_SetEnvColor(0xFF, 0xFF, 0xFF, 0xFF); // #FFFFFF
     } else {
-        func_8001AA9C(0xFF, 0xFF, 0xFF, 0x78); // #FFFFFF
+        Gfx_SetEnvColor(0xFF, 0xFF, 0xFF, 0x78); // #FFFFFF
     }
     Font_SetActive(1, 0);
     Font_Printf(x + 24, y + 4, D_8218B13C[0]);
@@ -1073,15 +1063,14 @@ void BattleMenu_DrawListPanelUnused(s16 x, s16 y) {
     Font_Printf(x + 24, y + 64, D_8218B13C[5]);
     Font_Printf(x + 24, y + 76, D_8218B13C[6]);
     Font_Printf(x + 24, y + 88, D_8218B13C[7]);
-    func_8001AA9C(0xFF, 0xFF, 0, 0xFF); // #FFFF00
+    Gfx_SetEnvColor(0xFF, 0xFF, 0, 0xFF); // #FFFF00
     Font_Printf(x + 24, y + 105, D_8218B13C[D_8219A731]);
     Font_EndTexturedTextRendering();
     gSPDisplayList(gDisplayListHead++, D_80060308);
     Gfx_DrawTextureRgba16Ia8(x + 2, y + D_8219A732 * 12 + 3, 24, 14, D_0300A500, D_0300A7A0, 24, 0x100000);
-    gSPDisplayList(gDisplayListHead++, D_80060398);
+    gSPDisplayList(gDisplayListHead++, gUiRestoreTextureDL);
 }
 
-s32 func_800564D4(char*, const char*, ...);
 extern s32 D_82199DE0;
 extern char D_82195B00[];
 extern char D_82195B0C[];
@@ -1105,7 +1094,7 @@ void BattleDebug_DrawCameraParams(s16 arg0, s16 arg1) {
     char buf[16];
 
     Ui_DrawPrimColorRect(arg0, arg1, 130, 80, 0, 0, 0, 0x3C); // #000000
-    func_8001AB6C();
+    Font_BeginTranslucentTextRendering();
     Font_SetActive(1, 0);
     Font_Printf(arg0 + 3, arg1 + 4, (s32)D_82195B00);
     Font_Printf(arg0 + 3, arg1 + 0x10, (s32)D_82195B0C);
@@ -1114,17 +1103,17 @@ void BattleDebug_DrawCameraParams(s16 arg0, s16 arg1) {
     Font_Printf(arg0 + 3, arg1 + 52, (s32)D_82195B30);
     Font_Printf(arg0 + 3, arg1 + 0x40, (s32)D_82195B3C);
     Font_EndTexturedTextRendering();
-    func_800564D4(buf, D_82195B4C, M2C_FIELD(D_82199DE0, f32*, 0x9F0));
+    sprintf(buf, D_82195B4C, M2C_FIELD(D_82199DE0, f32*, 0x9F0));
     BattleHud_DrawSmallDigits(buf, arg0 + 70, arg1 + 6);
-    func_800564D4(buf, D_82195B50, M2C_FIELD(D_82199DE0, f32*, 0x9FC));
+    sprintf(buf, D_82195B50, M2C_FIELD(D_82199DE0, f32*, 0x9FC));
     BattleHud_DrawSmallDigits(buf, arg0 + 70, arg1 + 18);
-    func_800564D4(buf, D_82195B58, M2C_FIELD(D_82199DE0, f32*, 0x9F8));
+    sprintf(buf, D_82195B58, M2C_FIELD(D_82199DE0, f32*, 0x9F8));
     BattleHud_DrawSmallDigits(buf, arg0 + 70, arg1 + 30);
-    func_800564D4(buf, D_82195B60, M2C_FIELD(D_82199DE0, s16*, 0x9EC));
+    sprintf(buf, D_82195B60, M2C_FIELD(D_82199DE0, s16*, 0x9EC));
     BattleHud_DrawSmallDigits(buf, arg0 + 70, arg1 + 42);
-    func_800564D4(buf, D_82195B64, M2C_FIELD(D_82199DE0, s16*, 0x9EE));
+    sprintf(buf, D_82195B64, M2C_FIELD(D_82199DE0, s16*, 0x9EE));
     BattleHud_DrawSmallDigits(buf, arg0 + 70, arg1 + 54);
-    func_800564D4(buf, D_82195B68, M2C_FIELD(D_82199DE0, s32*, 0x9E8));
+    sprintf(buf, D_82195B68, M2C_FIELD(D_82199DE0, s32*, 0x9E8));
     BattleHud_DrawSmallDigits(buf, arg0 + 75, arg1 + 66);
 }
 
@@ -1147,7 +1136,7 @@ s32 D_8218B15C[] = { (s32)D_82195B6C, (s32)D_82195B74, (s32)D_82195B80, (s32)D_8
  */
 void BattleDebug_DrawCameraLabel(s16 arg0, s16 arg1) {
     Ui_DrawPrimColorRect(arg0, arg1, 110, 30, 0, 0, 0, 0x3C); // #000000
-    func_8001AB6C();
+    Font_BeginTranslucentTextRendering();
     Font_SetActive(1, 0);
     Font_Printf(arg0 + 3, arg1 + 4, (s32)&D_82195BE4);
     Font_Printf(arg0 + 35, arg1 + 16, D_8218B15C[D_8219A5A4]);
@@ -1201,7 +1190,7 @@ void BattleDebug_DrawStepMenu(s16 arg0, s16 arg1) {
     char* names3[] = { D_82195CFC, D_82195D04, D_82195D0C, D_82195D14, D_82195D1C, D_82195D28, D_82195D34 };
 
     Ui_DrawPrimColorRect(arg0, arg1, 120, 130, 0, 0, 0, 0x3C); // #000000
-    func_8001AB6C();
+    Font_BeginTranslucentTextRendering();
     Font_SetActive(1, 0);
     Font_Printf(arg0 + 3, arg1 + 2, (s32)D_82195D40);
     if (D_8219A764 == 0) {
@@ -1234,9 +1223,9 @@ void BattleDebug_DrawStepMenu(s16 arg0, s16 arg1) {
     Font_Printf(arg0 + 3, arg1 + 112, (s32)labels[3]);
     Font_Printf(arg0 + 60, arg1 + 112, (s32)names3[D_8219A74B]);
     Font_EndTexturedTextRendering();
-    func_800564D4(buf, D_82195DA8, D_8219A740);
+    sprintf(buf, D_82195DA8, D_8219A740);
     BattleHud_DrawSmallDigits(buf, arg0 + 60, arg1 + 40);
-    func_800564D4(buf, D_82195DAC, D_8219A744);
+    sprintf(buf, D_82195DAC, D_8219A744);
     BattleHud_DrawSmallDigits(buf, arg0 + 60, arg1 + 64);
 }
 
@@ -1276,16 +1265,16 @@ void BattleDebug_DrawMoveEffectViewer(s16 arg0, s16 arg1) {
 
     val = M2C_FIELD(D_82199DE0, s32*, 0x620);
     Ui_DrawPrimColorRect(arg0, arg1, 170, 112, 0, 0, 0, 0x3C); // #000000
-    func_8001AB6C();
+    Font_BeginTranslucentTextRendering();
     Font_SetActive(1, 0);
     Font_Printf(arg0 + 3, arg1 + 4, (s32)D_82195E04);
     Font_Printf(arg0 + 100, arg1 + 4, (s32)D_8006A9CC[D_8219A740].name);
     Font_Printf(arg0 + 3, arg1 + 0x10, (s32)D_82195E10);
     Font_Printf(arg0 + 3, arg1 + 28, (s32)D_82195E20);
     if (D_8219A75C == 3) {
-        func_8001AA9C(0xFF, 0xFF, 0xFF, 0x3C); // #FFFFFF
+        Gfx_SetEnvColor(0xFF, 0xFF, 0xFF, 0x3C); // #FFFFFF
         Font_Printf(arg0 + 100, arg1 + 28, D_8218B218[D_8219A75C]);
-        func_8001AA9C(0xFF, 0xFF, 0xFF, 0xFF); // #FFFFFF
+        Gfx_SetEnvColor(0xFF, 0xFF, 0xFF, 0xFF); // #FFFFFF
     } else {
         Font_Printf(arg0 + 100, arg1 + 28, D_8218B218[D_8219A75C]);
     }
@@ -1295,25 +1284,25 @@ void BattleDebug_DrawMoveEffectViewer(s16 arg0, s16 arg1) {
         Font_Printf(arg0 + 105, arg1 + 52, (s32)D_82195E50);
     }
     Font_Printf(arg0 + 3, arg1 + 0x40, (s32)D_82195E54);
-    func_8001AA9C(0xFF, 0xFF, 0xFF, 0xFF); // #FFFFFF
+    Gfx_SetEnvColor(0xFF, 0xFF, 0xFF, 0xFF); // #FFFFFF
     Font_Printf(arg0 + 3, arg1 + 76, (s32)D_82195E6C);
     Font_Printf(arg0 + 3, arg1 + 88, (s32)D_82195E7C);
     Font_Printf(arg0 + 100, arg1 + 88, D_8218B204[D_8219A5A4]);
     Font_Printf(arg0 + 3, arg1 + 100, (s32)D_82195E84);
     Font_EndTexturedTextRendering();
-    func_800564D4(buf, D_82195E90, D_8219A740);
+    sprintf(buf, D_82195E90, D_8219A740);
     BattleHud_DrawSmallDigits(buf, arg0 + 100, arg1 + 18);
-    func_800564D4(buf, D_82195E94, val);
+    sprintf(buf, D_82195E94, val);
     BattleHud_DrawSmallDigits(buf, arg0 + 100, arg1 + 78);
-    func_800564D4(buf, D_82195E98, D_8219A74C);
+    sprintf(buf, D_82195E98, D_8219A74C);
     BattleHud_DrawSmallDigits(buf, arg0 + 110, arg1 + 42);
     if (D_8219A750 != 0) {
-        func_800564D4(buf, D_82195E9C, D_8219A750);
+        sprintf(buf, D_82195E9C, D_8219A750);
         BattleHud_DrawSmallDigits(buf, arg0 + 110, arg1 + 54);
     }
-    func_800564D4(buf, D_82195EA0, D_8219A768);
+    sprintf(buf, D_82195EA0, D_8219A768);
     BattleHud_DrawSmallDigits(buf, arg0 + 110, arg1 + 66);
-    func_800564D4(buf, D_82195EA4, M2C_FIELD(M2C_FIELD(D_82199DE0, void**, 0x44), u16*, 0xA));
+    sprintf(buf, D_82195EA4, M2C_FIELD(M2C_FIELD(D_82199DE0, void**, 0x44), u16*, 0xA));
     BattleHud_DrawSmallDigits(buf, arg0 + 100, arg1 + 102);
 }
 
@@ -1344,7 +1333,7 @@ void BattleDebug_DrawMoveCameraViewer(s16 arg0, s16 arg1) {
 
     val = M2C_FIELD(D_82199DE0, s32*, 0x620);
     Ui_DrawPrimColorRect(arg0, arg1, 170, 90, 0, 0, 0, 0x3C); // #000000
-    func_8001AB6C();
+    Font_BeginTranslucentTextRendering();
     Font_SetActive(1, 0);
     Font_Printf(arg0 + 3, arg1 + 4, (s32)D_82195EF0);
     Font_Printf(arg0 + 105, arg1 + 4, (s32)D_8006A9CC[D_8219A740].name);
@@ -1359,17 +1348,17 @@ void BattleDebug_DrawMoveCameraViewer(s16 arg0, s16 arg1) {
     Font_Printf(arg0 + 105, arg1 + 64, D_8218B228[D_8219A5A4]);
     Font_Printf(arg0 + 3, arg1 + 76, (s32)D_82195F50);
     Font_EndTexturedTextRendering();
-    func_800564D4(buf, D_82195F5C, D_8219A740);
+    sprintf(buf, D_82195F5C, D_8219A740);
     BattleHud_DrawSmallDigits(buf, arg0 + 105, arg1 + 18);
-    func_800564D4(buf, D_82195F60, val);
+    sprintf(buf, D_82195F60, val);
     BattleHud_DrawSmallDigits(buf, arg0 + 105, arg1 + 54);
     if (D_8219A750 != 0) {
-        func_800564D4(buf, D_82195F64, D_8219A750);
+        sprintf(buf, D_82195F64, D_8219A750);
         BattleHud_DrawSmallDigits(buf, arg0 + 105, arg1 + 42);
     }
-    func_800564D4(buf, D_82195F68, D_8219A74C);
+    sprintf(buf, D_82195F68, D_8219A74C);
     BattleHud_DrawSmallDigits(buf, arg0 + 105, arg1 + 30);
-    func_800564D4(buf, D_82195F6C, M2C_FIELD(M2C_FIELD(D_82199DE0, void**, 0x44), u16*, 0xA));
+    sprintf(buf, D_82195F6C, M2C_FIELD(M2C_FIELD(D_82199DE0, void**, 0x44), u16*, 0xA));
     BattleHud_DrawSmallDigits(buf, arg0 + 100, arg1 + 78);
 }
 
@@ -1395,21 +1384,21 @@ void BattleDebug_DrawEffectSoundTiming(s16 arg0, s16 arg1) {
     s32 val = M2C_FIELD(D_82199DE0, s32*, 0x620);
 
     Ui_DrawPrimColorRect(arg0, arg1, 170, 54, 0, 0, 0, 0x3C); // #000000
-    func_8001AB6C();
+    Font_BeginTranslucentTextRendering();
     Font_SetActive(1, 0);
     Font_Printf(arg0 + 3, arg1 + 4, (s32)D_82195F70);
     Font_Printf(arg0 + 3, arg1 + 0x10, (s32)D_82195F84);
-    func_8001AA9C(0xFF, 0xFF, 0xFF, 0xFF); // #FFFFFF
+    Gfx_SetEnvColor(0xFF, 0xFF, 0xFF, 0xFF); // #FFFFFF
     Font_Printf(arg0 + 3, arg1 + 28, (s32)D_82195F98);
     Font_Printf(arg0 + 3, arg1 + 40, (s32)D_82195FA8);
     Font_EndTexturedTextRendering();
-    func_800564D4(buf, D_82195FB4, val);
+    sprintf(buf, D_82195FB4, val);
     BattleHud_DrawSmallDigits(buf, arg0 + 100, arg1 + 30);
-    func_800564D4(buf, D_82195FB8, D_8219A74C);
+    sprintf(buf, D_82195FB8, D_8219A74C);
     BattleHud_DrawSmallDigits(buf, arg0 + 100, arg1 + 6);
-    func_800564D4(buf, D_82195FBC, D_8219A754);
+    sprintf(buf, D_82195FBC, D_8219A754);
     BattleHud_DrawSmallDigits(buf, arg0 + 100, arg1 + 18);
-    func_800564D4(buf, D_82195FC0, M2C_FIELD(M2C_FIELD(D_82199DE0, void**, 0x44), u16*, 0xA));
+    sprintf(buf, D_82195FC0, M2C_FIELD(M2C_FIELD(D_82199DE0, void**, 0x44), u16*, 0xA));
     BattleHud_DrawSmallDigits(buf, arg0 + 100, arg1 + 42);
 }
 
@@ -1430,7 +1419,7 @@ void BattleDebug_DrawPokeBallViewer(s16 arg0, s16 arg1) {
     u8* mon = (u8*)(((s32*)&D_82199DE0)[D_8219A760] + 0x7C6);
 
     Ui_DrawPrimColorRect(arg0, arg1, 120, 60, 0, 0, 0, 0x3C); // #000000
-    func_8001AB6C();
+    Font_BeginTranslucentTextRendering();
     Font_SetActive(1, 0);
     Font_Printf(arg0 + 3, arg1 + 4, (s32)D_82195FC4);
     if (mon[0xB] >= 0x98) {
@@ -1442,7 +1431,7 @@ void BattleDebug_DrawPokeBallViewer(s16 arg0, s16 arg1) {
     Font_Printf(arg0 + 3, arg1 + 28, (s32)D_82195FE4);
     Font_Printf(arg0 + 60, arg1 + 28, M2C_FIELD(((s32*)&D_82199DE0)[D_8219A760], s32*, 0x860) + 8);
     Font_EndTexturedTextRendering();
-    func_800564D4(buf, D_82195FF0, mon[0xB]);
+    sprintf(buf, D_82195FF0, mon[0xB]);
     BattleHud_DrawSmallDigits(buf, arg0 + 60, arg1 + 18);
 }
 
@@ -1457,8 +1446,8 @@ void BattleDebug_DrawCameraClipPlanes(s16 x, s16 y) {
     char buf[16];
 
     Ui_DrawPrimColorRect(x, y, 80, 30, 0, 0, 0, 0x3C); // #000000
-    func_800564D4(buf, D_82195FF4, sBattleScene.scene->camera->perspective.nearPlane);
+    sprintf(buf, D_82195FF4, sBattleScene.scene->camera->perspective.nearPlane);
     BattleHud_DrawSmallDigits(buf, x + 3, y + 2);
-    func_800564D4(buf, D_82195FF8, sBattleScene.scene->camera->perspective.farPlane);
+    sprintf(buf, D_82195FF8, sBattleScene.scene->camera->perspective.farPlane);
     BattleHud_DrawSmallDigits(buf, x + 3, y + 0x10);
 }
