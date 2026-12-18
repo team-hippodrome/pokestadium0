@@ -240,6 +240,8 @@ s32 Sched_TryYieldActiveTask(void) {
 }
 
 
+M2C_UNK Audio_FadeOutForShutdown();                            /* extern */
+M2C_UNK Game_ResetStorageDevice();                            /* extern */
 /**
  * Handles the pre-NMI (reset button) message: sets D_800A9710.preNmiFrames and calls the
  * shutdown hooks Audio_FadeOutForShutdown and Game_ResetStorageDevice.

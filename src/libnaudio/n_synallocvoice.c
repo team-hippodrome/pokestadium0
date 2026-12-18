@@ -21,6 +21,7 @@
  */
 
 #include "m2c_macros.h"
+M2C_UNK n_alEnvmixerParam(void *, M2C_UNK, void *);
 s32 _allocatePVoice(void **, s16);
 void *__n_allocParam();
 extern void *n_syn;

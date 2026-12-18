@@ -36,6 +36,7 @@ void Font_SetActive(s32, s32);
 void Font_Printf(s32 x, s32 y, const char* fmt, ...);
 void Font_EndTexturedTextRendering(void);
 void Font_SetLineHeight(s32 arg0);
+void Font_DisableTwoCycleTexturing(void);
 void Font_EnableTwoCycleTexturing(void);
 void Gfx_SetPrimColor(u8, u8, u8, u8);
 extern Color_RGBA8 D_800734A8[2];
@@ -113,6 +114,7 @@ typedef struct GbSaveSummary {
 extern Gfx D_80060270[];
 extern Gfx D_80073408[];
 extern Gfx D_80073438[];
+void Gfx_DrawTextureRgba16(s32, s32, s32, s32, u8*, s32, s32);
 extern Gfx D_80073450[];
 extern Color_RGBA8 D_800734C8[];
 extern Color_RGBA8 D_800734D8;

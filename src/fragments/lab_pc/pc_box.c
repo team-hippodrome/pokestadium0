@@ -228,6 +228,7 @@ typedef struct Entry80066AD8 {
 } Entry80066AD8;
 extern Entry80066AD8 D_80066AD8[];
 s32 Pokemon_GetTypeIndex(s32, s32);
+void Gfx_SetEnvColor(u8, u8, u8, u8);
 void Font_BeginTranslucentTextRendering(void);
 void Font_SetActive(s32, s32);
 void Font_EndTexturedTextRendering(void);
@@ -422,6 +423,7 @@ void PcBox_DrawMonStatusWindow(PcBoxConfirmWindow* win) {
 }
 
 s32 Ui_HandleHorizontalSelectionInput(void* arg0);
+s32 Ui_GetSelectionDirection(void* arg0);
 
 /**
  * Moves the Yes/No cursor. Returns -1 on cancel or No, 1 on Yes.

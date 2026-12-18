@@ -11,6 +11,7 @@
 #include "save_data.h"
 
 // Declared here instead of in a header: the callers of these disagree on their types.
+s32 Ui_GetSelectionDirection(Controller* arg0);
 extern s32 pad_D_8831A4DC[8];
 typedef struct unk_D_88317298 {
     /* 0x00 */ s32 unk_00;
@@ -54,6 +55,7 @@ void LabItem_ReadDeckEntries(s32 arg0, s32 arg1, s32 arg2, ByteMatrix* arg3);
 void LabList_InsertRowAtCursor(LabMonEntryList* list, s32 (*row)(s32, s32)) {
     func_800274E0(list->items, row, list->count);
 }
+s32 Ui_HandleHorizontalSelectionInput(s8*);
 
 void func_800275E4(s32, s32);
 void ScrollList_SetCursorKeepOffset(s32*, s32);

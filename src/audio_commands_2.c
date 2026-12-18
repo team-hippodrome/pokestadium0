@@ -30,6 +30,7 @@ s32 Audio_QueueSetMonoOutputCommand(s32 handle);
 s32 func_80037AC4(s32, s32);
 void func_80037C04(s32, u32);
 s32 func_8003834C(s32, s32, s32, s32, s32, s32, s32);
+s32 Audio_SetMonoOutput(s32);
 void Announcer_Reset(s32, s32);
 
 /**

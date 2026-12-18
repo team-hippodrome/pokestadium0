@@ -653,6 +653,8 @@ extern u8 D_04004270[];
 extern u8 D_04004C90[];
 extern Gfx D_80073408[];
 extern Gfx D_80073438[];
+void Gfx_DrawTextureRgba16(s32, s32, s32, s32, u8*, s32, s32);
+void Gfx_DrawTextureI8(s32, s32, s32, s32, u8*, s32, s32);
 /**
  * Draws the up and down arrows when there are rows above or below the visible area.
  * Seen in play (2026-11-12) in いちらん: ran each frame for the main list and drew the up and down

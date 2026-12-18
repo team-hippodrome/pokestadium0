@@ -20,6 +20,8 @@ extern volatile s32 D_811859D4;
 #include "m2c_macros.h"
 
 u32 AudioHeap_AllocZeroed(AudioAllocPool* arg0, s32 arg1);
+s32 AudioHeap_Alloc(AudioAllocPool* arg0, s32 arg1);
+void AudioHeap_InitPool(AudioAllocPool* arg0, s32 arg1, s32 arg2);
 
 extern u8 D_81184654[1];
 extern u8 D_81184655[1];

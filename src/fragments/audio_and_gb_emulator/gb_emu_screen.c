@@ -36,6 +36,7 @@ extern u8 D_8111E3A8[];
 extern u8 D_8111E3CC[];
 extern u8 D_8111E3E0[];
 void GbEmu_DrawTextCommands(s8* arg0, u8* arg1);
+s32 GbEmu_BlitWithPixelOp(s32, s32*, s32, s32, s32);
 extern s32 D_8111C568;
 /**
  * Draws the GB Player menu (メニュー, "Menu") over the GB screen: ゲームをつづける ("Continue game"),

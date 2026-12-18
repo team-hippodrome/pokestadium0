@@ -25,6 +25,9 @@ s32 PokeIcon_CaptureGeoNode(s32 arg0, GraphNode* arg1) {
 }
 
 s32 MainPool_GetAvailable(void);                                /* extern */
+s32 MainPool_AllocState(s32, M2C_UNK);                    /* extern */
+M2C_UNK MainPool_FinalizeAllocation(s32);                         /* extern */
+s8 *GeoLayout_Process(s32, M2C_UNK *);                /* extern */
 extern M2C_UNK D_80060740;
 extern s32 D_800AD1B0;
 

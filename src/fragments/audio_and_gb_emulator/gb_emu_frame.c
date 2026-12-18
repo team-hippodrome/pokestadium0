@@ -10,6 +10,7 @@
 
 // Declared here instead of in a header: the callers of these disagree on their types.
 void GbAudio_UpdateFrame();
+void GbEmu_BlitWithPixelOp(u16* dst, u16* src, s32 mode, s32 width, s32 height);
 
 void GbEmu_BlendScrollingLayer(u16* arg0, u16* arg1, s16* arg2, s32 arg3, s32 arg4);
 

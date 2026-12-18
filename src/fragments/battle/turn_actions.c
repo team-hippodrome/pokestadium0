@@ -4,6 +4,7 @@
 #include "geo_node.h"
 
 // Declared here instead of in a header: the callers of these disagree on their types.
+M2C_UNK Model_SetMaterialColor(s32, u8, u8, u8, s32);
 M2C_UNK Announcer_SetActive();
 M2C_UNK BattleAnim_StartQueuedCategory2Effect();
 M2C_UNK BattleScene_SetCameraClipMaskBothSides(M2C_UNK);

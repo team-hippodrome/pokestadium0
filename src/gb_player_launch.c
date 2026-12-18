@@ -98,6 +98,7 @@ M2C_UNK Fragment_Load(s32 id, u8* romStart, u8* romEnd);
 void* BinArchive_Open(u8* romStart, u8* romEnd, s32 arg2, s32 arg3);
 void* BinArchive_GetFile(void* archive, s32 index);
 M2C_UNK func_80051B20(s32, s32, void (*)(s32), s32, s32, s32);
+u8 GbPlayer_SetPollMask(u8);
 
 /**
  * Starts a GB Player session: allocates both thread blocks, loads the emulator
@@ -139,6 +140,8 @@ s32 GbPlayer_WaitForExit(void) {
 
 extern u8 D_800AAF48;
 void Display_ApplyPendingVideoMode(void);
+void Sched_RemoveClient(s32);
+void MainPool_PopState(s32);
 
 /**
  * Ends the session: copies the session parameters back (button bindings), restores

@@ -37,6 +37,7 @@ extern Gfx D_80060270[];
 extern Color_RGBA8 D_8900A5C4;
 extern Color_RGBA8 D_8900A5C8;
 extern Color_RGBA8 D_8900A5CC;
+s32 Ui_GetSelectionDirection(s32);
 extern Color_RGBA8 D_8900A5BC;
 void Font_DrawCharAt(s32 x, s32 y, s32 chr);
 void Font_SetColorForFlags(s32);

@@ -375,6 +375,7 @@ void LabBoxList_ApplyChecks(LabBoxListWindow* box_list) {
 
 void Ui_DrawImageInStrips(void*, s32, s32);
 void Ui_DrawRoundedFrame(s32, s32, s32, s32, Color_RGBA8);
+void Gfx_DrawTextureRgba16(s32, s32, s32, s32, u8*, s32, s32);
 extern u8 D_80073614[];
 extern u8 D_80073624[];
 extern Color_RGBA8 D_80073520;
@@ -1593,6 +1594,7 @@ extern char D_8910E118[];
 extern Gfx D_80060270[];
 void func_80029028(s32, s32, s32, s32, Color_RGBA8);
 char* func_8001FDC8(u8, char*);
+s32 LabItem_IsQuantitylessItemForOperation(u8);
 /**
  * Draws an item row with パソコン (PC) / てもち (Party) and ×%02d.
  * Seen in play (2026-11-14) in いちらん: drew マックスアップ ×05 てもち ... わざマシン06 ×01 てもち in 「フシギダネがつかえるどうぐ」.
@@ -1779,6 +1781,7 @@ void LabPCList_DrawItemWindow(LabItemWindow* window) {
 extern u8 D_8910AAE8[];
 extern Rgba891084B4 D_8910AAEC;
 s32 ScrollList_UpdateCursor(s8 *);
+s32 Move_GetIdFromTableIndex(s32);
 /**
  * Handles the item window. Returns 1 for a vitamin, 2 for PP Up, 3 for a TM or HM.
  * Seen in play (2026-11-14) in いちらん: ran マックスアップ (HP 21 -> 21), ポイントアップ (たいあたりのPP 35 -> 42) and わざマシン06 on フシギダネ (learned in slot 3) and on ゼニガメ (たいあたり forgotten).

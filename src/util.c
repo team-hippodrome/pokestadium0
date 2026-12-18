@@ -7,6 +7,7 @@
 #include "memory_main.h"
 extern u32 gExpansionRAMStart;
 extern MainPool** gMainPool;
+void Dma_InitializeCompletionQueue(void);
 s32 StageContext_IsHighResolution(void);
 
 #include "m2c_macros.h"

@@ -173,6 +173,7 @@ void PcSort_DrawMenu(PcSortMenuWindow* win) {
 }
 
 s32 Menu_UpdateCursorSkipDisabled(void*);
+s32 Ui_GetSelectionDirection(s32);
 M2C_UNK Audio_PlaySystemSound(M2C_UNK);
 /**
  * Moves the menu cursor. Returns -1 on cancel, the 1-based row on confirm, otherwise 0.
@@ -377,6 +378,7 @@ void PcSort_InitOrganizeWindow(PcSortOrganizeWindow* win, s32 x, s32 y, ByteMatr
 }
 
 void Font_Printf(s32 x, s32 y, const char* fmt, ...);
+void Gfx_DrawTextureRgba16(s32, s32, s32, s32, void*, s32, s32);
 void Font_SetColorForFlags(s32);
 void Ui_FillRectPrimEnvColor(s32, s32, s32, s32, Color_RGBA8, Color_RGBA8);
 s32 func_8002BC44(s32);

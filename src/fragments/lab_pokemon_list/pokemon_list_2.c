@@ -36,6 +36,9 @@ void Ui_FillRectHighlighted(s32, s32, s32, s32, Color_RGBA8);
 void Font_SetColorForFlags(s32);
 void Gfx_DrawTextureIa8(s32 x1, s32 y1, s32 draw_width, s32 height, u8* texture, s32 load_width, s32 texture_spread_x_mode);
 void Font_BeginTranslucentTextRendering(void);
+void Font_EndTexturedTextRendering(void);
+void Gfx_SetEnvColor(s32 r, s32 g, s32 b, s32 a);
+void Font_SetActive(s32 mask, s32 arg1);
 void Font_Printf(s32 x, s32 y, const char* fmt, ...);
 /**
  * Draws the list column headers: Pokemon, nickname, ID, OT, location, Type 1/2, level, HP, Attack...

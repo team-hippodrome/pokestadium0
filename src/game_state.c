@@ -219,6 +219,7 @@ void Session_RestoreContinueSession(void) {
 
 typedef struct { u8 b[3]; } Unk3Bytes;
 typedef struct { u8 b[11]; } Unk11Bytes;
+M2C_UNK HAL_Strcpy(M2C_UNK *, M2C_UNK *);
 s32 GbSave_GetTrainerId(s32 arg0);
 extern s16 gActiveGbPort;
 extern M2C_UNK D_8007B7C0;
@@ -763,6 +764,7 @@ void Game_ResetStorageDevice(void) {
 }
 
 u32 __osSetFpcCsr(u32);
+void PokeIcon_StartThread(void);
 void State_Battle(void);
 
 /**

@@ -33,6 +33,7 @@ u16 Save_Checksum(u8* arg0, s32 arg1) {
     }
     return var_v1;
 }
+s32 MainPool_AllocWithFunc(M2C_UNK, M2C_UNK, M2C_UNK, M2C_UNK *); /* extern */
 
 /**
  * Returns 1 if a save record ends in 'PO' 'KE' followed by Save_Checksum of the record.
@@ -83,6 +84,7 @@ void Save_WriteFooter(u8* arg0, s32 arg1, s32 arg2) {
 }
 
 M2C_UNK func_80058410(s32, s32, s32);
+M2C_UNK Sram_TransferChunked(s32, M2C_UNK, M2C_UNK, M2C_UNK);
 extern s32 gSaveBuffer;
 #define gSaveSram (*(SaveSram**)&gSaveBuffer)
 /**

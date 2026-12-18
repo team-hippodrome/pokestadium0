@@ -1100,6 +1100,7 @@ extern s32 D_800AB454;
 extern s32 D_800AB458;
 extern s32 D_800AB45C;
 s32 MainPool_GetAvailable(void);
+s32 MainPool_AllocState(s32, s32);
 void MainPool_TryFree(s32 arg0);
 void GeoRender_DrawModelLayers(Root80013DC8*);
 /**

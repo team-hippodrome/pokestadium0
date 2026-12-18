@@ -272,6 +272,7 @@ typedef struct Rec82000594 {
 } Rec82000594;
 typedef struct List82000594 { Rec82000594* records; s32 unk04; s32 count; } List82000594;
 extern Src82000594* D_8200AD04;
+void HAL_Strcpy(char*, void*);
 void* Memmap_GetSegmentVaddr(s32);
 /**
  * Appends the 8 preset teams in D_8200AD04 (type 4, six Pokemon each, named via Memmap_GetSegmentVaddr) to

@@ -6,6 +6,9 @@
 
 M2C_UNK Storage_StartThread();                            /* extern */
 M2C_UNK DpIntro_SetViMode(M2C_UNK, M2C_UNK);            /* extern */
+M2C_UNK Sched_Init();                            /* extern */
+M2C_UNK DisplayWorker_Initialize();                            /* extern */
+M2C_UNK CrashScreen_Init();                            /* extern */
 M2C_UNK func_8005BD80(M2C_UNK);                     /* extern */
 void Audio_ThreadEntry(s32 arg0);
 extern M2C_UNK Game_RunStateLoop;
