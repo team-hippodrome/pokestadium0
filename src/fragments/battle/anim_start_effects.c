@@ -85,7 +85,6 @@ typedef struct unk_D_83403C60_raw {
 #include "m2c_macros.h"
 
 void BattleAnim_InitStart139Desc42FallingScale(Particle* arg0);
-void BattleAnim_InitStartEffect139Descriptor22SpinFade(Particle* arg0);
 void BattleAnim_InitExplosionOrbit(Particle* arg0);
 void BattleAnim_InitExplosionBurst(Particle* arg0);
 void BattleAnim_StartEffect138(void);
@@ -156,21 +155,18 @@ void BattleAnim_CallbackStart135Desc1CRisingScaleFade(Particle* arg0) {
     Particle_AddVelocityFromRotationTemplate1(arg0);
 }
 
-u16 func_8213C484(); // Particle_GetByteParam1 with the u16 return this call needs
-M2C_UNK func_8213C9D0(s32);                         /* extern */
 M2C_UNK func_821401D4(s32, M2C_UNK);                /* extern */
-M2C_UNK func_82143478(s32, u16);                    /* extern */
 void BattleAnim_InitStartEffect135ExpandingFlash(s32 arg0)
 {
   u16 sp26;
-  sp26 = func_8213C484();
+  sp26 = Particle_GetByteParam1();
   func_821401D4(arg0, 0x3F286BCA); // 0.657895f
-  func_82143478(arg0, sp26);
+  ParticleGfx_RecolorPrimEnvFromPalettePair(arg0, sp26);
   if (!arg0)
   {
   }
   Particle_SetTextureFrame(arg0, 2);
-  func_8213C9D0(arg0);
+  Particle_AdvanceLifecycle(arg0);
 }
 
 /**
@@ -291,8 +287,6 @@ void Particle_DisableAndDetach(Particle* arg0);                      /* extern *
 void Particle_AddVelocityFromRotationTemplate1(s32 arg0);                      /* extern */
 M2C_UNK func_82140228(s8 *, M2C_UNK, M2C_UNK);    /* extern */
 M2C_UNK Particle_ApproachPrimAlpha(s8 *, M2C_UNK, M2C_UNK);    /* extern */
-M2C_UNK func_821406B4(s8 *);                      /* extern */
-M2C_UNK func_82150474(s8 *);                      /* extern */
 
 /**
  * Particle callback for start effect 137: initializes on lifecycle 1; on 2 grows, fades out by 8 a
@@ -305,13 +299,13 @@ void BattleAnim_CallbackStartEffect137RiseFade(Particle* particle) {
     temp_v0 = particle->lifecycle;
     switch (temp_v0) {                              /* irregular */
     case 1:
-        func_82150474(particle);
+        BattleAnim_InitStartEffect139Descriptor22SpinFade(particle);
         return;
     case 2:
         func_82140228(particle, 0x3DCCCCCD, 0x3C23D70A); // 0.1f, 0.01f
         Particle_ApproachPrimAlpha(particle, 0, 8);
         Particle_AddVelocityFromRotationTemplate1(particle);
-        func_821406B4(particle);
+        Particle_DecrementParam0ToZeroThenAdvance(particle);
         return;
     case 3:
         Particle_DisableAndDetach(particle);
@@ -558,19 +552,17 @@ void BattleAnim_ExplosionBurstEmitter(Particle* arg0) {
     }
 }
 
-M2C_UNK func_8213B5D8(M2C_UNK, M2C_UNK, M2C_UNK, M2C_UNK *, M2C_UNK *, s32, s32, s32, s32, s32, s32); /* extern */
 extern M2C_UNK D_8218E698;
 extern M2C_UNK D_8218E798;
-extern M2C_UNK func_8215036C;
 
 /**
- * Queues BattleAnim_CallbackStartEffect137RiseFade and func_8215036C on the current owner, 30
+ * Queues BattleAnim_CallbackStartEffect137RiseFade and BattleAnim_CallbackStart139Desc42FallingScaleFade on the current owner, 30
  * repeats each.
  * @unverified Name guessed from the code.
  */
 void BattleAnim_StartEffect137RiseFadePair(void) {
-    func_8213B5D8(0, 1, 30, &BattleAnim_CallbackStartEffect137RiseFade, &D_8218E698, 0x10, 1, 0x1E, 0, 0x3B, 0);
-    func_8213B5D8(0, 1, 30, &func_8215036C, &D_8218E798, 0x10, 2, 0x1E, 0, 0x3B, 0);
+    BattleAnim_CreateRepeatEffectSlotForCurrentOwner(0, 1, 30, &BattleAnim_CallbackStartEffect137RiseFade, &D_8218E698, 0x10, 1, 0x1E, 0, 0x3B, 0);
+    BattleAnim_CreateRepeatEffectSlotForCurrentOwner(0, 1, 30, &BattleAnim_CallbackStart139Desc42FallingScaleFade, &D_8218E798, 0x10, 2, 0x1E, 0, 0x3B, 0);
 }
 
 /**

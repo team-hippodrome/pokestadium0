@@ -5,7 +5,6 @@
 
 #include "m2c_macros.h"
 
-void BattleAnim_InitStingerTrailColor(Particle* arg0);
 void BattleAnim_InitStingerTrailColorDuplicate(Particle* arg0);
 void BattleAnim_InitStingerMoveParticle(Particle* arg0, u8 arg1);
 
@@ -30,7 +29,6 @@ s32 Particle_IsRunning(Particle* arg0);                          /* extern */
 M2C_UNK Particle_AnimateFramesForwardLoopedThenAdvance(s8 *, M2C_UNK, M2C_UNK, M2C_UNK, s32, s32); /* extern */
 M2C_UNK func_82140228(s8 *, M2C_UNK, M2C_UNK);    /* extern */
 M2C_UNK Particle_ApproachPrimAlpha(s8 *, M2C_UNK, M2C_UNK);    /* extern */
-M2C_UNK func_82140920(s8 *);                      /* extern */
 
 /**
  * Particle callback for a stinger needle: inits it, plays frames 0 to 7 once while fading toward
@@ -44,7 +42,7 @@ void BattleAnim_UpdateNeedleBlueFadeGrow(Particle* arg0) {
     temp_v0 = arg0->lifecycle;
     switch (temp_v0) {                              /* irregular */
     case 1:
-        func_82140920(arg0);
+        BattleAnim_InitStingerTrailColor(arg0);
         break;
     case 2:
         Particle_AnimateFramesForwardLoopedThenAdvance(arg0, 0, 7, 1, 2, 0);

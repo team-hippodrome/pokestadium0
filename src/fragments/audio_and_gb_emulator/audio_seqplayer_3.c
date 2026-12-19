@@ -20,7 +20,6 @@ u16 AudioSeq_GetScriptControlFlowArgument(u8** stream, u8 kind);
 s32 AudioSeq_HandleScriptFlowControl(void*, void*, s32, s32);
 void AudioSeq_SequencePlayerSetupChannels(SequencePlayer* seq_player, u16 mask);
 void AudioSeq_SequencePlayerDisable(u8* arg0);
-void func_81112B84(SequenceChannel*);
 
 extern s16 D_811858EC;
 void AudioPlayback_NotePoolFill(void*, s32);
@@ -224,7 +223,7 @@ void AudioSeq_SequencePlayerProcessSequence(SequencePlayer* seq_player) {
                         }
                         break;
                     case 0x40:
-                        func_81112B84((SequenceChannel*)seq_player->channels[lo_bits]);
+                        AudioSeq_SequenceChannelDisable((SequenceChannel*)seq_player->channels[lo_bits]);
                         break;
                     case 0x90:
                         temp = AudioSeq_ScriptReadS16(&state->pc);

@@ -4,7 +4,6 @@
 
 // Declared here instead of in a header: the callers of these disagree on their types.
 void BattleAnim_ApproachF(f32*, f32, f32);
-void func_8212254C(s32, s32, Vec3f, s32, s32, f32, f32);
 void BattleScene_FrameParticipantFront(CameraNode* arg0, ActivePokemon* arg1);
 
 /**
@@ -17,9 +16,9 @@ void BattleScene_StepImpactFraming(CameraNode* camera, ActivePokemon* active_pok
     BattleAnim_GetOwnerDefaultAnchorPosition(active_pokemon, &sBattleScene.scene->anchorPosition);
     sBattleScene.scene->easeRates.z = Math_StepToF(sBattleScene.scene->easeRampRates.z, 2.8f, 0.45f, 0.45f);
     BattleAnim_ApproachF(&sBattleScene.scene->orbitDistance, 0.0f, sBattleScene.scene->easeRates.z);
-    D_8219A530 = BattleScene_ScaleCameraDistance(active_pokemon, 5.0f, 400.0f);
+    gCameraDistTarget = BattleScene_ScaleCameraDistance(active_pokemon, 5.0f, 400.0f);
     BattleScene_SetCameraAtFromAnchor(active_pokemon, camera, sBattleScene.scene->anchorPosition, 0, active_pokemon->facingDirection << 14, sBattleScene.scene->orbitDistance, 0.0f);
-    BattleScene_SetCameraEyeFromPosition(camera, sBattleScene.scene->anchorPosition, 0, active_pokemon->facingDirection * 0x1555, D_8219A530, eye_height);
+    BattleScene_SetCameraEyeFromPosition(camera, sBattleScene.scene->anchorPosition, 0, active_pokemon->facingDirection * 0x1555, gCameraDistTarget, eye_height);
     if (M2C_FIELD(camera, f32*, 0xAC) <= 15.0f) {
         M2C_FIELD(camera, f32*, 0xAC) = 15.0f;
     }
@@ -50,7 +49,7 @@ void BattleScene_StepOrbitFraming(s32 camera, s32 active_pokemon, s16 rotation_x
 
     sBattleScene.scene->easeRates.z = Math_StepToF(sBattleScene.scene->easeRampRates.z, 2.5f, temp, temp);
     BattleAnim_ApproachF(&sBattleScene.scene->orbitDistance, sBattleScene.scene->distance, sBattleScene.scene->easeRates.z);
-    func_8212254C(active_pokemon, camera, sBattleScene.scene->anchorPosition, 0, BattleScene_GetParticipantFacingAngle(active_pokemon), 0.0f, 0.0f);
+    BattleScene_SetCameraAtFromAnchor(active_pokemon, camera, sBattleScene.scene->anchorPosition, 0, BattleScene_GetParticipantFacingAngle(active_pokemon), 0.0f, 0.0f);
     BattleScene_SetCameraEyeFromAt(camera, rotation_x, BattleScene_GetParticipantFacingAngle(active_pokemon), sBattleScene.scene->orbitDistance, 0.0f);
 }
 

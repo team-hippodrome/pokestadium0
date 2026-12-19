@@ -197,7 +197,6 @@ void GfxImage_FillCurrent(Gfx** gfx_p, u16 fill_color);
 extern u8 D_8F908980[];
 extern u8 D_8FA08900[];
 extern u8 D_8FB08900[];
-extern Gfx D_80060398[];
 /**
  * Draws the VS scene's backdrop: one of three full-screen stadium images (D_822036A8 1 to 3),
  * otherwise a plain fill.
@@ -227,7 +226,7 @@ void VsScene_DrawBackground(void) {
                             G_TX_NOMIRROR | G_TX_CLAMP, G_TX_NOMASK, G_TX_NOMASK, G_TX_NOLOD, G_TX_NOLOD);
         gSPTextureRectangle(gDisplayListHead++, 0, 0, 0x500, 0x200, G_TX_RENDERTILE, 0, 0, 0, 0x200);
         gSPTextureRectangle(gDisplayListHead++, 0, 0x200, 0x500, 0x3C0, G_TX_RENDERTILE, 0, 0x7E0, 0, 0);
-        gSPDisplayList(gDisplayListHead++, D_80060398);
+        gSPDisplayList(gDisplayListHead++, gUiRestoreTextureDL);
         return;
     }
     GfxImage_FillCurrent(&gDisplayListHead, 1);
@@ -849,7 +848,6 @@ s32 VsScene_AnyMonDamaged(void) {
 }
 
 M2C_UNK BgStage_AdvanceFrame();                            /* extern */
-M2C_UNK func_80006828(M2C_UNK, M2C_UNK (*)(M2C_UNK)); /* extern */
 s32 func_80018E24(s32);                             /* extern */
 s32 Audio_PlayCommand(u32 arg0, s32 arg1, s32 arg2);   /* extern */
 M2C_UNK VsScene_DrawFrame(M2C_UNK);                     /* extern */
@@ -870,7 +868,7 @@ void VsScene_PlayResultsBoard(void) {
     s32 var_s0_3;
 
     Audio_PlayCommand(0x3D, 0, 0);
-    func_80006828(5, VsScene_DrawFrame);
+    BgStage_RunUntilCondition(5, VsScene_DrawFrame);
     if (VsScene_AnyMonDamaged() != 0) {
         Audio_PlayCommand(0x3D, 1, 0);
     }
@@ -892,17 +890,17 @@ void VsScene_PlayResultsBoard(void) {
         var_s0_3 = 1;
         do {
             VsScene_MarkFaintedBatch(var_s0_3);
-            func_80006828(6, VsScene_DrawFrame);
+            BgStage_RunUntilCondition(6, VsScene_DrawFrame);
             var_s0_3 += 1;
         } while (var_s0_3 != 13);
     } else {
         do {
             VsScene_MarkFaintedBatch(var_s0_2);
-            func_80006828(8, VsScene_DrawFrame);
+            BgStage_RunUntilCondition(8, VsScene_DrawFrame);
             var_s0_2 += 1;
         } while (var_s0_2 != 7);
     }
-    func_80006828(30, VsScene_DrawFrame);
+    BgStage_RunUntilCondition(30, VsScene_DrawFrame);
 }
 
 M2C_UNK func_8001107C(M2C_UNK *, M2C_UNK, M2C_UNK *); /* extern */
@@ -924,7 +922,7 @@ void VsScene_PlayWinLose(void) {
     }
     D_82203268.node.renderFlags |= 0x20;
     func_8001107C(&D_82203268, 0, &D_8F6256E0);
-    func_80006828(150, &VsScene_DrawFrame);
+    BgStage_RunUntilCondition(150, &VsScene_DrawFrame);
 }
 
 extern Color_RGB8 D_8220308C;
@@ -973,7 +971,7 @@ s32 Tournament_RunContinuePrompt(void) {
         tex = D_8F625F00; // FAKE: temp stops the address being hoisted
         x = ((sel == 0) ? 33 : 118) + 30;
         Gfx_DrawTextureRgba16(x, 197, 24, 14, (u8*)Util_ConvertAddrToVirtAddr((uintptr_t)tex), 24, 0x200000);
-        gSPDisplayList(gDisplayListHead++, D_80060398);
+        gSPDisplayList(gDisplayListHead++, gUiRestoreTextureDL);
         BgStage_AdvanceFrame();
     } while (!(gPlayer1Controller->buttonPressed & BTN_A));
     if (sel == 1) {

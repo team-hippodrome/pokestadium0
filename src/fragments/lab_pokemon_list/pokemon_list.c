@@ -81,7 +81,6 @@ void LabPCList_InitSources(LabPCListScreen* screen) {
     func_80027410((s8*)screen + 0x420, screen->sources, 0x24, 3, 3);
 }
 
-extern s32 D_800603C0;
 void func_8000B2F4(s32);
 /**
  * Sets the header cursor's range for the current detail page (1/3: six columns, 2/3: the move block, 3/3: six stat columns).
@@ -107,8 +106,8 @@ void LabPCList_ResetHeaderCursor(LabPCListScreen* screen) {
         screen->headerCursor.cursor = 2;
     }
     screen->headerCursor.count = count + 2;
-    screen->headerCursor.controller = D_800603C0;
-    func_8000B2F4(D_800603C0);
+    screen->headerCursor.controller = gPlayer1Controller;
+    func_8000B2F4(gPlayer1Controller);
 }
 
 /**
@@ -127,7 +126,6 @@ void LabPCList_ResetFilterState(LabPCListScreen* state) {
 void Window_SetRect(s8 *, s32, s32, s32, s32);
 void func_80027804(s8*, s8*, s32, s32);
 void LabPCList_LoadAllBoxes(s8*);
-void func_80027D68(s32, s32);
 void ScrollList_Init(s8*, s8*, s8*, s32, void*, s32, s32);
 void LabPCList_DrawMonRow();
 extern s32 D_8910D990[];
@@ -164,7 +162,7 @@ void LabPCList_InitListWindow(LabPCListScreen* screen, s32 x, s32 y, s32 msg_box
     screen->columnWidths = D_8910A804;
     LabPCList_FlattenEntries(&screen->rows, (unk_func_8830867C_02C_144*)&screen->sourceMatrix);
     screen->sortKey = 0;
-    func_80027D68((s32)((s8*)&screen->rows), D_8910D990[0]);
+    PointerList_Sort((s32)((s8*)&screen->rows), D_8910D990[0]);
     screen->focus = 0;
     LabPCList_LoadItemDecks(screen);
     screen->unk_0080 = 0;

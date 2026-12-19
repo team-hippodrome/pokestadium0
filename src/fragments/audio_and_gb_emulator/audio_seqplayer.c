@@ -351,7 +351,6 @@ void AudioSeq_SequencePlayerSetupChannels(SequencePlayer* seq_player, u16 mask) 
     }
 }
 
-void func_81112B84(SequenceChannel*);
 
 /**
  * Disables each channel selected in `channel_bits`.
@@ -368,7 +367,7 @@ void AudioSeq_SequencePlayerDisableChannels(u8* seq_player, s32 channel_bits) {
     for (i = 0; i < 16; i++) {
         channel = M2C_FIELD(seq_player, SequenceChannel**, 0x34 + i * 4);
         if (((u32)channel != (u32)&D_81184850) == 1) {
-            func_81112B84(channel);
+            AudioSeq_SequenceChannelDisable(channel);
         }
     }
 }

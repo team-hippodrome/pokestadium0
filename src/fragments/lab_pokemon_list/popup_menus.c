@@ -20,10 +20,7 @@ typedef struct unk_func_88313894 {
 
 #include "m2c_macros.h"
 
-void func_8001A384(s32, s32);
 void Font_Printf(s32 x, s32 y, const char* fmt, ...);
-void func_8001AB6C(void);
-void func_8001ABBC(void);
 void LabPCList_UnusedStub1(void);
 void LabPCList_UnusedStub2(void);
 
@@ -378,7 +375,7 @@ void LabBoxList_ApplyChecks(LabBoxListWindow* box_list) {
 
 void Ui_DrawImageInStrips(void*, s32, s32);
 void Ui_DrawRoundedFrame(s32, s32, s32, s32, Color_RGBA8);
-void func_8001B884(s32, s32, s32, s32, u8*, s32, s32);
+void Gfx_DrawTextureRgba16(s32, s32, s32, s32, u8*, s32, s32);
 extern u8 D_80073614[];
 extern u8 D_80073624[];
 extern Color_RGBA8 D_80073520;
@@ -406,7 +403,7 @@ void LabBoxList_DrawBoxName(s32 x, s32 y, s32 box, s32 index, s32 flags) {
     if (sel) {
         Ui_DrawRoundedFrame(x + 42, y + 2, 112, 24, D_80073520);
         gSPDisplayList(gDisplayListHead++, D_80060290);
-        func_8001B884(x + 29, y + 5, 11, 18, D_8910CF80, 0xC, 0x200000);
+        Gfx_DrawTextureRgba16(x + 29, y + 5, 11, 18, D_8910CF80, 0xC, 0x200000);
         gSPDisplayList(gDisplayListHead++, D_80060398);
     }
     if (flags & 0x100) {
@@ -452,7 +449,6 @@ void LabBoxList_Draw(LabBoxListWindow* box_list, s32 flags) {
 }
 
 M2C_UNK Audio_PlaySystemSound(M2C_UNK);
-extern s32 D_800603C0;
 
 /**
  * Handles a box list: A toggles the box (returns 1), B returns -1, D-Left goes back to the sources (returns 2).
@@ -469,7 +465,7 @@ s32 LabBoxList_Update(LabBoxListWindow* box_list) {
         Audio_PlaySystemSound(1);
         ret = 2;
     } else if (res == 0) {
-        buttons = ((u16*)D_800603C0)[4];
+        buttons = ((u16*)gPlayer1Controller)[4];
         if (buttons & 0x8000) {
             Audio_PlaySystemSound(2);
             ret = 1;
@@ -604,7 +600,6 @@ void Window_InitLabeled(s8* arg0, s32 arg1, s32 arg2, s32 arg3, Color_RGBA8 arg4
 void LabSourceSelect_DrawRow(s32 x, s32 y, char** label, s32 index, s32 flags);
 void LabSourceSelect_UpdateItemFlags(u8* widget);
 void func_8000B2F4(s32);
-extern s32 D_800603C0;
 extern Color_RGBA8 D_8910A93C;
 extern Color_RGBA8 D_8910A940;
 extern char D_8910E024[];
@@ -639,13 +634,12 @@ void LabSourceSelect_Init(LabSourceSelectWindow* window, s32 x, s32 y, s8* sourc
     LabSourceSelect_UpdateItemFlags((u8*)window);
     window->cursor.count = 4;
     window->cursor.cursor = 0;
-    window->cursor.controller = (Controller*)D_800603C0;
-    func_8000B2F4(D_800603C0);
+    window->cursor.controller = (Controller*)gPlayer1Controller;
+    func_8000B2F4(gPlayer1Controller);
     window->cursor.cursor = 3;
     window->openBoxList = 0;
 }
 
-void func_8001B884(s32, s32, s32, s32, u8*, s32, s32);
 void Ui_DrawTexturedDivider(s32, s32, s32, void*);
 void Window_DrawLabeled(s8 *, s32);
 extern u8 D_8007356C[];
@@ -680,7 +674,7 @@ void LabSourceSelect_Draw(LabSourceSelectWindow* window, s32 flags) {
                 sp38 = 0xFFEF;
                 if ((window->cursor.cursor == 1) || (window->cursor.cursor == 2)) {
                     gSPDisplayList(gDisplayListHead++, D_80060290);
-                    func_8001B884((window->listFrame.x + window->listFrame.width) - 17, window->listFrame.y + (window->cursor.cursor * 28) + 9, 11, 18, D_8910D138, 0xC, 0x200000);
+                    Gfx_DrawTextureRgba16((window->listFrame.x + window->listFrame.width) - 17, window->listFrame.y + (window->cursor.cursor * 28) + 9, 11, 18, D_8910D138, 0xC, 0x200000);
                     gSPDisplayList(gDisplayListHead++, D_80060398);
                 }
             }
@@ -716,7 +710,7 @@ s32 LabSourceSelect_UpdateSources(LabSourceSelectWindow* window) {
             window->openBoxList = 2;
         }
     } else if (res == 0) {
-        buttons = ((u16*)D_800603C0)[4];
+        buttons = ((u16*)gPlayer1Controller)[4];
         if (buttons & 0x8000) {
             if (window->cursor.cursor == 3) {
                 Audio_PlaySystemSound(2);
@@ -944,11 +938,11 @@ void LabPCList_InitLevelInputWindow(LabLevelInputWindow* window, s32 x, s32 y, C
     }
     window->cursor.cursor = 0;
     window->cursor.count = 2;
-    M2C_FIELD(window, s32*, 0xCC) = D_800603C0;
-    func_8000B2F4(D_800603C0);
+    M2C_FIELD(window, s32*, 0xCC) = gPlayer1Controller;
+    func_8000B2F4(gPlayer1Controller);
     window->column = 2; window->unk_E0 = 7; // IDO: same line
-    window->unk_D8 = D_800603C0;
-    func_8000B2F4(D_800603C0);
+    window->unk_D8 = gPlayer1Controller;
+    func_8000B2F4(gPlayer1Controller);
     window->focus = 0;
 }
 
@@ -975,23 +969,23 @@ void LabPCList_DrawLevelInput(s8* input, s32 x, s32 y, s32 flags) {
     if (hl & 2) {
         bx = x - M2C_FIELD(input, s32*, 0x10) * 0x16 + 0x2C;
         gSPDisplayList(gDisplayListHead++, D_80073408);
-        if (((u16*)D_800603C0)[3] & 0x800) {
+        if (((u16*)gPlayer1Controller)[3] & 0x800) {
             v = (s32)D_04002340;
         } else {
             v = (s32)D_04002130;
         }
-        func_8001B884(bx + 3, y - 10, 14, 8, (u8*)v, 0x10, 0x200000);
-        if (((u16*)D_800603C0)[3] & 0x400) {
+        Gfx_DrawTextureRgba16(bx + 3, y - 10, 14, 8, (u8*)v, 0x10, 0x200000);
+        if (((u16*)gPlayer1Controller)[3] & 0x400) {
             v = (s32)D_04002448;
         } else {
             v = (s32)D_04002238;
         }
-        func_8001B884(bx + 3, y + 22, 14, 8, (u8*)v, 0x10, 0x200000);
+        Gfx_DrawTextureRgba16(bx + 3, y + 22, 14, 8, (u8*)v, 0x10, 0x200000);
         gSPDisplayList(gDisplayListHead++, D_80073438);
         Ui_DrawRoundedFrame(bx - 3, y - 3, 26, 26, D_80073520);
     }
-    func_8001AB6C();
-    func_8001A384(8, 2);
+    Font_BeginTranslucentTextRendering();
+    Font_SetActive(8, 2);
     v = (M2C_FIELD(input, s32*, 0x10) == 2) ? hl : 0;
     Font_SetColorForFlags(v);
     Font_DrawCharAt(x, y, M2C_FIELD(input, s32*, 0) / 100 + '0');
@@ -1001,7 +995,7 @@ void LabPCList_DrawLevelInput(s8* input, s32 x, s32 y, s32 flags) {
     v = (M2C_FIELD(input, s32*, 0x10) == 0) ? hl : 0;
     Font_SetColorForFlags(v);
     Font_DrawCharAt(x + 44, y, M2C_FIELD(input, s32*, 0) % 10 + '0');
-    func_8001ABBC();
+    Font_EndTexturedTextRendering();
 }
 
 void Window_DrawLabeled(s8 *, s32);
@@ -1015,11 +1009,11 @@ extern char D_8910E094[];
  */
 void LabPCList_DrawLevelInputWindow(LabLevelInputWindow* window) {
     if (func_8002AE6C() == 0) {
-        func_8001AB6C();
-        func_8001A384(4, 0);
+        Font_BeginTranslucentTextRendering();
+        Font_SetActive(4, 0);
         Gfx_SetEnvColor(0xC8, 0xC8, 0xFF, 0xFF); // #C8C8FFFF
         Font_Printf(window->window.frame.x + 84, window->window.frame.y + 19, D_8910E094);
-        func_8001ABBC();
+        Font_EndTexturedTextRendering();
         LabPCList_DrawLevelInput((s8*)&window->minLevel, window->window.frame.x + 14, window->window.frame.y + 0x10, (window->focus == 0) ? 2 : 0);
         LabPCList_DrawLevelInput((s8*)&window->maxLevel, window->window.frame.x + 122, window->window.frame.y + 0x10, (window->focus == 1) ? 2 : 0);
         Window_DrawLabeled((s8*)&window->gatherButton, (window->focus == 2 && window->cursor.cursor == 0) ? 2 : 0);
@@ -1033,7 +1027,6 @@ M2C_UNK func_8002B2E4(s32, s32, s8 *);            /* extern */
 M2C_UNK func_8002B4B4(s8 *, s32, s8 *);         /* extern */
 s32 func_8002BC14(s32, s32, s8 *);                /* extern */
 M2C_UNK Audio_PlaySystemSound(M2C_UNK);                     /* extern */
-extern s32 D_800603C0;
 
 /**
  * Handles the level input digits.
@@ -1076,7 +1069,7 @@ s32 LabPCList_UpdateLevelInput(LabLevelInputWindow* window) {
             break;
         }
     } else if (temp_v1 == 0) {
-        temp_v0_2 = func_8002BC14(D_800603C0, temp_v1, window);
+        temp_v0_2 = func_8002BC14(gPlayer1Controller, temp_v1, window);
         if (temp_v0_2 == -1) {
             Audio_PlaySystemSound(3);
             sp1C = -1;
@@ -1123,7 +1116,6 @@ typedef struct Win89106E64 {
 } Win89106E64;
 extern Gfx D_80073408[];
 extern Gfx D_80073438[];
-void func_8001B884(s32, s32, s32, s32, u8*, s32, s32);
 /**
  * Draws a two-state image toggle, each end lit by flag 8.
  * No callers: no jal, j, address word or lui/addiu pair in any built fragment or the resident code reaches it (2026-11-14 scan), so it never runs.
@@ -1131,9 +1123,9 @@ void func_8001B884(s32, s32, s32, s32, u8*, s32, s32);
  */
 void LabToggle_Draw(Win89106E64* toggle) {
     gSPDisplayList(gDisplayListHead++, D_80073408);
-    func_8001B884(toggle->x, toggle->y, toggle->tex->width, toggle->tex->height,
+    Gfx_DrawTextureRgba16(toggle->x, toggle->y, toggle->tex->width, toggle->tex->height,
                   (toggle->flags & 8) ? toggle->tex->img08 : toggle->tex->img0C, toggle->tex->width, 0x200000);
-    func_8001B884(toggle->x + toggle->width - toggle->tex->width, toggle->y, toggle->tex->width, toggle->tex->height,
+    Gfx_DrawTextureRgba16(toggle->x + toggle->width - toggle->tex->width, toggle->y, toggle->tex->width, toggle->tex->height,
                   (toggle->flags & 8) ? toggle->tex->img14 : toggle->tex->img10, toggle->tex->width, 0x200000);
     gSPDisplayList(gDisplayListHead++, D_80073438);
 }
@@ -1265,8 +1257,8 @@ void LabPCList_InitTypeFilter(LabTypeFilterWindow* window, s32 x, s32 y, s32* fi
     }
     window->cursor.cursor = 0;
     window->cursor.count = 4;
-    window->cursor.controller = D_800603C0;
-    func_8000B2F4(D_800603C0);
+    window->cursor.controller = gPlayer1Controller;
+    func_8000B2F4(gPlayer1Controller);
     window->mode = 0;
 }
 
@@ -1315,7 +1307,7 @@ s32 LabPCList_UpdateTypeFilter(LabTypeFilterWindow* window) {
     switch (window->mode) {
         case 0:
             if (func_8002B2B0(&window->cursor) == 0) {
-                buttons = ((u16*)D_800603C0)[4];
+                buttons = ((u16*)gPlayer1Controller)[4];
                 if (buttons & 0x4000) {
                     Audio_PlaySystemSound(3);
                     ret = -1;
@@ -1344,7 +1336,7 @@ s32 LabPCList_UpdateTypeFilter(LabTypeFilterWindow* window) {
             break;
         case 1:
             if (ScrollList_UpdateCursor(&window->list) == 0) {
-                buttons = ((u16*)D_800603C0)[4];
+                buttons = ((u16*)gPlayer1Controller)[4];
                 if (buttons & 0x4000) {
                     Audio_PlaySystemSound(3);
                     window->mode = 0;
@@ -1467,8 +1459,8 @@ void LabPCList_InitMoveFilter(LabMoveFilterWindow* window, s32 x, s32 y, u8* fil
     }
     window->cursor.cursor = 0;
     window->cursor.count = 6;
-    window->cursor.controller = D_800603C0;
-    func_8000B2F4(D_800603C0);
+    window->cursor.controller = gPlayer1Controller;
+    func_8000B2F4(gPlayer1Controller);
     window->mode = 0;
 }
 
@@ -1514,7 +1506,7 @@ s32 LabPCList_UpdateMoveFilter(LabMoveFilterWindow* window) {
     switch (window->mode) {
         case 0:
             if (func_8002B2B0(&window->cursor) == 0) {
-                buttons = ((u16*)D_800603C0)[4];
+                buttons = ((u16*)gPlayer1Controller)[4];
                 if (buttons & 0x4000) {
                     Audio_PlaySystemSound(3);
                     ret = -1;
@@ -1545,7 +1537,7 @@ s32 LabPCList_UpdateMoveFilter(LabMoveFilterWindow* window) {
             break;
         case 1:
             if (ScrollList_UpdateCursor(&window->list) == 0) {
-                buttons = ((u16*)D_800603C0)[4];
+                buttons = ((u16*)gPlayer1Controller)[4];
                 if (buttons & 0x4000) {
                     Audio_PlaySystemSound(3);
                     window->mode = 0;
@@ -1602,7 +1594,7 @@ extern char D_8910E118[];
 extern Gfx D_80060270[];
 void func_80029028(s32, s32, s32, s32, Color_RGBA8);
 char* func_8001FDC8(u8, char*);
-s32 func_80031CC8(u8);
+s32 LabItem_IsQuantitylessItemForOperation(u8);
 /**
  * Draws an item row with パソコン (PC) / てもち (Party) and ×%02d.
  * Seen in play (2026-11-14) in いちらん: drew マックスアップ ×05 てもち ... わざマシン06 ×01 てもち in 「フシギダネがつかえるどうぐ」.
@@ -1620,25 +1612,25 @@ void LabPCList_DrawItemRow(s32 x, s32 y, u8** item, UNUSED s32 index, s32 flags)
             Ui_FillRectHighlighted(x + 3, y + 3, 265, 22, D_8910AAD0);
             Ui_FillRectHighlighted(x + 268, y + 3, 105, 22, D_8910AAD4);
         }
-        func_8001AB6C();
+        Font_BeginTranslucentTextRendering();
         Font_SetColorForFlags(flags);
-        func_8001A384(8, 0);
+        Font_SetActive(8, 0);
         Font_Printf(x + 8, y + 4, func_8001FDC8(item[0][0], buf));
         if (item[1][0] == 0x12) {
-            func_8001A384(8, 0);
+            Font_SetActive(8, 0);
             Font_Printf(x + 288, y + 4, D_8910E100);
         } else if (item[1][0] == 0x22) {
-            func_8001A384(8, 0);
+            Font_SetActive(8, 0);
             Font_Printf(x + 288, y + 4, D_8910E104);
         } else {
-            func_8001A384(8, 0);
+            Font_SetActive(8, 0);
             Font_Printf(x + 288, y + 4, D_8910E110);
         }
-        if (func_80031CC8(item[0][0]) == 0) {
-            func_8001A384(8, 0);
+        if (LabItem_IsQuantitylessItemForOperation(item[0][0]) == 0) {
+            Font_SetActive(8, 0);
             Font_Printf(x + 188, y + 4, D_8910E118, item[0][1]);
         }
-        func_8001ABBC();
+        Font_EndTexturedTextRendering();
     }
 }
 
@@ -1789,7 +1781,7 @@ void LabPCList_DrawItemWindow(LabItemWindow* window) {
 extern u8 D_8910AAE8[];
 extern Rgba891084B4 D_8910AAEC;
 s32 ScrollList_UpdateCursor(s8 *);
-s32 func_80020974(s32);
+s32 Move_GetIdFromTableIndex(s32);
 /**
  * Handles the item window. Returns 1 for a vitamin, 2 for PP Up, 3 for a TM or HM.
  * Seen in play (2026-11-14) in いちらん: ran マックスアップ (HP 21 -> 21), ポイントアップ (たいあたりのPP 35 -> 42) and わざマシン06 on フシギダネ (learned in slot 3) and on ゼニガメ (たいあたり forgotten).
@@ -1807,13 +1799,13 @@ s32 LabPCList_UpdateItemWindow(s8 *window)
     case 0:
       if (ScrollList_UpdateCursor(self + 0x4C) == 0)
     {
-      if (((u16 *) D_800603C0)[4] & 0x4000)
+      if (((u16 *) gPlayer1Controller)[4] & 0x4000)
       {
         Audio_PlaySystemSound(3);
         ret = -1;
       }
       else
-        if (((u16 *) D_800603C0)[4] & 0x8000)
+        if (((u16 *) gPlayer1Controller)[4] & 0x8000)
       {
         if (!((*((u16 **) (((s8 *) self) + 0x50)))[*((s32 *) (((s8 *) self) + 0x54))] & 1)) // FAKE: decomp slop, raw pointer casts stand in for struct fields
         {
@@ -1837,13 +1829,13 @@ s32 LabPCList_UpdateItemWindow(s8 *window)
     case 1:
       if (LabPCList_UpdatePopupMenu((LabPopupMenu *) (self + 0x94)) == 0)
     {
-      if (((u16 *) D_800603C0)[4] & 0x4000)
+      if (((u16 *) gPlayer1Controller)[4] & 0x4000)
       {
         Audio_PlaySystemSound(3);
         *((u32 *) (((s8 *) self) + 0x1B0)) = 0; // FAKE: decomp slop, raw pointer casts stand in for struct fields
       }
       else
-        if (((u16 *) D_800603C0)[4] & 0x8000)
+        if (((u16 *) gPlayer1Controller)[4] & 0x8000)
       {
         if ((*((s32 *) (((s8 *) self) + 0xDC))) == 0) // FAKE: decomp slop, raw pointer casts stand in for struct fields
         {
@@ -1865,7 +1857,7 @@ s32 LabPCList_UpdateItemWindow(s8 *window)
               }
               LabMoveSelect_Init(self + 0x110, (*((s32 *) (((s8 *) self) + 0))) + 0xD5, (*((s32 *) (((s8 *) self) + 4))) + 0x81, (*((u8 **) (((s8 *) self) + 0x1AC))) + 8); // FAKE: decomp slop, raw pointer casts stand in for struct fields
               *((s32 *) (((s8 *) self) + 0x144)) = n; // FAKE: decomp slop, raw pointer casts stand in for struct fields
-              LabMoveSelect_StartLearnAnimation(self + 0x110, *((s32 *) (((s8 *) self) + 0x144)), func_80020974(species)); // FAKE: decomp slop, raw pointer casts stand in for struct fields
+              LabMoveSelect_StartLearnAnimation(self + 0x110, *((s32 *) (((s8 *) self) + 0x144)), Move_GetIdFromTableIndex(species)); // FAKE: decomp slop, raw pointer casts stand in for struct fields
             }
             else
             {
@@ -1908,13 +1900,13 @@ s32 LabPCList_UpdateItemWindow(s8 *window)
     case 2:
       if (LabMoveSelect_Update((s32) (self + 0x110)) == 0)
     {
-      if (((u16 *) D_800603C0)[4] & 0x4000)
+      if (((u16 *) gPlayer1Controller)[4] & 0x4000)
       {
         Audio_PlaySystemSound(3);
         *((u32 *) (((s8 *) self) + 0x1B0)) = 0; // FAKE: decomp slop, raw pointer casts stand in for struct fields
       }
       else
-        if (((u16 *) D_800603C0)[4] & 0x8000)
+        if (((u16 *) gPlayer1Controller)[4] & 0x8000)
       {
         if (!((*((u16 **) (((s8 *) self) + 0x140)))[*((s32 *) (((s8 *) self) + 0x144))] & 1)) // FAKE: decomp slop, raw pointer casts stand in for struct fields
         {
@@ -1933,13 +1925,13 @@ s32 LabPCList_UpdateItemWindow(s8 *window)
     case 3:
       if (LabMoveSelect_Update((s32) (self + 0x110)) == 0)
     {
-      if (((u16 *) D_800603C0)[4] & 0x4000)
+      if (((u16 *) gPlayer1Controller)[4] & 0x4000)
       {
         Audio_PlaySystemSound(3);
         *((u32 *) (((s8 *) self) + 0x1B0)) = 0; // FAKE: decomp slop, raw pointer casts stand in for struct fields
       }
       else
-        if (((u16 *) D_800603C0)[4] & 0x8000)
+        if (((u16 *) gPlayer1Controller)[4] & 0x8000)
       {
         if (!((*((u16 **) (((s8 *) self) + 0x140)))[*((s32 *) (((s8 *) self) + 0x144))] & 1)) // FAKE: decomp slop, raw pointer casts stand in for struct fields
         {
@@ -1955,7 +1947,7 @@ s32 LabPCList_UpdateItemWindow(s8 *window)
             sp38 = (*entry2[0]) - 146;
           }
           Audio_PlaySystemSound(2);
-          LabMoveSelect_StartLearnAnimation(self + 0x110, *((s32 *) (((s8 *) self) + 0x144)), func_80020974(sp38)); // FAKE: decomp slop, raw pointer casts stand in for struct fields
+          LabMoveSelect_StartLearnAnimation(self + 0x110, *((s32 *) (((s8 *) self) + 0x144)), Move_GetIdFromTableIndex(sp38)); // FAKE: decomp slop, raw pointer casts stand in for struct fields
           *((u32 *) (((s8 *) self) + 0x1B0)) = 4; // FAKE: decomp slop, raw pointer casts stand in for struct fields
         }
         else
@@ -1967,7 +1959,7 @@ s32 LabPCList_UpdateItemWindow(s8 *window)
       break;
 
     case 4:
-      if (((*((s32 *) (((s8 *) self) + 0x188))) == 0) && (((u16 *) D_800603C0)[4] & 0xC000)) // FAKE: decomp slop, raw pointer casts stand in for struct fields
+      if (((*((s32 *) (((s8 *) self) + 0x188))) == 0) && (((u16 *) gPlayer1Controller)[4] & 0xC000)) // FAKE: decomp slop, raw pointer casts stand in for struct fields
     {
       Audio_PlaySystemSound(3);
       *((u32 *) (((s8 *) self) + 0x1B0)) = 0; // FAKE: decomp slop, raw pointer casts stand in for struct fields
@@ -2041,7 +2033,7 @@ void LabPCList_DrawMessageWindow(LabMessageWindow* window) {
         }
         Font_EndTexturedTextRendering();
         gSPDisplayList(gDisplayListHead++, D_80073408);
-        func_8001B884(window->window.frame.x + 122, window->window.frame.y + 54, 0x20, 24, D_8910D2F0, 0x20, 0x200000);
+        Gfx_DrawTextureRgba16(window->window.frame.x + 122, window->window.frame.y + 54, 0x20, 24, D_8910D2F0, 0x20, 0x200000);
         gSPDisplayList(gDisplayListHead++, D_80073438);
     }
 }
@@ -2057,7 +2049,7 @@ s32 LabPCList_UpdateMessageWindow(LabMessageWindow* window) {
     s32 var_v1;
 
     var_v1 = 0;
-    if (M2C_FIELD(D_800603C0, u16 *, 8) & 0xC000) {
+    if (M2C_FIELD(gPlayer1Controller, u16 *, 8) & 0xC000) {
         Audio_PlaySystemSound(3);
         var_v1 = 1;
     }

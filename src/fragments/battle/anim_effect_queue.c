@@ -26,11 +26,7 @@ extern s32 sBattleAnimQueuedExtraMoveId;
 extern s32 sBattleAnimQueuedExtraList;
 extern s8 sBattleAnimCurrentEffectList;
 extern s16 gBattleAnimCurrentAnchor;
-extern s16 gBattleAnimDefaultAnchor;
 extern s16 sBattleAnimAlternateAnchor;
-extern ActivePokemon* gBattleAnimCurrentOwner;
-extern ActivePokemon* gBattleAnimSecondaryOwner;
-extern ActivePokemon* gBattleAnimTertiaryOwner;
 extern s32 D_811842A0;
 extern s32 D_8219A830;
 extern s8 sBattleAnimEffectCallbackIndex;
@@ -377,7 +373,6 @@ extern u8* sMoveAnimEffectScripts[][5];
 #include "m2c_macros.h"
 
 u8 BattleAnim_GetCurrentEffectList(void);
-void BattleAnim_SetQueuedResourceListId(u8 arg0);
 u8 BattleAnim_GetQueuedResourceListId(void);
 s16 BattleAnim_GetQueuedMoveId(void);
 void BattleAnim_QueueMoveEffectScript(s32 move_id, ActivePokemon* user, ActivePokemon* user_fallback, s16 default_anchor, s16 alternate_anchor);
@@ -407,10 +402,8 @@ void BattleAnim_InitModel(DisplayObject* arg0, s16 arg1);
 void BattleAnim_BindModelAnim(DisplayObject* arg0, s16 arg1);
 void BattleAnim_BindModelAnimReversed(DisplayObject* arg0, s16 arg1);
 s32 BattleAnim_IsModelAnimComplete(DisplayObject* arg0);
-void BattleAnim_UpdateEffectCallbacks(UNUSED CameraNode* arg0);
 void BattleAnim_DrawEffectCallbacks(UNUSED CameraNode* arg0);
 
-void BattleAnim_SetQueuedEffectList(u8 effect_list_index);
 void BattleAnim_QueueMoveEffect(s32 arg0, s32 arg1, s32 arg2, s16 arg3, s16 arg4);
 
 /**
@@ -449,15 +442,10 @@ s16 BattleAnim_GetQueuedMoveId(void) {
     return sBattleAnimQueuedMoveId;
 }
 
-M2C_UNK func_8213641C(M2C_UNK);                     /* extern */
 extern s32 D_8219A7CC;
-extern s32 D_8219A7D4;
-extern s32 D_8219A7D8;
-extern s16 D_8219A80C;
-extern s16 D_8219A80E;
-extern s32 D_8219A810;
-extern s32 D_8219A814;
-extern s32 D_8219A818;
+extern s32 sBattleAnimQueuedMoveId;
+extern s32 sBattleAnimQueuedEffectListMode;
+extern s16 sBattleAnimAlternateAnchor;
 
 /**
  * Queues the animation of move arg0 with user arg1, target arg2 and anchors arg3 and arg4,
@@ -466,15 +454,15 @@ extern s32 D_8219A818;
  * @unverified Name from Stadium 1.
  */
 void BattleAnim_QueueMoveEffect(s32 arg0, s32 arg1, s32 arg2, s16 arg3, s16 arg4) {
-    D_8219A7D8 = 1;
-    D_8219A7D4 = arg0;
+    sBattleAnimQueuedEffectListMode = 1;
+    sBattleAnimQueuedMoveId = arg0;
     D_8219A7CC = 0;
-    func_8213641C(0);
-    D_8219A80C = arg3;
-    D_8219A80E = arg4;
-    D_8219A810 = arg1;
-    D_8219A814 = arg1;
-    D_8219A818 = arg2;
+    BattleAnim_SetQueuedEffectList(0);
+    gBattleAnimDefaultAnchor = arg3;
+    sBattleAnimAlternateAnchor = arg4;
+    gBattleAnimCurrentOwner = arg1;
+    gBattleAnimSecondaryOwner = arg1;
+    gBattleAnimTertiaryOwner = arg2;
 }
 
 /**
@@ -558,9 +546,9 @@ void BattleAnim_QueueEffectList6Alt(s32 arg0, ActivePokemon* arg1) {
     BattleAnim_QueueEffectList6(arg0, arg1);
 }
 
-extern s32 D_8219A7FC;
-extern s32 D_8219A800;
-extern s32 D_8219A804;
+extern s32 sBattleAnimQueuedExtraPending;
+extern s32 sBattleAnimQueuedExtraMoveId;
+extern s32 sBattleAnimQueuedExtraList;
 
 /**
  * Queues effect list 9 with value arg0 for the next effect update.
@@ -571,15 +559,12 @@ extern s32 D_8219A804;
  * @unverified Name was previously used only by callers of this address; the definition was still func_.
  */
 void BattleAnim_QueueEffectList9(s32 arg0) {
-    D_8219A7FC = 1;
-    D_8219A804 = 9;
-    D_8219A800 = arg0;
+    sBattleAnimQueuedExtraPending = 1;
+    sBattleAnimQueuedExtraList = 9;
+    sBattleAnimQueuedExtraMoveId = arg0;
 }
 
-M2C_UNK func_8213644C(u8);                          /* extern */
-extern s32 D_8219A7E8;
-extern s16 D_8219A80C;
-extern s32 D_8219A810;
+extern s32 sBattleAnimQueuedResourceListPending;
 
 /**
  * Queues effect list arg0 with user arg1. List 3 forces default anchor 7.
@@ -587,11 +572,11 @@ extern s32 D_8219A810;
  * @unverified Name from Stadium 1.
  */
 void BattleAnim_QueueEffectList(u8 arg0, s32 arg1) {
-    D_8219A7E8 = 1;
-    func_8213644C(arg0);
-    D_8219A810 = arg1;
+    sBattleAnimQueuedResourceListPending = 1;
+    BattleAnim_SetQueuedResourceListId(arg0);
+    gBattleAnimCurrentOwner = arg1;
     if (arg0 == 3) {
-        D_8219A80C = 7;
+        gBattleAnimDefaultAnchor = 7;
     }
 }
 
@@ -606,8 +591,6 @@ void BattleAnim_StopOwnerCategoryParticles(u8 category, ActivePokemon* owner) {
     BattleAnim_StopParticlesForOwnerCategory(category, owner);
 }
 
-M2C_UNK func_8213B644(M2C_UNK, M2C_UNK, M2C_UNK);   /* extern */
-M2C_UNK func_8213C220(M2C_UNK, M2C_UNK);            /* extern */
 
 /**
  * Shared start-effect init (effects 0, 5, 9 and 19): spawns a category 17 marker slot (0x80, 1) and
@@ -615,18 +598,17 @@ M2C_UNK func_8213C220(M2C_UNK, M2C_UNK);            /* extern */
  * @unverified Name guessed from the code.
  */
 void BattleAnim_StartEffectDefaultTint(void) {
-    func_8213C220(0x80, 1);
-    func_8213B644(0, 0x20, 8);
+    BattleAnim_SpawnCategory17MarkerSlot(0x80, 1);
+    BattleAnim_SpawnGlobalTintColorFadeDetach(0, 0x20, 8);
 }
 
-M2C_UNK func_8213B644(M2C_UNK, M2C_UNK, M2C_UNK);   /* extern */
 
 /**
  * Shared end-effect init (effects 0, 1, 9 and 11): spawns a global tint fade (0, 32, 8).
  * @unverified Name guessed from the code.
  */
 void BattleAnim_EndEffectDefaultTint(void) {
-    func_8213B644(0, 0x20, 8);
+    BattleAnim_SpawnGlobalTintColorFadeDetach(0, 0x20, 8);
 }
 
 /**
@@ -956,19 +938,13 @@ s32 BattleAnim_IsModelAnimComplete(DisplayObject* arg0) {
 }
 
 extern s32 D_8219A77C;
-extern s32 D_8219A780;
 extern s32 D_8219A784;
 extern s32 D_8219A788;
-extern s32 D_8219A78C;
-extern s32 D_8219A790;
-extern s32 D_8219A794;
 extern s32 D_8219A798;
 extern s32 D_8219A79C;
 extern s32 D_8219A7A0;
 extern s32 D_8219A7A4;
 extern s32 D_8219A7A8;
-extern s32 D_8219A7AC;
-extern s32 D_8219A7B0;
 extern s32 D_8219A7B4;
 extern s32 D_8219A7B8;
 extern s32 D_8219A7BC;
@@ -983,17 +959,17 @@ extern s32 D_8219A7C8;
  * @unverified Name guessed from the code.
  */
 void BattleAnim_AdvanceFrameCounters(void) {
-    D_8219A780++;
+    gParticleFrameCounter++;
     D_8219A77C--;
     if (D_8219A77C <= 0) {
         D_8219A77C = 0;
     }
-    D_8219A784 = D_8219A780 & 0x3F;
-    D_8219A788 = D_8219A780 & 0x1F;
-    D_8219A78C = D_8219A780 & 0xF;
-    D_8219A790 = D_8219A780 & 7;
-    D_8219A794 = D_8219A780 & 3;
-    D_8219A798 = D_8219A780 & 1;
+    D_8219A784 = gParticleFrameCounter & 0x3F;
+    D_8219A788 = gParticleFrameCounter & 0x1F;
+    gParticleFrameMod16 = gParticleFrameCounter & 0xF;
+    gParticleFrameMod8 = gParticleFrameCounter & 7;
+    gParticleFrameMod4 = gParticleFrameCounter & 3;
+    D_8219A798 = gParticleFrameCounter & 1;
     if (D_8219A784 == 0) {
         D_8219A79C++;
         D_8219A7B4 ^= 1;
@@ -1002,20 +978,20 @@ void BattleAnim_AdvanceFrameCounters(void) {
         D_8219A7A0++;
         D_8219A7B8 ^= 1;
     }
-    if (D_8219A78C == 0) {
+    if (gParticleFrameMod16 == 0) {
         D_8219A7A4++;
         D_8219A7BC ^= 1;
     }
-    if (D_8219A790 == 0) {
+    if (gParticleFrameMod8 == 0) {
         D_8219A7A8++;
         D_8219A7C0 ^= 1;
     }
-    if (D_8219A794 == 0) {
-        D_8219A7AC++;
+    if (gParticleFrameMod4 == 0) {
+        gParticleFrameDiv4++;
         D_8219A7C4 ^= 1;
     }
     if (D_8219A798 == 0) {
-        D_8219A7B0++;
+        gParticleFrameDiv2++;
         D_8219A7C8 ^= 1;
     }
 }
@@ -1053,13 +1029,10 @@ void BattleAnim_DrawEffectCallbacks(UNUSED CameraNode* arg0) {
 }
 
 M2C_UNK BattleAnim_UpdateEffectSystems(s32);                         /* extern */
-M2C_UNK func_82137000(s32);                         /* extern */
-M2C_UNK func_82137160();                            /* extern */
-M2C_UNK func_8216D720(s32);                         /* extern */
 extern s32 D_8219A878;
 /**
- * Effect list command handler: 0 resets (func_82137160), 2 selects list arg1, 5 calls
- * func_8216D720(arg1); 1, 3 and 4 do nothing. Returns 0.
+ * Effect list command handler: 0 resets (BattleAnim_Initialize), 2 selects list arg1, 5 calls
+ * BattleAnim_RenderEffectsFrame(arg1); 1, 3 and 4 do nothing. Returns 0.
  * @unverified Name guessed from the code.
  */
 s32 BattleAnim_DispatchPresentation(u32 arg0, s32 arg1) {
@@ -1069,15 +1042,15 @@ s32 BattleAnim_DispatchPresentation(u32 arg0, s32 arg1) {
     case 4:
         break;
     case 0:
-        func_82137160();
+        BattleAnim_Initialize();
         break;
     case 2:
         D_8219A878 = arg1;
         BattleAnim_UpdateEffectSystems(arg1);
-        func_82137000(arg1);
+        BattleAnim_UpdateEffectCallbacks(arg1);
         break;
     case 5:
-        func_8216D720(arg1);
+        BattleAnim_RenderEffectsFrame(arg1);
         break;
     }
     return 0;

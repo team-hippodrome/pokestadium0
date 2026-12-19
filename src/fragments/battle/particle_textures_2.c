@@ -32,7 +32,6 @@ void ParticleGfx_LoadTexCallbackI4FrameDiv2Mod8_64x64(UNUSED Particle* arg0, u8*
     ParticleGfx_LoadTextureI4Alias(&texture[(gParticleFrameDiv2 & 7) * (64 * 64 / 2)], 64, 64);
 }
 
-M2C_UNK func_8216BFE8(s32, M2C_UNK, M2C_UNK);       /* extern */
 
 /**
  * Texture callback: loads 64x64 I4 frame (byte 0xC3) of the texture at arg1.
@@ -41,7 +40,7 @@ M2C_UNK func_8216BFE8(s32, M2C_UNK, M2C_UNK);       /* extern */
  * @unverified Name guessed from the code.
  */
 void ParticleGfx_LoadTexCallbackI4FrameC3_64x64(s8 *arg0, s32 arg1) {
-    func_8216BFE8((M2C_FIELD(arg0, s8 *, 0xC3) << 0xB) + arg1, 0x40, 0x40);
+    ParticleGfx_LoadTextureI4Alias((M2C_FIELD(arg0, s8 *, 0xC3) << 0xB) + arg1, 0x40, 0x40);
 }
 
 /**

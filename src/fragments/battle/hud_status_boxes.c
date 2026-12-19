@@ -7,7 +7,6 @@
 
 // Declared here instead of in a header: the callers of these disagree on their types.
 void Font_Printf(s32 x, s32 y, const char* fmt, ...);
-M2C_UNK func_8001AB6C();
 extern StatusLabel D_80066AA0[];
 u32 LabPC_StatusToIconIndex(s32);
 u32 func_800566BC(s8*);
@@ -375,7 +374,7 @@ void BattleMenu_DrawCommandMenu(s32 arg0, s16 arg1, s16 arg2, s32 arg3) {
     Gfx_DrawTextureRgba16Ia8(arg1 + 70, arg2 + 3, 16, 12, D_0300A080, D_0300A200, 16, 0x100000);
     Gfx_DrawTextureRgba16Ia8(arg1 + 134, arg2 + 3, 16, 12, D_0300A2C0, D_0300A440, 16, 0x100000);
     gSPDisplayList(gDisplayListHead++, gUiRestoreTextureDL);
-    func_8001AB6C();
+    Font_BeginTranslucentTextRendering();
     Font_SetActive(1, 0);
     Font_Printf(arg1 + 22, arg2 + 4, D_821959C4);
     Font_Printf(arg1 + 86, arg2 + 4, D_821959D0);
@@ -414,7 +413,7 @@ void BattleMenu_DrawBackConfirmBar(s32 arg0, s16 arg1, s16 arg2, s32 arg3) {
     Gfx_DrawTextureRgba16Ia8(arg1 + 7, arg2 + 3, 16, 12, D_030099C0, D_03009B40, 16, 0x100000);
     Gfx_DrawTextureRgba16Ia8(arg1 + 64, arg2 + 3, 16, 12, D_03009C00, D_03009D80, 16, 0x100000);
     gSPDisplayList(gDisplayListHead++, gUiRestoreTextureDL);
-    func_8001AB6C();
+    Font_BeginTranslucentTextRendering();
     Font_SetActive(1, 0);
     Font_Printf(arg1 + 24, arg2 + 4, D_821959E4);
     Font_Printf(arg1 + 81, arg2 + 4, D_821959EC);
@@ -450,7 +449,7 @@ void BattleMenu_DrawConfirmButton(s32 arg0, s16 arg1, s16 arg2, s32 arg3) {
     gSPDisplayList(gDisplayListHead++, D_80060308);
     Gfx_DrawTextureRgba16Ia8(arg1 + 7, arg2 + 3, 16, 12, D_03009C00, D_03009D80, 16, 0x100000);
     gSPDisplayList(gDisplayListHead++, gUiRestoreTextureDL);
-    func_8001AB6C();
+    Font_BeginTranslucentTextRendering();
     Font_SetActive(1, 0);
     Font_Printf(arg1 + 24, arg2 + 4, D_821959F8);
     Font_EndTexturedTextRendering();

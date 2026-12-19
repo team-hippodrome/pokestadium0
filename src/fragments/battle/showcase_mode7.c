@@ -33,10 +33,8 @@ void SceneMode7_UnusedNop(void) {
 }
 
 M2C_UNK func_80006998(M2C_UNK);                     /* extern */
-M2C_UNK func_8212188C();                            /* extern */
 M2C_UNK func_82121D78(s32, M2C_UNK, M2C_UNK);       /* extern */
 M2C_UNK BattleCamera_PlayShot(s8 *, s32, M2C_UNK);        /* extern */
-M2C_UNK func_82136918(s32, M2C_UNK);                /* extern */
 extern s8 *D_82199DE0;
 extern s8 *D_8219A580;
 
@@ -51,24 +49,23 @@ void SceneMode7_StepInit(s32 camera) {
     sp1C = D_82199DE0 + 0x78C;
     sBattleScene.scene->cameraPresetId = 0;
     func_82121D78(camera, 0x41A00000, 0x457A0000);
-    func_8212188C();
+    BattleScene_ResetCameraFrameCounter();
     sBattleScene.scene->actingSide = 0U;
     D_8219A580 = (&D_82199DE0)[sBattleScene.scene->actingSide];
     M2C_FIELD(sp1C, s32 *, 8) = 0;
     BattleCamera_PlayShot(D_8219A580, camera, 3);
-    func_82136918((s32)((ActivePokemon*)D_8219A580)->side, 9);
+    BattleAnim_LoadModeResourceList((s32)((ActivePokemon*)D_8219A580)->side, 9);
     func_80006998(0);
     sBattleScene.scene->phaseStep = (s32) (sBattleScene.scene->phaseStep + 1);
 }
 
-s32 func_82101FD4(s32);                             /* extern */
 
 /**
  * Advances the phase step once the featured Pokemon's model is ready.
  * @unverified Name guessed from the code.
  */
 void SceneMode7_StepWaitModelReady(s32 camera) {
-    if (func_82101FD4(D_8219A580) != 0) {
+    if (BattleAnim_TryRegisterAssetTables(D_8219A580) != 0) {
         sBattleScene.scene->phaseStep = (s32) (sBattleScene.scene->phaseStep + 1);
     }
 }
@@ -77,14 +74,13 @@ void SceneMode7_StepWaitModelReady(s32 camera) {
  * SceneMode7_StepStartCameraPath
  *
  * Clears the byte at D_8219A4F1, calls BattleCamera_StartSpeciesPath(arg0, D_8219A580) and
- * func_82104C68(D_8219A580, 1), then adds 1 to
+ * BattleScene_EnterStateRow(D_8219A580, 1), then adds 1 to
  * sBattleScene.scene->phaseStep, which is advanced by neighboring
  * functions in this file in the same way (see SceneMode7_StepWaitModelReady), so it
  * is a step counter.
  */
 extern s8 D_8219A4F1;
 void BattleCamera_StartSpeciesPath(CameraNode* arg0, s8* arg1);
-void func_82104C68(s8* arg0, s32 arg1);
 
 /**
  * Starts camera path 0x19 on the featured Pokemon with model reaction 1 and advances.
@@ -93,7 +89,7 @@ void func_82104C68(s8* arg0, s32 arg1);
 void SceneMode7_StepStartCameraPath(CameraNode* camera) {
     D_8219A4F1 = 0;
     BattleCamera_StartSpeciesPath(camera, D_8219A580);
-    func_82104C68(D_8219A580, 1);
+    BattleScene_EnterStateRow(D_8219A580, 1);
     sBattleScene.scene->phaseStep = (s32) (sBattleScene.scene->phaseStep + 1);
 }
 
@@ -102,7 +98,7 @@ void SceneMode7_StepStartCameraPath(CameraNode* camera) {
  *
  * Calls BattleCamera_StepPathLateEase(arg0, D_8219A580).  If that returns non-zero, adds 1
  * to sBattleScene.scene->phaseStep.
- * SceneMode7_StepWaitModelReady, just above, is the same pattern with func_82101FD4 and a
+ * SceneMode7_StepWaitModelReady, just above, is the same pattern with BattleAnim_TryRegisterAssetTables and a
  * single argument.  What the counter at +0x20 counts is not established
  * from the code alone.
  */

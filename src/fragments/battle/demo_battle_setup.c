@@ -18,7 +18,7 @@ void DemoBattle_CopyHpToFirstMember(ActivePokemon* arg0) {
  * DemoBattle_Setup
  *
  * Resets some fields of the battle scene object (sBattleScene.scene;
- * D_82199DE0 is sActivePokemon, an array
+ * sActivePokemon is sActivePokemon, an array
  * of two pointers):
  *
  *   - BattleScene_SetCameraSubstate(1, 0) is called.
@@ -35,9 +35,7 @@ void DemoBattle_CopyHpToFirstMember(ActivePokemon* arg0) {
  * declared with an s32 parameter because that is what reproduces the retail
  * code (a word-sized stack spill and no halfword mask on the argument).
  */
-M2C_UNK func_82121D8C(M2C_UNK, M2C_UNK);            /* extern */
 void DemoBattle_SetupDemoMove();
-extern M2C_UNK D_82199DE0;
 
 /**
  * Sets up the scene mode 11 demo battle: switches the camera to mode 0 for both sides, runs
@@ -49,9 +47,9 @@ void DemoBattle_Setup(void) {
     void *sp20;
     void *sp1C;
 
-    sp20 = M2C_FIELD(&D_82199DE0, s32 *, 0) + 0x78C;
-    sp1C = M2C_FIELD(&D_82199DE0, s32 *, 4) + 0x78C;
-    func_82121D8C(1, 0);
+    sp20 = M2C_FIELD(&sActivePokemon, s32 *, 0) + 0x78C;
+    sp1C = M2C_FIELD(&sActivePokemon, s32 *, 4) + 0x78C;
+    BattleScene_SetCameraSubstate(1, 0);
     saved = sBattleScene.scene->actingSide;
     sBattleScene.scene->actingSide = 0U;
     sBattleScene.scene->sideCurrentlySwitching = (u16) sBattleScene.scene->actingSide;
@@ -66,8 +64,6 @@ void DemoBattle_Setup(void) {
 }
 
 void Battle_ClearAllMessageQueues(void);
-extern s8 D_82199F31;
-extern s32 D_82199F78;
 extern s8 D_82199FCC;
 extern s8 D_82199FCD;
 /**
@@ -83,15 +79,15 @@ void DemoBattle_SetupDemoMove(void) {
     u8 move;
 
     idx = sBattleScene.scene->actingSide;
-    self = ((s8**)&D_82199DE0)[idx];
-    other = ((s8**)&D_82199DE0)[idx == 0] + 0x7C6;
-    D_82199F31 = 0;
-    D_82199F78 = 0x14;
+    self = ((s8**)&sActivePokemon)[idx];
+    other = ((s8**)&sActivePokemon)[idx == 0] + 0x7C6;
+    sBattleMoveFailed = 0;
+    sTypeEffectiveness = 0x14;
     M2C_FIELD(self, s16*, 0x7D2) = 900;
     M2C_FIELD(other, s16*, 0xC) = 900;
     self += 0x7C6;
-    DemoBattle_CopyHpToFirstMember(((s8**)&D_82199DE0)[(idx == 0) * 0]); // FAKE: keeps idx == 0 live
-    DemoBattle_CopyHpToFirstMember(((s8**)&D_82199DE0)[1]);
+    DemoBattle_CopyHpToFirstMember(((s8**)&sActivePokemon)[(idx == 0) * 0]); // FAKE: keeps idx == 0 live
+    DemoBattle_CopyHpToFirstMember(((s8**)&sActivePokemon)[1]);
     D_82199FCC = 1;
     D_82199FCD = 1;
     sBattleScene.scene->hitReactionKind = 0;
@@ -121,8 +117,6 @@ void DemoBattle_SetupDemoMove(void) {
 }
 
 void BattleScene_ClearStateTickCallbacks(void);
-void func_82136708(s32, ActivePokemon*);
-M2C_UNK func_8213B31C(M2C_UNK);
 
 /**
  * Clears the Pokemon's status for the demo: plays reaction 3 if it was asleep, clears its
@@ -136,13 +130,13 @@ void DemoBattle_ClearStatus(ActivePokemon* active_pokemon) {
 
     BattleScene_ClearStateTickCallbacks();
     if (rt->statusCondition & 7) {
-        func_82136708(3, active_pokemon);
+        BattleAnim_StopOwnerCategoryParticles(3, active_pokemon);
     }
     M2C_FIELD(sp20, s8*, 5) = 0;
     M2C_FIELD(active_pokemon, s16*, 0x7C2) = 0;
     rt->statusCondition = 0;
-    func_8213B31C(1);
-    func_8213B31C(2);
+    BattleAnim_CleanupEffects(1);
+    BattleAnim_CleanupEffects(2);
 }
 
 typedef struct Cue82133A44 {
@@ -237,7 +231,6 @@ void func_80006998(s32);
 f32 Math_StepToF(f32, f32, f32, f32);
 void GeoCamera_SetViewport(void*, s16, s16, s16, s16);
 void Battle_LoadOwnerModelForSwitchIn(ActivePokemon* active_pokemon);
-void func_8210BE1C(f32*, f32, s16);
 s16 BattleAnim_Atan2sFromPoints(f32, f32, f32, f32);
 f32 BattleAnim_Distance2D(f32, f32, f32, f32);
 void BattleScene_SetCameraModeAndStep(s32, s32);
@@ -248,17 +241,17 @@ void BattleScene_SetCameraModeAndStep(s32, s32);
  * @unverified Name guessed from the code.
  */
 void DemoBattle_Update(void) {
-    s8* rt0 = ((s8**)&D_82199DE0)[0] + 0x78C;
-    s8* rt1 = ((s8**)&D_82199DE0)[1] + 0x78C;
-    s8* other0 = ((s8**)&D_82199DE0)[0] + 0x7C6;
-    s8* other1 = ((s8**)&D_82199DE0)[1] + 0x7C6;
+    s8* rt0 = ((s8**)&sActivePokemon)[0] + 0x78C;
+    s8* rt1 = ((s8**)&sActivePokemon)[1] + 0x78C;
+    s8* other0 = ((s8**)&sActivePokemon)[0] + 0x7C6;
+    s8* other1 = ((s8**)&sActivePokemon)[1] + 0x7C6;
     UNUSED s32 pad; // FAKE
     s8** mons; // FAKE
     s32 side = 1; // FAKE: constant side index kept in a variable
     f32 vec[3];
 
     sBattleScene.scene->cameraPresetId = 0;
-    mons = (s8**)&D_82199DE0;
+    mons = (s8**)&sActivePokemon;
     if (sBattleScene.scene->phaseStep != 29) {
         D_8219A4F0.unk_1E++;
         D_8219A4F0.unk_20++;
@@ -277,7 +270,7 @@ void DemoBattle_Update(void) {
         if (D_8219A4F0.index == 5) {
             D_8219A4F0.unk16 = D_8218B5D0[D_8219A4F0.index].unk04;
             D_8219A4F0.unk18 = D_8218B5D0[D_8219A4F0.index].unk06;
-            ((ActivePokemon*)((s8**)&D_82199DE0)[0])->displayObject.node.flags |= 1;
+            ((ActivePokemon*)((s8**)&sActivePokemon)[0])->displayObject.node.flags |= 1;
             if (D_82199ED0[0][0] & 0x8000) {
                 D_8219A4F0.unk01 = 0;
                 D_8219A4F0.flags |= 0xA0;
@@ -314,32 +307,32 @@ void DemoBattle_Update(void) {
             }
             if ((D_8219A4F0.timer == 25) && (D_8219A4F0.flags & 0x10)) {
                 if (D_8219A4F0.index == 4) {
-                    ((ActivePokemon*)((s8**)&D_82199DE0)[0])->side->displayModel = 0x96;
+                    ((ActivePokemon*)((s8**)&sActivePokemon)[0])->side->displayModel = 0x96;
                 } else {
                     M2C_FIELD(M2C_FIELD(mons[0], u8**, 0x85C), s16*, 2) = D_8218B5D0[D_8219A4F0.index + 1].unk0A;
                 }
-                ((ActivePokemon*)((s8**)&D_82199DE0)[0])->side->modelFlags |= 0x80;
+                ((ActivePokemon*)((s8**)&sActivePokemon)[0])->side->modelFlags |= 0x80;
                 D_8219A4F0.flags |= 2;
                 D_8219A4F0.flags &= ~0x10;
                 sBattleScene.scene->camera->perspective.verticalFieldOfView = 30.0f;
             }
             if (D_8219A4F0.flags & 2) {
-                if (((ActivePokemon*)((s8**)&D_82199DE0)[0])->side->modelFlags & 0x10) {
-                    ((ActivePokemon*)((s8**)&D_82199DE0)[0])->side->modelFlags &= ~0x90;
-                    Battle_LoadOwnerModelForSwitchIn(((s8**)&D_82199DE0)[0]);
+                if (((ActivePokemon*)((s8**)&sActivePokemon)[0])->side->modelFlags & 0x10) {
+                    ((ActivePokemon*)((s8**)&sActivePokemon)[0])->side->modelFlags &= ~0x90;
+                    Battle_LoadOwnerModelForSwitchIn(((s8**)&sActivePokemon)[0]);
                     if (D_8219A4F0.index == 4) {
-                        ((ActivePokemon*)((s8**)&D_82199DE0)[0])->side->displayModel = 0x96;
+                        ((ActivePokemon*)((s8**)&sActivePokemon)[0])->side->displayModel = 0x96;
                     }
-                    ((ActivePokemon*)((s8**)&D_82199DE0)[1])->side->displayModel = D_8218B5D0[D_8219A4F0.index + 1].unk0B;
-                    ((ActivePokemon*)((s8**)&D_82199DE0)[1])->side->modelFlags |= 0x80;
+                    ((ActivePokemon*)((s8**)&sActivePokemon)[1])->side->displayModel = D_8218B5D0[D_8219A4F0.index + 1].unk0B;
+                    ((ActivePokemon*)((s8**)&sActivePokemon)[1])->side->modelFlags |= 0x80;
                     D_8219A4F0.flags |= 4;
                     D_8219A4F0.flags &= ~2;
                 }
             }
             if (D_8219A4F0.flags & 4) {
-                if (((ActivePokemon*)((s8**)&D_82199DE0)[1])->side->modelFlags & 0x10) {
-                    ((ActivePokemon*)((s8**)&D_82199DE0)[1])->side->modelFlags &= ~0x90;
-                    Battle_LoadOwnerModelForSwitchIn(((s8**)&D_82199DE0)[1]);
+                if (((ActivePokemon*)((s8**)&sActivePokemon)[1])->side->modelFlags & 0x10) {
+                    ((ActivePokemon*)((s8**)&sActivePokemon)[1])->side->modelFlags &= ~0x90;
+                    Battle_LoadOwnerModelForSwitchIn(((s8**)&sActivePokemon)[1]);
                     D_8219A4F0.flags &= ~4;
                     func_80005B98(0x18);
                     D_82199F10[0] = 0;
@@ -351,7 +344,7 @@ void DemoBattle_Update(void) {
                     sBattleScene.scene->bRollShotIndex = 0;
                     BattleScene_SetCameraModeAndStep(9, 0x32);
                     sBattleScene.scene->bRollShotIndex = 0;
-                    DemoBattle_ClearStatus(((ActivePokemon**)&D_82199DE0)[0]);
+                    DemoBattle_ClearStatus(((ActivePokemon**)&sActivePokemon)[0]);
                     DemoBattle_ClearStatus((ActivePokemon*)D_82199DE4);
                 }
             }
@@ -369,7 +362,7 @@ void DemoBattle_Update(void) {
                 D_8219A4F0.width = Math_StepToF(D_8219A4F0.width, 160.0f, 8.0f, 8.0f);
                 D_8219A4F0.height = Math_StepToF(D_8219A4F0.height, 120.0f, 6.0f, 6.0f);
                 D_8219A4F0.curDist = Math_StepToF(D_8219A4F0.curDist, D_8219A4F0.dist, D_8219A4F0.dist / 20.0f, D_8219A4F0.dist / 20.0f);
-                func_8210BE1C(vec, D_8219A4F0.curDist, D_8219A4F0.angle);
+                BattleAnim_Vec3fSetPolarXZ(vec, D_8219A4F0.curDist, D_8219A4F0.angle);
                 GeoCamera_SetViewport(sBattleScene.scene->camera, vec[0], vec[2], D_8219A4F0.width, D_8219A4F0.height);
                 if (D_8219A4F0.width == 0xA0) {
                     D_8219A4F0.flags &= ~1;

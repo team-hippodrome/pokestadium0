@@ -55,6 +55,7 @@ void LabItem_ReadDeckEntries(s32 arg0, s32 arg1, s32 arg2, ByteMatrix* arg3);
 void LabList_InsertRowAtCursor(LabMonEntryList* list, s32 (*row)(s32, s32)) {
     func_800274E0(list->items, row, list->count);
 }
+s32 Ui_HandleHorizontalSelectionInput(s8*);
 
 void func_800275E4(s32, s32);
 void ScrollList_SetCursorKeepOffset(s32*, s32);
@@ -294,7 +295,6 @@ void func_8000B2F4(s32);
 extern Color_RGBA8 D_8900A5C0;
 extern char D_89018460[];
 extern char D_89018468[];
-extern s32 D_800603C0;
 /**
  * Sets up a はい/いいえ question window with a title and text; the caller sets the cursor.
  * Seen in play (2026-11-14): 「ちゅうい！ ６４カセットに あきが ありません どれかけしますか？」 when the
@@ -312,18 +312,14 @@ void LabItem_InitConfirmWindow(LabItemConfirmWindow* win, s32 x, s32 y, char *ti
     Window_InitLabeled(&win->noButton, win->window.frame.x + 150, win->window.frame.y + 110, 72, D_8900A5C0, D_89018468);
     win->choice.count = 2;
     win->choice.cursor = 0;
-    win->choice.controller = (Controller*)D_800603C0;
-    func_8000B2F4(D_800603C0);
+    win->choice.controller = (Controller*)gPlayer1Controller;
+    func_8000B2F4(gPlayer1Controller);
     win->text = text;
 }
 
 s32 func_8002AE6C();                                /* extern */
-M2C_UNK func_8001A384(M2C_UNK, M2C_UNK);            /* extern */
 void Font_Printf(s32 x, s32 y, const char* fmt, ...);
-M2C_UNK func_8001AA9C(u8, u8, u8, u8);              /* extern */
 void Font_SetLineHeight(s32 arg0);                     /* extern */
-M2C_UNK func_8001AB6C();                            /* extern */
-M2C_UNK func_8001ABBC();                            /* extern */
 void Ui_DrawTexturedDivider(s32, s32, s32, void*);
 void Ui_FillRectPrimEnvColor(s32, s32, s32, s32, Color_RGBA8, Color_RGBA8);
 void func_80029028(s32, s32, s32, s32, Color_RGBA8);
@@ -345,22 +341,19 @@ void LabItem_DrawConfirmWindow(LabItemConfirmWindow* win) {
         Ui_FillRectPrimEnvColor(win->window.frame.x + 6, win->window.frame.y + 6, win->window.frame.width - 12, 92, D_8900A5C4, D_8900A5C8);
         gSPDisplayList(gDisplayListHead++, D_80060270);
         func_80029028(win->window.frame.x + 6, win->window.frame.y + 104, win->window.frame.width - 12, 36, D_8900A5CC);
-        func_8001AB6C();
+        Font_BeginTranslucentTextRendering();
         if (!win) { // karodo
         }
-        func_8001AA9C(D_800734A8[0], D_800734A8[1], D_800734A8[2], D_800734A8[3]);
-        func_8001A384(8, 0);
+        Gfx_SetEnvColor(D_800734A8[0], D_800734A8[1], D_800734A8[2], D_800734A8[3]);
+        Font_SetActive(8, 0);
         Font_SetLineHeight(28);
         Font_Printf(win->window.frame.x + 14, win->window.frame.y + 10, win->text);
-        func_8001ABBC();
+        Font_EndTexturedTextRendering();
         Window_DrawLabeled(&win->yesButton, (win->choice.cursor == 0) ? 2 : 0);
         Window_DrawLabeled(&win->noButton, (win->choice.cursor == 1) ? 2 : 0);
     }
 }
 
-s32 func_8002B390(s8*);
-s32 func_8002BC14(s32);
-extern s32 D_800603C0;
 
 /**
  * Moves the はい/いいえ cursor. Returns 1 on はい, -1 on いいえ or B, otherwise 0.
@@ -376,8 +369,8 @@ s32 LabItem_UpdateConfirmWindow(LabItemConfirmWindow* win) {
         default:
             return 0;
     }
-    if (func_8002B390(&win->choice) == 0) {
-        ret = func_8002BC14(D_800603C0);
+    if (Ui_HandleHorizontalSelectionInput(&win->choice) == 0) {
+        ret = Ui_GetSelectionDirection(gPlayer1Controller);
         if (ret == 1) {
             switch (win->choice.cursor) {
                 case 0:
@@ -411,12 +404,11 @@ void LabItem_InitCountSelector(LabItemCountSelector* sel, s32 x, s32 y, s32 max,
     sel->count.min = 1;
     sel->count.max = max;
     sel->count.digit = 0;
-    func_8000B2F4(D_800603C0);
+    func_8000B2F4(gPlayer1Controller);
     sel->limit = limit;
     sel->state = 0;
 }
 
-void func_8001B884(s32, s32, s32, s32, u8*, s32, s32);
 void Font_DrawCharAt(s32 x, s32 y, s32 chr);
 void Font_SetColorForFlags(s32);
 void Ui_DrawRoundedFrame(s32, s32, s32, s32, Color_RGBA8);
@@ -443,18 +435,18 @@ void LabItem_DrawCountSelector(LabItemCountSelector* sel) {
     if (func_8002AE6C(&sel->window) == 0) {
         x = sel->window.frame.x - sel->count.digit * 22 + 54;
         gSPDisplayList(gDisplayListHead++, D_80073408);
-        if (((u16*)D_800603C0)[3] & 0x800) {
+        if (((u16*)gPlayer1Controller)[3] & 0x800) {
             v = (s32)D_04002340;
         } else {
             v = (s32)D_04002130;
         }
-        func_8001B884(x + 3, sel->window.frame.y + 6, 14, 8, (u8*)v, 0x10, 0x200000);
-        if (((u16*)D_800603C0)[3] & 0x400) {
+        Gfx_DrawTextureRgba16(x + 3, sel->window.frame.y + 6, 14, 8, (u8*)v, 0x10, 0x200000);
+        if (((u16*)gPlayer1Controller)[3] & 0x400) {
             v = (s32)D_04002448;
         } else {
             v = (s32)D_04002238;
         }
-        func_8001B884(x + 3, sel->window.frame.y + 38, 14, 8, (u8*)v, 0x10, 0x200000);
+        Gfx_DrawTextureRgba16(x + 3, sel->window.frame.y + 38, 14, 8, (u8*)v, 0x10, 0x200000);
         gSPDisplayList(gDisplayListHead++, D_80073438);
         Ui_DrawRoundedFrame(x - 3, sel->window.frame.y + 13, 26, 26, D_80073520);
         Font_BeginTranslucentTextRendering();
@@ -484,11 +476,9 @@ void LabItem_DrawCountSelector(LabItemCountSelector* sel) {
 }
 
 s32 func_8002B638(s8 *);                          /* extern */
-s32 func_8002BC14(s32);                             /* extern */
 void TextBox_Init(TextBox*, char*, s32, s32, s32);
 s32 Ui_CheckConfirmPressed(TextBox*);
 M2C_UNK Audio_PlaySystemSound(M2C_UNK);                     /* extern */
-extern s32 D_800603C0;
 extern M2C_UNK D_89018474;
 
 /**
@@ -506,7 +496,7 @@ s32 LabItem_UpdateCountSelector(LabItemCountSelector* sel) {
     switch (temp_v0) {                              /* irregular */
     case 0:
         if (func_8002B638(&sel->count) == 0) {
-            temp_v0_2 = func_8002BC14(D_800603C0);
+            temp_v0_2 = Ui_GetSelectionDirection(gPlayer1Controller);
             if (temp_v0_2 == -1) {
                 Audio_PlaySystemSound(3);
                 sp2C = -1;
@@ -581,7 +571,6 @@ void LabItem_DisableRow(LabItemMenuWindow* win, s32 row) {
  * color tables.)
  */
 void Ui_FillRectHighlighted(s32, s32, s32, s32, Color_RGBA8);
-M2C_UNK func_8001AA9C(u8, u8, u8, u8);
 extern Color_RGBA8 D_8900A5D4[];
 extern u8 D_800734A8[];
 /**
@@ -605,7 +594,7 @@ void LabItem_DrawMenuRow(s32 x, s32 y, char* str, UNUSED s32 index, s32 flags) {
     } else {
         color = ((Color_RGBA8*)&D_800734A8)[(flags & 2) ? 0 : 1];
     }
-    func_8001AA9C(color.r, color.g, color.b, color.a);
+    Gfx_SetEnvColor(color.r, color.g, color.b, color.a);
     Font_SetActive(8, 0);
     Font_Printf(x + 8, y + 4, str);
     Font_EndTexturedTextRendering();
@@ -659,7 +648,7 @@ s32 LabItem_UpdateMenuCursor(LabItemMenuWindow* win) {
     s32 dir;
 
     if (Menu_UpdateCursorSkipDisabled(&win->menu) == 0) {
-        dir = func_8002BC14(D_800603C0);
+        dir = Ui_GetSelectionDirection(gPlayer1Controller);
         if (dir == -1) {
             Audio_PlaySystemSound(3);
             sp1C = -1;
@@ -677,7 +666,6 @@ extern Color_RGBA8 D_8900A5EC[];
 extern char D_8901848C[];
 char* func_8001FDC8(u8, char*);
 s32 func_80031C24(u8);
-s32 func_80031CC8(u8);
 void Font_SetColorForFlags(s32);
 /**
  * Draws one item row: the item name, and ×count unless the item has no quantity.
@@ -694,22 +682,22 @@ void LabItem_DrawItemCountRow(s32 x, s32 y, u8* row, s32 index, s32 flags) {
         Ui_FillRectHighlighted(x + 3, y + 3, 230, 22, D_8900A5BC);
     }
     if (row != NULL) {
-        func_8001AB6C();
-        func_8001A384(8, 0);
+        Font_BeginTranslucentTextRendering();
+        Font_SetActive(8, 0);
         if (func_80031C24(row[0]) != 0) {
             Color_RGBA8 color;
 
             color = D_8900A5EC[(flags & 2) ? 0 : 1];
-            func_8001AA9C(color.r, color.g, color.b, color.a);
+            Gfx_SetEnvColor(color.r, color.g, color.b, color.a);
         } else {
             Font_SetColorForFlags(flags);
         }
         Font_Printf(x + 8, y + 4, func_8001FDC8(row[0], buf));
-        if (func_80031CC8(row[0]) == 0) {
-            func_8001A384(4, 0);
+        if (LabItem_IsQuantitylessItemForOperation(row[0]) == 0) {
+            Font_SetActive(4, 0);
             Font_Printf(x + 180, y + 8, D_8901848C, row[1]);
         }
-        func_8001ABBC();
+        Font_EndTexturedTextRendering();
     }
 }
 
@@ -778,7 +766,7 @@ s32 LabItem_UpdateItemList(void* menu, u32 flags) {
         moved = ScrollList_UpdateCursor(menu);
     }
     if (moved == 0) {
-        action = func_8002BC14(D_800603C0);
+        action = Ui_GetSelectionDirection(gPlayer1Controller);
         if (action == -1) {
             Audio_PlaySystemSound(3);
             result = -1;
@@ -840,8 +828,8 @@ void LabItem_InitOrganizeWindow(LabItemOrganizeWindow* win, s32 x, s32 y, ByteMa
     win->boxCount = 3;
     win->operationCursor.count = 4;
     win->operationCursor.cursor = 0;
-    win->operationCursor.controller = D_800603C0;
-    func_8000B2F4(D_800603C0);
+    win->operationCursor.controller = gPlayer1Controller;
+    func_8000B2F4(gPlayer1Controller);
     win->state = 1;
     win->tables = tables;
     win->dirty = dirty;
@@ -859,7 +847,6 @@ extern u8 D_89017A98[];
 extern s32 D_89019114;
 extern Gfx D_80073408[];
 extern Gfx D_80073438[];
-void Gfx_DrawTextureRgba16(s32, s32, s32, s32, u8*, s32, s32);
 void Font_SetColorForFlags(s32);
 s32 func_8002BC44(s32);
 
@@ -889,37 +876,32 @@ void LabItem_DrawListTab(LabItemOrganizeWindow* win, s32 x, s32 y, s32 flags, s3
                 break;
         }
         gSPDisplayList(gDisplayListHead++, D_80073438);
-        func_8001AB6C();
+        Font_BeginTranslucentTextRendering();
         Font_SetColorForFlags(flags);
-        func_8001A384(8, 0);
+        Font_SetActive(8, 0);
         Font_Printf(x + 33, y + 4, win->boxNames[icon]);
-        func_8001ABBC();
+        Font_EndTexturedTextRendering();
     }
 }
 
-M2C_UNK func_8001A384(M2C_UNK, M2C_UNK);            /* extern */
 void Font_Printf(s32 x, s32 y, const char* fmt, ...);
-M2C_UNK func_8001AA9C(u8, u8, u8, u8);              /* extern */
 M2C_UNK func_8001AAE4(u8, u8, u8, u8);              /* extern */
-M2C_UNK func_8001AB6C();                            /* extern */
-M2C_UNK func_8001ABBC();                            /* extern */
 M2C_UNK func_8001ABE8();                            /* extern */
 M2C_UNK func_8001AC3C();                            /* extern */
-u32 func_800566BC(s32);                             /* extern */
 
 /**
  * Draws title text with the two-color (prim/env) font style from `colors`.
  * Seen in play (2026-11-12): the ポケモンのせいり / どうぐのせいり titles.
  */
 void LabItem_DrawTitleText(s32 x, s32 y, s32 text, PrimEnvColor* colors) {
-    func_8001AB6C();
-    func_8001A384(0x20, 0);
-    func_8001AA9C(colors->prim.r, colors->prim.g, colors->prim.b, colors->prim.a);
+    Font_BeginTranslucentTextRendering();
+    Font_SetActive(0x20, 0);
+    Gfx_SetEnvColor(colors->prim.r, colors->prim.g, colors->prim.b, colors->prim.a);
     func_8001ABE8();
     func_8001AAE4(colors->env.r, colors->env.g, colors->env.b, colors->env.a);
-    Font_Printf(((u32) (376 - ((func_800566BC(text) >> 1) << 5)) >> 1) + x, y + 12, text);
+    Font_Printf(((u32) (376 - ((strlen(text) >> 1) << 5)) >> 1) + x, y + 12, text);
     func_8001AC3C();
-    func_8001ABBC();
+    Font_EndTexturedTextRendering();
 }
 
 extern u8 D_800734A8[];
@@ -937,12 +919,8 @@ void LabItem_DrawCenteredText(s32 x, s32 y, char* text) {
     Font_EndTexturedTextRendering();
 }
 
-M2C_UNK func_8001A384(M2C_UNK, M2C_UNK);            /* extern */
 void Font_Printf(s32 x, s32 y, const char* fmt, ...);
-M2C_UNK func_8001AA9C(u8, u8, u8, u8);              /* extern */
 void Font_SetLineHeight(s32 arg0);                     /* extern */
-M2C_UNK func_8001AB6C();                            /* extern */
-M2C_UNK func_8001ABBC();                            /* extern */
 extern u8 D_800734A8[];
 
 /**
@@ -950,12 +928,12 @@ extern u8 D_800734A8[];
  * Seen in play (2026-11-14): the item descriptions (「たたかいで うしなった HPを 20かいふく する。」).
  */
 void LabItem_DrawSmallText(s32 x, s32 y, s32 text) {
-    func_8001AB6C();
-    func_8001A384(8, 0);
-    func_8001AA9C(D_800734A8[0], D_800734A8[1], D_800734A8[2], D_800734A8[3]);
+    Font_BeginTranslucentTextRendering();
+    Font_SetActive(8, 0);
+    Gfx_SetEnvColor(D_800734A8[0], D_800734A8[1], D_800734A8[2], D_800734A8[3]);
     Font_SetLineHeight(28);
     Font_Printf(x + 8, y + 4, text);
-    func_8001ABBC();
+    Font_EndTexturedTextRendering();
 }
 
 extern s32 D_8900A650[];
@@ -1145,7 +1123,7 @@ s32 LabItem_UpdateOrganizeWindow(LabItemOrganizeWindow* win) {
             if (func_8002B2B0(&win->operationCursor) != 0) {
                 break;
             }
-            v = func_8002BC14(D_800603C0);
+            v = Ui_GetSelectionDirection(gPlayer1Controller);
             if (v == -1) {
                 Audio_PlaySystemSound(3);
                 ret = -1;
@@ -1244,7 +1222,7 @@ s32 LabItem_UpdateOrganizeWindow(LabItemOrganizeWindow* win) {
                     break;
                 }
                 Audio_PlaySystemSound(2);
-                if (func_80031CC8(*ptr) == 0) {
+                if (LabItem_IsQuantitylessItemForOperation(*ptr) == 0) {
                     LabItem_InitCountSelector(&win->countSelector, win->leftList.x + 152,
                                   win->leftList.y + win->leftList.list.cursorY - win->leftList.list.scrollY + 44,
                                   ptr[1], v);
@@ -1452,14 +1430,14 @@ void LabItem_DrawDeleteDataWindow(LabItemDeleteDataWindow* win, s32 flags) {
         Ui_DrawTexturedDivider(win->window.frame.x, win->footerFrame.y - 7, win->window.frame.width, D_8007356C);
         Window_DrawFrame(&win->footerFrame);
         Menu_DrawInlineItems(&win->menu, win->window.frame.x + 6, win->window.frame.y + 6, 0xFFEF, 0);
-        func_8001AB6C();
-        func_8001A384(8, 0);
+        Font_BeginTranslucentTextRendering();
+        Font_SetActive(8, 0);
         if (!win) { // karodo
         }
-        func_8001AA9C(D_800734A8[0], D_800734A8[1], D_800734A8[2], D_800734A8[3]);
+        Gfx_SetEnvColor(D_800734A8[0], D_800734A8[1], D_800734A8[2], D_800734A8[3]);
         Font_SetLineHeight(28);
         Font_Printf(win->footerFrame.x + 8, win->footerFrame.y + 8, D_89018688);
-        func_8001ABBC();
+        Font_EndTexturedTextRendering();
     }
 }
 
@@ -1530,8 +1508,8 @@ void LabItem_InitSaveDataWindow(LabItemSaveDataWindow* win, s32 x, s32 y, LabIte
     win->viewItemsButton.highlightColor = D_8900A5BC;
     win->operationCursor.count = 3;
     win->operationCursor.cursor = 0;
-    win->operationCursor.controller = D_800603C0;
-    func_8000B2F4(D_800603C0);
+    win->operationCursor.controller = gPlayer1Controller;
+    func_8000B2F4(gPlayer1Controller);
     LabItem_InitItemList(&win->itemList, win->window.frame.x + 136, win->window.frame.y + 54, (s32)items);
     win->slot = slot;
     win->state = 1;
@@ -1635,7 +1613,7 @@ s32 LabItem_UpdateSaveDataWindow(LabItemSaveDataWindow* win) {
     switch (win->state) {
         case 1:
             if (func_8002B2B0(&win->operationCursor) == 0) {
-                s32 r = func_8002BC14(D_800603C0);
+                s32 r = Ui_GetSelectionDirection(gPlayer1Controller);
                 if (r == -1) {
                         Audio_PlaySystemSound(3);
                         ret = -1;

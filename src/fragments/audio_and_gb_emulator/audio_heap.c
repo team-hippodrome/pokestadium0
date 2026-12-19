@@ -19,8 +19,6 @@ extern volatile s32 D_811859D4;
 #include "m2c_macros.h"
 
 u32 AudioHeap_AllocZeroed(AudioAllocPool* arg0, s32 arg1);
-s32 AudioHeap_Alloc(AudioAllocPool* arg0, s32 arg1);
-void AudioHeap_InitPool(AudioAllocPool* arg0, s32 arg1, s32 arg2);
 
 extern u8 D_81184654[1];
 extern u8 D_81184655[1];
@@ -245,7 +243,6 @@ void AudioHeap_ResetPool(s8 *arg0) {
     M2C_FIELD(arg0, s32 *, 4) = (s32) M2C_FIELD(arg0, s32 *, 0);
 }
 
-M2C_UNK func_811098C0(M2C_UNK *, s32, s32);
 extern M2C_UNK D_81184290;
 extern M2C_UNK D_811842B0;
 extern u8 D_81186270[];
@@ -255,7 +252,7 @@ extern s32 D_811842A0;
 /**
  * Splits the audio heap D_81186270 (D_811526FC bytes): the first arg0 bytes become the init pool
  * D_811842B0, the rest the session pool D_81184290, and the external pool D_811842A0 is cleared.
- * func_811098C0 is AudioHeap_InitPool and func_81109868 is AudioHeap_Alloc; this file still calls
+ * AudioHeap_InitPool is AudioHeap_InitPool and AudioHeap_Alloc is AudioHeap_Alloc; this file still calls
  * them by address.
  * Corresponds to OoT AudioHeap_InitMainPools (original name Nas_SzHeapReset).
  * Seen in play (2026-11-13) ran when the GB Player started (main menu GB, Yes; second entry after
@@ -264,13 +261,11 @@ extern s32 D_811842A0;
  * Transfer Pak; called from AudioLoad_Init.
  */
 void AudioHeap_InitMainPools(s32 arg0) {
-    func_811098C0(&D_811842B0, (s32)D_81186270, arg0);
-    func_811098C0(&D_81184290, (s32)(D_81186270 + arg0), D_811526FC - arg0);
+    AudioHeap_InitPool(&D_811842B0, (s32)D_81186270, arg0);
+    AudioHeap_InitPool(&D_81184290, (s32)(D_81186270 + arg0), D_811526FC - arg0);
     D_811842A0 = 0;
 }
 
-s32 func_81109868(M2C_UNK *, s32);                  /* extern */
-M2C_UNK func_811098C0(M2C_UNK *, s32, s32);         /* extern */
 extern M2C_UNK D_81184290;
 extern M2C_UNK D_811842C0;
 extern M2C_UNK D_811842F0;
@@ -285,12 +280,10 @@ extern M2C_UNK D_811842F0;
  */
 void AudioHeap_InitSessionPools(s8 *arg0) {
     M2C_FIELD(&D_81184290, s32 *, 4) = (s32) M2C_FIELD(&D_81184290, s32 *, 0);
-    func_811098C0(&D_811842C0, func_81109868(&D_81184290, M2C_FIELD(arg0, s32 *, 0)), M2C_FIELD(arg0, s32 *, 0));
-    func_811098C0(&D_811842F0, func_81109868(&D_81184290, M2C_FIELD(arg0, s32 *, 0xC)), M2C_FIELD(arg0, s32 *, 0xC));
+    AudioHeap_InitPool(&D_811842C0, AudioHeap_Alloc(&D_81184290, M2C_FIELD(arg0, s32 *, 0)), M2C_FIELD(arg0, s32 *, 0));
+    AudioHeap_InitPool(&D_811842F0, AudioHeap_Alloc(&D_81184290, M2C_FIELD(arg0, s32 *, 0xC)), M2C_FIELD(arg0, s32 *, 0xC));
 }
 
-s32 func_81109868(M2C_UNK *, s32);                  /* extern */
-M2C_UNK func_811098C0(M2C_UNK *, s32, s32);         /* extern */
 extern M2C_UNK D_811842F0;
 extern M2C_UNK D_81184300;
 extern M2C_UNK D_81184310;
@@ -305,12 +298,10 @@ extern M2C_UNK D_81184310;
  */
 void AudioHeap_InitCachePools(s8 *arg0) {
     M2C_FIELD(&D_811842F0, s32 *, 4) = (s32) M2C_FIELD(&D_811842F0, s32 *, 0);
-    func_811098C0(&D_81184300, func_81109868(&D_811842F0, M2C_FIELD(arg0, s32 *, 0)), M2C_FIELD(arg0, s32 *, 0));
-    func_811098C0(&D_81184310, func_81109868(&D_811842F0, M2C_FIELD(arg0, s32 *, 4)), M2C_FIELD(arg0, s32 *, 4));
+    AudioHeap_InitPool(&D_81184300, AudioHeap_Alloc(&D_811842F0, M2C_FIELD(arg0, s32 *, 0)), M2C_FIELD(arg0, s32 *, 0));
+    AudioHeap_InitPool(&D_81184310, AudioHeap_Alloc(&D_811842F0, M2C_FIELD(arg0, s32 *, 4)), M2C_FIELD(arg0, s32 *, 4));
 }
 
-s32 func_81109868(M2C_UNK *, s32);                  /* extern */
-M2C_UNK func_811098C0(M2C_UNK *, s32, s32);         /* extern */
 extern M2C_UNK D_81184300;
 extern M2C_UNK D_81184320;
 extern M2C_UNK D_81184324;
@@ -330,16 +321,14 @@ extern M2C_UNK D_811843E4;
  */
 void AudioHeap_InitPersistentPoolsAndCaches(s8 *arg0) {
     M2C_FIELD(&D_81184300, s32 *, 4) = (s32) M2C_FIELD(&D_81184300, s32 *, 0);
-    func_811098C0(&D_81184324, func_81109868(&D_81184300, M2C_FIELD(arg0, s32 *, 0)), M2C_FIELD(arg0, s32 *, 0));
-    func_811098C0(&D_81184384, func_81109868(&D_81184300, M2C_FIELD(arg0, s32 *, 4)), M2C_FIELD(arg0, s32 *, 4));
-    func_811098C0(&D_811843E4, func_81109868(&D_81184300, M2C_FIELD(arg0, s32 *, 8)), M2C_FIELD(arg0, s32 *, 8));
+    AudioHeap_InitPool(&D_81184324, AudioHeap_Alloc(&D_81184300, M2C_FIELD(arg0, s32 *, 0)), M2C_FIELD(arg0, s32 *, 0));
+    AudioHeap_InitPool(&D_81184384, AudioHeap_Alloc(&D_81184300, M2C_FIELD(arg0, s32 *, 4)), M2C_FIELD(arg0, s32 *, 4));
+    AudioHeap_InitPool(&D_811843E4, AudioHeap_Alloc(&D_81184300, M2C_FIELD(arg0, s32 *, 8)), M2C_FIELD(arg0, s32 *, 8));
     AudioHeap_InitPersistentCache(&D_81184320);
     AudioHeap_InitPersistentCache(&D_81184380);
     AudioHeap_InitPersistentCache(&D_811843E0);
 }
 
-s32 func_81109868(M2C_UNK *, s32);                  /* extern */
-M2C_UNK func_811098C0(M2C_UNK *, s32, s32);         /* extern */
 extern M2C_UNK D_81184310;
 extern M2C_UNK D_81184340;
 extern M2C_UNK D_81184344;
@@ -359,9 +348,9 @@ extern M2C_UNK D_81184404;
  */
 void AudioHeap_InitTemporaryPoolsAndCaches(s8 *arg0) {
     M2C_FIELD(&D_81184310, s32 *, 4) = (s32) M2C_FIELD(&D_81184310, s32 *, 0);
-    func_811098C0(&D_81184344, func_81109868(&D_81184310, M2C_FIELD(arg0, s32 *, 0)), M2C_FIELD(arg0, s32 *, 0));
-    func_811098C0(&D_811843A4, func_81109868(&D_81184310, M2C_FIELD(arg0, s32 *, 4)), M2C_FIELD(arg0, s32 *, 4));
-    func_811098C0(&D_81184404, func_81109868(&D_81184310, M2C_FIELD(arg0, s32 *, 8)), M2C_FIELD(arg0, s32 *, 8));
+    AudioHeap_InitPool(&D_81184344, AudioHeap_Alloc(&D_81184310, M2C_FIELD(arg0, s32 *, 0)), M2C_FIELD(arg0, s32 *, 0));
+    AudioHeap_InitPool(&D_811843A4, AudioHeap_Alloc(&D_81184310, M2C_FIELD(arg0, s32 *, 4)), M2C_FIELD(arg0, s32 *, 4));
+    AudioHeap_InitPool(&D_81184404, AudioHeap_Alloc(&D_81184310, M2C_FIELD(arg0, s32 *, 8)), M2C_FIELD(arg0, s32 *, 8));
     AudioHeap_InitTemporaryCache(&D_81184340);
     AudioHeap_InitTemporaryCache(&D_811843A0);
     AudioHeap_InitTemporaryCache(&D_81184400);
@@ -593,7 +582,7 @@ void* AudioHeap_AllocCached(s32 table_type, s32 size, s32 cache, s32 id) {
         return temp_addr;
     }
 
-    persistent_addr = (void*)func_81109868((M2C_UNK*)&loaded_cache->persistent.pool, size);
+    persistent_addr = (void*)AudioHeap_Alloc((M2C_UNK*)&loaded_cache->persistent.pool, size);
     loaded_cache->persistent.entries[loaded_cache->persistent.numEntries].ramAddr = persistent_addr;
 
     if (persistent_addr == NULL) {

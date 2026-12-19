@@ -5,8 +5,6 @@
 extern f32 D_FLT_8218935C[][4];
 extern Vec3f D_8218B630;
 extern Vec3f D_8218B63C;
-void func_821224F4(CameraNode*);
-void func_82121D78(CameraNode*, f32, f32);
 void func_8212187C(s32);
 void BattleCamera_CaptureModelOrbit(ActivePokemon*, CameraNode*);
 extern f32 D_FLT_82196040;
@@ -22,11 +20,9 @@ extern f32 D_FLT_82189358[][4];
 void BattleScene_SelectNextBRollCameraShot(CameraNode*);
 void BattleScene_SelectNextBRollCameraShot(CameraNode*);
 s32 BattleScene_AdvanceCameraFrameCounter(M2C_UNK);
-void func_82122628(s32, Vec3f, s32, s32, f32, f32);
 extern f32 D_FLT_821960A8;
 void BattleScene_EaseCameraTargetToParticipant(CameraNode*, ActivePokemon*);
 void BattleScene_ResetCameraFrameCounter(void);
-extern u8* D_800603C0;
 
 void BattleScene_BRollCameraUpdateArenaOrbit(CameraNode*);
 void BattleScene_BRollCameraUpdateRotatingArenaOverview(CameraNode*);

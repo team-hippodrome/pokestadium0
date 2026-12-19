@@ -793,7 +793,6 @@ extern u8 D_8007753C;
 extern u32 D_80077558;
 extern u32 D_8007758C;
 extern QueuedEntry80043CE8 D_800FD6C0[];
-s32 func_8004D300(s32);
 
 /**
  * Queues announcer line `line_id` with `delay` and volume `volume` + 112 (clamped to 255) in a ring of 10, at
@@ -807,7 +806,7 @@ void Announcer_QueueLine(s32 line_id, f32 delay, s32 volume) {
     u32 count;
 
     if ((D_80077528 == 0) && (D_80077538 != 0) && (D_8007753C == 0)) {
-        prev_mask = func_8004D300(1);
+        prev_mask = osSetIntMask(1);
         count = D_80077558;
         if (count < 2) {
             idx = D_8007758C;
@@ -823,7 +822,7 @@ void Announcer_QueueLine(s32 line_id, f32 delay, s32 volume) {
             D_80077558 = count + 1;
             D_8007758C %= 10;
         }
-        func_8004D300(prev_mask);
+        osSetIntMask(prev_mask);
     }
 }
 

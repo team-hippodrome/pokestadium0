@@ -46,8 +46,6 @@ void Audio_RelocateSoundBankWrapper(s32 arg0, s32 arg1);
 f32 Audio_ExpApproximation(f32 arg0);
 void Audio_RelocateSoundBank(u8* arg0, s32 arg1);
 s32 Audio_RandomScale(s32 arg0);
-void Audio_FillBytes(u8* arg0, u8 arg1, u32 arg2);
-void Audio_RelocatePointerArray(u8* arg0, u32 arg1, u32 arg2);
 
 s32 func_80036640(s8 *arg0, M2C_UNK arg1) {
     M2C_FIELD(arg0, s32 *, 0x58) = 0;
@@ -551,20 +549,16 @@ extern s32 D_800B3CCC;
 extern s32 D_800B3CD0;
 void func_800374E0(s32, s32);
 void func_8003A2B8(s8*);
-extern s32 D_80000300;
 extern s32 D_80075C34;
 extern s32 D_800B3644;
 extern s32 D_800B3650;
-extern s32 D_800B3660;
+extern s32 mus_random_seed;
 extern u32 D_800B3CC4;
 extern PlayerChannelZero_1E D_800B3670[45];
 extern ALPlayer D_800B3610;
 extern ALHeap D_800B3628;
 extern void* D_800B363C;
-void func_8003A564(void*, s32, s32);
 void amCreateAudioMgr(ALSynConfig* c, amConfig* amc, u32 num_dma_buffers, s32 arg3, s32 arg4);
-void func_800468F0(ALPlayer*);
-void* func_8005C0D0(s32, s32, void*, s32, s32);
 s32 func_800388BC(void*);
 
 /**
@@ -578,10 +572,10 @@ s32 func_800388BC(void*);
  * and D_800B3650 to 1000000 / D_800B364C; allocate and zero the 0x1C-byte-per-channel
  * table D_800B363C and the 0x148-byte-per-channel array D_800B3640; build the two
  * parameter blocks and call amCreateAudioMgr; call func_800374E0(7, 0x7FFF); reset the
- * handle counter D_800B365C to 1 and D_800B3660 to 0x12345678, and clear D_800B3CC4,
+ * handle counter D_800B365C to 1 and mus_random_seed to 0x12345678, and clear D_800B3CC4,
  * D_800B3CC8, D_800B3CCC, D_80075C34 and D_800B3CD0;
  * register the player at D_800B3610 (handler func_800388BC, clientData = itself) with
- * func_800468F0; clear offsets 0xDD and 0x30 and call func_8003A2B8 on every channel;
+ * n_alSynAddPlayer; clear offsets 0xDD and 0x30 and call func_8003A2B8 on every channel;
  * set the byte at offset 0x1E of all 45 entries of D_800B3670 to 5; finally copy the
  * ALHeap into D_800B3628 and return its used size (cur - base).
  * The `pad` local only reserves the stack slot the retail frame has there.
@@ -597,16 +591,16 @@ s32 func_800371A4(s8* arg0) {
     D_800B3638 = M2C_FIELD(arg0, s32*, 0);
     D_800B3644 = M2C_FIELD(arg0, s32*, 0xC);
     D_800B3648 = M2C_FIELD(arg0, s32**, 0x10);
-    if (D_80000300 == 0) {
+    if (osTvType == 0) {
         D_800B364C = 0x32;
     } else {
         D_800B364C = 0x3C;
     }
     D_800B3650 = 0xF4240 / (s32)D_800B364C;
-    D_800B363C = func_8005C0D0(0, 0, M2C_FIELD(arg0, void**, 4), 1, D_800B3638 * 0x1C);
-    D_800B3640 = func_8005C0D0(0, 0, M2C_FIELD(arg0, void**, 4), 1, D_800B3638 * 0x148);
-    func_8003A564(D_800B363C, 0, D_800B3638 * 0x1C);
-    func_8003A564(D_800B3640, 0, D_800B3638 * 0x148);
+    D_800B363C = alHeapDBAlloc(0, 0, M2C_FIELD(arg0, void**, 4), 1, D_800B3638 * 0x1C);
+    D_800B3640 = alHeapDBAlloc(0, 0, M2C_FIELD(arg0, void**, 4), 1, D_800B3638 * 0x148);
+    Audio_FillBytes(D_800B363C, 0, D_800B3638 * 0x1C);
+    Audio_FillBytes(D_800B3640, 0, D_800B3638 * 0x148);
     D_800B3668 = D_800B3664 = M2C_FIELD(arg0, s8**, 8);
     cfg.f00 = 0x2D;
     cfg.f04 = D_800B3638;
@@ -621,7 +615,7 @@ s32 func_800371A4(s8* arg0) {
     amCreateAudioMgr(&cfg, &rate, M2C_FIELD(arg0, s32*, 0x24), M2C_FIELD(arg0, s32*, 0x28), D_800B364C);
     func_800374E0(7, 0x7FFF);
     D_800B365C = 1;
-    D_800B3660 = 0x12345678;
+    mus_random_seed = 0x12345678;
     D_800B3CC4 = 0;
     D_800B3CC8 = 0;
     D_800B3CCC = 0;
@@ -630,7 +624,7 @@ s32 func_800371A4(s8* arg0) {
     D_800B3610.next = NULL;
     D_800B3610.handler = func_800388BC;
     D_800B3610.clientData = &D_800B3610;
-    func_800468F0(&D_800B3610);
+    n_alSynAddPlayer(&D_800B3610);
     for (i = 0, off = 0; i < D_800B3638; i++, off += 0x148) {
         M2C_FIELD(D_800B3640 + off, s8*, 0xDD) = 0;
         M2C_FIELD(D_800B3640 + off, s32*, 0x30) = 0;
@@ -658,7 +652,6 @@ s32 func_8004D300(s32);
 extern s32 D_800B3CC8;
 extern s32 D_800B365C;
 extern s32 D_800B366C;
-void func_8003A598(void*, void*, s32);
 void func_8003A2B8(s8*);
 u32 func_8003A4A8();
 s32 func_80037508(s32* song) {
@@ -675,10 +668,10 @@ s32 func_80037508(s32* song) {
     func_8004D300(mask);
     count = song[0];
     if ((u32)song[1] < 0x400) {
-        func_8003A598(&song[1], song, 5);
-        func_8003A598(song[1], song, count);
-        func_8003A598(song[2], song, count);
-        func_8003A598(song[3], song, count);
+        Audio_RelocatePointerArray(&song[1], song, 5);
+        Audio_RelocatePointerArray(song[1], song, count);
+        Audio_RelocatePointerArray(song[2], song, count);
+        Audio_RelocatePointerArray(song[3], song, count);
     }
     mask = func_8004D300(1);
     handle = D_800B365C++;
@@ -1482,14 +1475,7 @@ void Audio_FadeCategoriesAndStreamsDefault(void) {
 
 void func_800395D0(channel_t* cp);
 void func_80039010(channel_t*);
-s32 func_80039328(s8*);
-f32 func_800393F8(s8*, f32);
 
-void func_80039A60(s8*);
-f32 func_80039B2C(s8*);
-f32 func_80039B7C(s8*);
-void func_80039C10(s8*);
-void func_80039D08(s8*);
 extern s32 D_80075E00;
 void func_80046860(N_ALVoice* v, u8 fxmix); /* n_alSynSetFXMix */
 
@@ -1530,12 +1516,12 @@ s32 func_800388BC(void* node) {
         if (D_800B3CC8 == 0) {
             if (M2C_FIELD(ch, s32*, 0x58) != 0) {
                 if (CH_FRAME(ch) > M2C_FIELD(ch, u64*, 0x08)) {
-                    func_80039C10(ch);
+                    Audio_AdvancePitchEnvelope(ch);
                 }
             }
             if (M2C_FIELD(ch, s32*, 0x54) != 0) {
                 if (CH_FRAME(ch) > M2C_FIELD(ch, u64*, 0x10)) {
-                    func_80039D08(ch);
+                    Audio_AdvanceVolumeEnvelope(ch);
                 }
             }
         }
@@ -1563,19 +1549,19 @@ s32 func_800388BC(void* node) {
         }
         if (M2C_FIELD(ch, u8*, 0xE7) != 0) {
             if (CH_FRAME(ch) > M2C_FIELD(ch, u32*, 0xA0)) {
-                func_80039A60(ch);
+                Audio_AdvancePanModulation(ch);
             }
         }
         detune = M2C_FIELD(ch, f32*, 0x50);
         if (M2C_FIELD(ch, u8*, 0xE8) != 0) {
-            detune += func_80039B7C(ch);
+            detune += Audio_ComputeSinePitchModulation(ch);
         }
         if (M2C_FIELD(ch, u8*, 0xE1) != 0) {
-            detune += func_80039B2C(ch);
+            detune += Audio_AdvancePeriodicPitchModulation(ch);
         }
-        pitch = func_800393F8(ch, detune);
+        pitch = Audio_AdvanceVoicePitch(ch, detune);
         if (M2C_FIELD(ch, s32*, 0xD8) != 0) {
-            vol = func_80039328(ch);
+            vol = Audio_ComputeVoiceVolume(ch);
         }
         if (D_80075E00 == 0) {
             pan = 0x40;
@@ -1854,7 +1840,6 @@ void Audio_UpdateVoicePlaybackEnd(channel_t* arg0) {
     arg0->env_state = 1;
 }
 
-void func_8003A800(void*, s32);
 //@unverified
 /**
  * Steps the envelope state (byte 0x1E) of the channel's voice at +0x144. When
@@ -1878,7 +1863,7 @@ void func_800395D0(channel_t* arg0) {
             }
             M2C_FIELD(M2C_FIELD(arg0, u8**, 0x144), s32*, 0x20) = (u32)D_800B3CC4 + temp_ft4 + 2;
             n_alSynSetVol((N_ALVoice*)M2C_FIELD(arg0, u8**, 0x144), 0, (u32)D_800B3650 * temp_ft4);
-            func_8003A800(M2C_FIELD(arg0, u8**, 0x144), 0);
+            n_alSynSetPriority(M2C_FIELD(arg0, u8**, 0x144), 0);
             M2C_FIELD(arg0, u8**, 0x144) = NULL;
             M2C_FIELD(arg0, u32*, 0xD8) = 1;
             M2C_FIELD(arg0, u8*, 0xDD) = 0;

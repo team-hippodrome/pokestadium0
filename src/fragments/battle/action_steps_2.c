@@ -2,17 +2,12 @@
 #include "battle.h"
 
 // Declared here instead of in a header: the callers of these disagree on their types.
-M2C_UNK func_82108C0C(s32);
-M2C_UNK func_8212189C();
-M2C_UNK func_82124A40();
-M2C_UNK func_82125AC8(s32);
 s32 Battle_StepPartyHpToDisplay(s32);
 s32 BattleScene_FrameParticipantFromAboveThunk(void*, void*);
 void BattleMessage_ShowForSide(s32, s32);
 void BattleScene_CameraShotTargetHighThunk(void*, void*);
 void BattleScene_RestoreUserAfterTravel(s32);
 void Battle_ClearMessageCursor(void);
-void func_8212188C(void);
 void BattleScene_FrameParticipantFromBelowClamped(void*, void*);
 void BattleScene_FrameParticipantFrontAltThunk(void*, void*);
 void BattleSound_UpdateSideHp(ActivePokemon*);
@@ -89,14 +84,14 @@ void BattleScene_SetReactionFlagFromByte1(s8 *arg0) {
  */
 void BattleScene_FinishReactionWhenHpSettled(s32 step, s32 *user_hp_done, s32 *target_hp_done) {
     if ((*user_hp_done == 1) && (*target_hp_done == 1) && (BattleScene_AdvanceCameraFrameCounterUntil(0x1E) != 0)) {
-        func_82108C0C(sActingPokemon);
+        Battle_ResetModelToIdleAnim(sActingPokemon);
         sBattleScene.scene->hitReactionKind = 0;
-        func_8212188C();
-        func_8212189C();
+        BattleScene_ResetCameraFrameCounter();
+        BattleScene_ResetCameraSubstepCounter();
         Battle_ClearMessageCursor();
         BattleScene_ClearPhaseFlag();
-        func_82124A40();
-        func_82125AC8(step);
+        BattleScene_ResetAnimationStep();
+        BattleScene_UpdateDisplayedHpAndTransition(step);
     }
 }
 
@@ -228,7 +223,7 @@ void BattleScene_ReactionNormal(CameraNode* arg0, s32 arg1) {
     switch (sBattleScene.scene->phaseSubstep) {
         case 0:
             BattleCamera_StoreShotIndex(arg1);
-            func_82124A40();
+            BattleScene_ResetAnimationStep();
             BattleScene_ResetCameraFrameCounter();
             BattleScene_SetPhaseFlag();
             BattleScene_SetDamageShakeAmplitude(sOtherPokemon);
@@ -341,7 +336,7 @@ void BattleScene_ReactionCritical(CameraNode* arg0, s32 arg1) {
     switch (sBattleScene.scene->phaseSubstep) {
         case 0:
             BattleCamera_StoreShotIndex(arg1);
-            func_82124A40();
+            BattleScene_ResetAnimationStep();
             BattleScene_ResetCameraFrameCounter();
             BattleScene_SetPhaseFlag();
             BattleScene_SetDamageShakeAmplitude(sOtherPokemon);

@@ -198,7 +198,6 @@ s32 AudioHeap_SearchCaches(s32, s32, s32);
 void AudioHeap_LoadFilter(s16*, s32, s32);
 s32 AudioLoad_SlowLoadSample(s32, u8, s8*);
 void AudioPlayback_NotePoolFill(void*, s32);
-void func_81112B84(void*);
 s32 AudioSeq_SeqChannelSetLayer(void*, s32);
 void AudioSeq_SeqLayerProcessScript(void*);
 s32 AudioSeq_HandleScriptFlowControl(void*, void*, s32, s32);
@@ -254,7 +253,7 @@ void AudioSeq_SequenceChannelProcessScript(SequenceChannel* channel) {
                 result = AudioSeq_HandleScriptFlowControl(seq_player, script_state, command, parameters[0]);
                 if (result != 0) {
                     if (result == -1) {
-                        func_81112B84(channel);
+                        AudioSeq_SequenceChannelDisable(channel);
                     } else {
                         channel->delay = result;
                     }
@@ -417,7 +416,7 @@ void AudioSeq_SequenceChannelProcessScript(SequenceChannel* channel) {
                         break;
                     case 0xCD:
                         command = (u8)parameters[0];
-                        func_81112B84(seq_player->channels[command]);
+                        AudioSeq_SequenceChannelDisable(seq_player->channels[command]);
                         break;
                     case 0xCA:
                         command = (u8)parameters[0];

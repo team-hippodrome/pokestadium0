@@ -244,7 +244,6 @@ extern s32 D_800B41A4;
 s32 func_8003834C(s32, s32, s32, s32, s32, s32, s32);
 s32 Audio_QueueSetMonoOutputCommand(s32 handle);
 s32 func_80037AC4(s32, s32);
-s32 func_8004D300(s32);
 u32 osGetCount(void);
 void func_800386E4(s32, s32);
 extern u8 D_80077548;
@@ -282,13 +281,13 @@ void Announcer_SetActive(u32 enable) {
 
     if (enable != 0) {
         if ((D_80077528 == 0) && (D_8007754C == 0)) {
-            mask = func_8004D300(mask); // mask is read uninitialized here, as in the original
+            mask = osSetIntMask(mask); // mask is read uninitialized here, as in the original
             D_8007754C = 1;
             D_80077598 = 0;
             D_80077594 = 0;
             D_800775A4 = 0;
             D_800775A0 = 0;
-            func_8004D300(mask);
+            osSetIntMask(mask);
             if (D_800775A4 == 0) {
                 D_800775A4 = func_8003834C(D_800B4188, D_800B41A4, 24, 0x80, 0x80, 0, -1);
             }
@@ -369,10 +368,10 @@ void Announcer_SetActive(u32 enable) {
                     Announcer_QueueLine(93, 0.0f, 0x80);
                     D_80077578 = 2;
                 }
-                mask = func_8004D300(1);
+                mask = osSetIntMask(1);
                 D_80077598 = 800;
                 D_8007759C = 1;
-                func_8004D300(mask);
+                osSetIntMask(mask);
                 return;
             }
             if (D_80077548 >= 4) {
@@ -439,10 +438,10 @@ void Announcer_SetActive(u32 enable) {
                         Announcer_QueueLine(93, 0.0f, 0x80);
                         D_80077578 = 2;
                     }
-                    mask = func_8004D300(1);
+                    mask = osSetIntMask(1);
                     D_80077598 = 800;
                     D_8007759C = 1;
-                    func_8004D300(mask);
+                    osSetIntMask(mask);
                 }
             } else if ((D_800FD698[0] != 0) && (D_800FD698[1] != 0)) {
                 if ((u8)osGetCount() & 1) {
@@ -465,16 +464,16 @@ void Announcer_SetActive(u32 enable) {
                 }
             } else {
                 Announcer_QueueLine(89, 0.0f, 0x80);
-                mask = func_8004D300(1);
+                mask = osSetIntMask(1);
                 D_80077598 = 800;
                 D_8007759C = 1;
-                func_8004D300(mask);
+                osSetIntMask(mask);
             }
         }
     } else {
-        mask = func_8004D300(1);
+        mask = osSetIntMask(1);
         D_8007754C = 0;
-        func_8004D300(mask);
+        osSetIntMask(mask);
         func_80037AC4(D_800775A4, 120);
         func_80037AC4(D_800775A0, 120);
         for (i = 0; i < 4; i++) {

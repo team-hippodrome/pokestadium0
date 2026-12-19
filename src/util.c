@@ -51,9 +51,6 @@ void Util_Memcpy(u32* dest, u32* src, int size) {
     }
 }
 
-M2C_UNK func_800020C0(M2C_UNK *, M2C_UNK);          /* extern */
-s32 func_80002840(M2C_UNK, M2C_UNK);                /* extern */
-M2C_UNK func_80003670();                            /* extern */
 extern s32 D_800A94E0;
 extern M2C_UNK D_80105360;
 
@@ -62,9 +59,9 @@ extern M2C_UNK D_80105360;
  * DMA completion queue, and a 64 KiB general pool. Called once from Main at boot.
  */
 void Memory_InitPools(void) {
-    func_800020C0(&D_80105360, 0x80400000);
-    func_80003670();
-    D_800A94E0 = func_80002840(0x10000, 0);
+    MainPool_Init(&D_80105360, 0x80400000);
+    Dma_InitializeCompletionQueue();
+    D_800A94E0 = MemPool_TryInit(0x10000, 0);
 }
 
 /**

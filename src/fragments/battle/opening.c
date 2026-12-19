@@ -3,7 +3,6 @@
 
 // Declared here instead of in a header: the callers of these disagree on their types.
 extern s32 D_82199DE0;
-s32 func_82101FD4(s32);
 void BattleScene_IntroStepWaitForAssets(CameraNode* arg0);
 void BattleScene_OpeningStepLandSide0Ball(CameraNode* arg0);
 void BattleScene_OpeningStepThrowSide1(CameraNode* arg0);
@@ -85,10 +84,8 @@ void BattleScene_UpdateIntroSequence(CameraNode* arg0) {
 extern s32 D_82199DE0;
 void BattleScene_ResetCameraFrameCounter(void);
 void Vec3f_SetComponentsDuplicate(Vec3f*, f32, f32, f32);
-void func_8210BCF0(Vec3f*, Vec3f*, s8*, s8*, s8*);
 s32 Audio_PlayCommand(u32 arg0, s32 arg1, s32 arg2);
 void Announcer_SetTeamSizes(s32, s32);
-void func_82136918(u8*, s32);
 /**
  * Battle opening, step 0 (BattleScene_RunOpeningSendOut): puts the camera high above the field
  * (target y 425), hides both Pokemon and starts the opening music (audio command 4).
@@ -98,12 +95,12 @@ void BattleScene_OpeningStepInitCamera(CameraNode* arg0) {
     BattleScene_ResetCameraFrameCounter();
     Vec3f_SetComponentsDuplicate(&arg0->view.targetPosition, 0.0f, 425.0f, 0.0f);
     Vec3f_SetComponentsDuplicate(&arg0->view.eyePosition, -0.15f, 15.0f, 64.8f);
-    func_8210BCF0(&arg0->view.targetPosition, &arg0->view.eyePosition, &sBattleScene.scene->orbitDistance, &sBattleScene.scene->rotationX, &sBattleScene.scene->rotationY);
+    BattleAnim_CalculateDistanceAngles(&arg0->view.targetPosition, &arg0->view.eyePosition, &sBattleScene.scene->orbitDistance, &sBattleScene.scene->rotationX, &sBattleScene.scene->rotationY);
     (*(u8**)&D_82199DE0)[1] &= ~1;
     ((u8**)&D_82199DE0)[1][1] &= ~1;
     Audio_PlayCommand(4, 0, 0);
     Announcer_SetTeamSizes(*(u8*)(*(u8**)(((u8**)&D_82199DE0)[0] + 0x860) + 2), *(u8*)(*(u8**)(((u8**)&D_82199DE0)[1] + 0x860) + 2));
-    func_82136918(*(u8**)((*(u8**)&D_82199DE0) + 0x85C), 3);
+    BattleAnim_LoadModeResourceList(*(u8**)((*(u8**)&D_82199DE0) + 0x85C), 3);
     sBattleScene.scene->phaseStep++;
 }
 
@@ -114,7 +111,7 @@ void BattleScene_OpeningStepInitCamera(CameraNode* arg0) {
  * BattleScene_OpeningStepInitCamera, then the step moved to 2.
  */
 void BattleScene_OpeningStepWaitForAssets(s32 arg0) {
-    if (func_82101FD4(D_82199DE0) != 0) {
+    if (BattleAnim_TryRegisterAssetTables(D_82199DE0) != 0) {
         sBattleScene.scene->phaseStep = (s32) (sBattleScene.scene->phaseStep + 1);
     }
 }
@@ -133,7 +130,7 @@ void BattleScene_OpeningStepOrbitCamera(CameraNode* arg0) {
     }
     sBattleScene.scene->rotationY += 0x2D8;
     Camera_ComputeEyeFromAngles(&arg0->view.targetPosition, &arg0->view.eyePosition, sBattleScene.scene->orbitDistance, sBattleScene.scene->rotationX, sBattleScene.scene->rotationY);
-    func_8210BCF0(&arg0->view.targetPosition, &arg0->view.eyePosition, &sBattleScene.scene->orbitDistance, &sBattleScene.scene->rotationX, &sBattleScene.scene->rotationY);
+    BattleAnim_CalculateDistanceAngles(&arg0->view.targetPosition, &arg0->view.eyePosition, &sBattleScene.scene->orbitDistance, &sBattleScene.scene->rotationX, &sBattleScene.scene->rotationY);
     sBattleScene.scene->easeRampRates.z = 0.0f;
 }
 
@@ -163,7 +160,7 @@ void BattleScene_OpeningStepLowerCameraAndThrowSide0(CameraNode* arg0) {
     BattleAnim_ApproachF(&arg0->view.targetPosition.y, 100.0f, sBattleScene.scene->easeRampRates.z);
     BattleAnim_ApproachF(&arg0->view.eyePosition.y, 450.0f, sBattleScene.scene->easeRampRates.z);
     sBattleScene.scene->rotationY += 0x2D8;
-    func_8210BCF0(&arg0->view.targetPosition, &arg0->view.eyePosition, (s8*)&sp3C, (s8*)&sp3A, (s8*)&sp38);
+    BattleAnim_CalculateDistanceAngles(&arg0->view.targetPosition, &arg0->view.eyePosition, (s8*)&sp3C, (s8*)&sp3A, (s8*)&sp38);
     Camera_ComputeEyeFromAngles(&arg0->view.targetPosition, &arg0->view.eyePosition, sBattleScene.scene->orbitDistance, sp3A, sBattleScene.scene->rotationY);
     if (BattleScene_AdvanceCameraFrameCounter(110) != 0) {
         Audio_PlayCommand(1, 0xFE, 0);

@@ -22,7 +22,6 @@ extern ModelDimensions sPokemonModelDimensions[2];
 extern BattleSceneStateTickSlot sBattleSceneStateTickSlots[7];
 extern s32 sBattleSceneStateTickSlotIndex;
 extern PokemonBattleCues* sSideBattleCues[];
-extern SpeciesModelTransform* sSidePresentationTransform[];
 extern u8 sPokemonWithAlternateSleepIdle[];
 extern u8 sPokemonWithAlternateSleepHitReactions[];
 extern u8 sPokemonWithNewHmInYellow[];
@@ -60,7 +59,6 @@ extern char** sBattleControllerDisconnectedMessage;
 
 void Audio_PlayMoveSound(u8, s32, s32);
 
-void BattleScene_ClearStateTickCallbacks(void);
 void BattleScene_QueueRowEffectList3(ActivePokemon* actor, s32 effect_entry);
 void BattleAnim_PlayMoveEffectScript(ActivePokemon* user, s32 move_id);
 void BattleAnim_PlayChargingMoveEffectScript(ActivePokemon* user, s32 move_id);
@@ -361,8 +359,6 @@ void BattleScene_LoadRowResourceList(ActivePokemon* active_pokemon) {
     BattleAnim_LoadModeResourceList(active_pokemon->side, sBattleSceneStateRowTable[row_index].mode);
 }
 
-s16 func_82107BF4(); // BattleScene_GetParticipantUsedMove with the s16 return this call needs
-M2C_UNK func_821368B0(s32, s16);                    /* extern */
 
 /**
  * Loads the resource list of the Pokémon's used move. No caller in the C and no pointer to it in
@@ -370,7 +366,7 @@ M2C_UNK func_821368B0(s32, s16);                    /* extern */
  * @unverified Name guessed from the code.
  */
 void BattleScene_LoadUsedMoveResourceList(ActivePokemon* active_pokemon) {
-    func_821368B0(active_pokemon->side, func_82107BF4());
+    BattleAnim_LoadMoveResourceList(active_pokemon->side, BattleScene_GetParticipantUsedMove());
 }
 
 /**
@@ -405,7 +401,6 @@ s32 func_82107A5C();
 extern s8 D_00434C00;
 extern u32 D_80073B30[];
 extern u8* D_82189180[];
-extern s8* D_82189188[];
 extern u8 D_0004EDA8[][0x20];
 extern u8 D_00050228[][0x10];
 extern f32 D_82199DF0[][4];
@@ -434,7 +429,7 @@ void ActivePokemon_LoadSpeciesModelAssets(ActivePokemon* arg0) {
     src = (s8*)((D_80073B30[type] & 0xFFFFFF) + (u32)base);
     Dma_WriteChunks(D_82189180[side], src, src + 0x814, 0);
     if (side == 1) {
-        s8** p = &D_82189188[side];
+        s8** p = &sSidePresentationTransform[side];
 
         src = (s8*)((u32)base + ((u32)D_0004EDA8[type] & 0xFFFFFF));
         Dma_WriteChunks(*p, src, src + 0x20, 0);
@@ -446,7 +441,7 @@ void ActivePokemon_LoadSpeciesModelAssets(ActivePokemon* arg0) {
         }
     } else {
         src = (s8*)((u32)base + ((u32)D_0004EDA8[type] & 0xFFFFFF));
-        Dma_WriteChunks(D_82189188[side], src, src + 0x20, 0);
+        Dma_WriteChunks(sSidePresentationTransform[side], src, src + 0x20, 0);
     }
     src = (s8*)((u32)base + ((u32)D_00050228[type] & 0xFFFFFF));
     Dma_WriteChunks(D_82199DF0[side], src, src + 0x10, 0);
@@ -797,7 +792,6 @@ void BattleScene_TickRepeatHitPlaySound(ActivePokemon* active_pokemon) {
 }
 
 void ActivePokemon_SetModelTransform(ActivePokemon*, s32, s32);
-extern s32 D_82199F78;
 /**
  * Enter callback of row 4, entered on the user: plays the target's hurt animation (cue 0xA5, 0xAF
  * for a sleeping Primeape or Exeggutor, 0xB0 while flying), or its dodge track for a weak or
@@ -819,7 +813,7 @@ void BattleScene_EnterHitReactionRow(ActivePokemon* active_pokemon) {
     }
     sActivePokemon[side]->animationTimer = 0;
     if (!(state->flags & ACTIVE_UNDERGROUND) && !(state->flags & ACTIVE_FREEZE)) {
-        if ((D_82199F78 < 0xA) || (sBattleMoveFailed != 0)) {
+        if ((sTypeEffectiveness < 0xA) || (sBattleMoveFailed != 0)) {
             cue = &sSideBattleCues[side]->moveCues[row];
             if (state->flags & ACTIVE_AIRBORNE) {
                 cue = &sSideBattleCues[side]->moveCues[0xB0];
@@ -837,7 +831,6 @@ void BattleScene_EnterHitReactionRow(ActivePokemon* active_pokemon) {
 
 void BattleAnim_PlayMoveEffectEnd(ActivePokemon*, s32);
 void ActivePokemon_SetModelTransform(ActivePokemon*, s32, s32);
-M2C_UNK func_8213B31C(M2C_UNK);
 /**
  * Row 4 tick: at the end of the target's hurt cue, finishes the hit and starts the Bind, Wrap,
  * String Shot and Constrict squeeze (transform 16) on the target.
@@ -854,7 +847,7 @@ void BattleScene_TickHitReactionEnd(ActivePokemon* active_pokemon) {
     side = BattleScene_GetParticipantSideIndex(active_pokemon);
     if (cue->endFrame + 1 == sActivePokemon[side == 0]->animationTimer) {
         if (BattleAnim_IsAssetLoadBusy((s8*)active_pokemon) == 0) {
-            func_8213B31C(1);
+            BattleAnim_CleanupEffects(1);
             BattleAnim_PlayMoveEffectEnd(sActivePokemon[side == 0], runtime->usedMove);
             if ((runtime->moveCache.lastMove == BIND) || (runtime->moveCache.lastMove == WRAP) ||
                 (runtime->moveCache.lastMove == STRING_SHOT) || (runtime->moveCache.lastMove == CONSTRICT)) {
@@ -865,7 +858,6 @@ void BattleScene_TickHitReactionEnd(ActivePokemon* active_pokemon) {
     }
 }
 
-extern u8 D_82199FCC;
 /**
  * Row 4 tick: at the end of the target's hurt cue, plays the move's hit sound (variant 1 or 5).
  * Seen in play (2026-11-13) in the 165-move sweep: it ran during the target's hurt reaction to Pay
@@ -881,7 +873,7 @@ void BattleScene_TickHitReactionPlaySound(ActivePokemon* active_pokemon) {
     other = BattleScene_GetParticipantSideIndex(active_pokemon) == 0;
     if (cue->endFrame + 1 == sActivePokemon[other]->animationTimer) {
         if (BattleAnim_IsAssetLoadBusy((s8*)active_pokemon) == 0) {
-            if (D_82199FCC == 1) {
+            if (sConfused == 1) {
                 Audio_PlayMoveSound(runtime->usedMove, sActivePokemon[other]->displayObject.objectType, 1);
             } else {
                 Audio_PlayMoveSound(runtime->usedMove, sActivePokemon[other]->displayObject.objectType, 5);
@@ -1394,7 +1386,7 @@ void BattleScene_TickQueueList3Selector2OrCFromB10(ActivePokemon* active_pokemon
 
 /**
  * Enter callback of rows 11 and 14: the target's hurt or dodge cue like
- * BattleScene_EnterHitReactionRow, keyed on D_82199FCC instead of the damage. In the per-move
+ * BattleScene_EnterHitReactionRow, keyed on sConfused instead of the damage. In the per-move
  * sweep of moves 1-33 only Sand Attack, which lowers accuracy, entered it.
  * Seen in play (2026-11-13) in the 165-move sweep: it ran for Sand Attack, Tail Whip and Leer,
  * moves that hit without damage, with row 11 in a1.
@@ -1414,7 +1406,7 @@ void BattleScene_EnterStatusHitRow(ActivePokemon* active_pokemon) {
     }
     sActivePokemon[side]->animationTimer = 0;
     if (!(state->flags & ACTIVE_UNDERGROUND) && !(state->flags & ACTIVE_FREEZE)) {
-        if ((D_82199FCC == 0) || (sBattleMoveFailed != 0)) {
+        if ((sConfused == 0) || (sBattleMoveFailed != 0)) {
             cue = &sSideBattleCues[side]->moveCues[row];
             if (state->flags & ACTIVE_AIRBORNE) {
                 cue = &sSideBattleCues[side]->moveCues[0xB0];
@@ -1485,7 +1477,6 @@ void BattleScene_TickStatDownPlayEffect(ActivePokemon* active_pokemon) {
     }
 }
 
-extern u8 D_82199FCC;
 /**
  * Row 11 tick: at the end of the user's cue, plays the move's sound on the target (variant 1 or
  * 5). In the per-move sweep row 11 ran for the 9 stat-lowering moves and the 6 damaging moves
@@ -1501,7 +1492,7 @@ void BattleScene_TickStatDownPlaySound(ActivePokemon* active_pokemon) {
     other = BattleScene_GetParticipantSideIndex(active_pokemon) == 0;
     if (cue->endFrame + 1 == sActivePokemon[other]->animationTimer) {
         if (BattleAnim_IsAssetLoadBusy((s8*)active_pokemon) == 0) {
-            if (D_82199FCC == 1) {
+            if (sConfused == 1) {
                 Audio_PlayMoveSound(runtime->usedMove, sActivePokemon[other]->displayObject.objectType, 1);
             } else {
                 Audio_PlayMoveSound(runtime->usedMove, sActivePokemon[other]->displayObject.objectType, 5);
@@ -1513,7 +1504,6 @@ void BattleScene_TickStatDownPlaySound(ActivePokemon* active_pokemon) {
 
 extern u8 D_82189190[];
 extern s16 D_8219A50C;
-void func_800199F8(ActivePokemon*, u8);
 void BattleAnim_SetModelEventTrackFromRow(ActivePokemon*, s32);
 
 /**
@@ -1529,7 +1519,7 @@ void BattleScene_TickRow20StartCueAnimation(ActivePokemon* active_pokemon) {
     if (BattleAnim_TryRegisterAssetTables(active_pokemon) != 0) {
         active_pokemon->animationTimer = 0;
         sBattleSceneStateTickSlots[sBattleSceneStateTickSlotIndex].callback = sBattleSceneStateTickSentinel;
-        func_800199F8(active_pokemon, rec->id);
+        ModelAnim_SetAnimation(active_pokemon, rec->id);
         BattleAnim_SetModelEventTrackFromRow(active_pokemon, D_82189190[D_8219A50C] - 1);
     }
 }
@@ -1543,7 +1533,7 @@ extern s16 D_8219A4F0[];
  */
 void BattleScene_EnterRow20SetCueMove(ActivePokemon* active_pokemon) {
     active_pokemon->state.runtime.usedMove = D_82189190[D_8219A4F0[0xE]];
-    func_821368B0(active_pokemon->side, D_82189190[D_8219A4F0[0xE]]);
+    BattleAnim_LoadMoveResourceList(active_pokemon->side, D_82189190[D_8219A4F0[0xE]]);
 }
 
 extern s16 D_8219A50C;
@@ -1848,9 +1838,6 @@ void BattleScene_EnterRowSetQueuedMove(ActivePokemon* active_pokemon) {
     active_pokemon->state.runtime.usedMove = (s8) D_8219A740;
 }
 
-M2C_UNK func_82101AD0();                            /* extern */
-M2C_UNK func_82104C68(s32, M2C_UNK);                /* extern */
-M2C_UNK func_8213B31C(M2C_UNK);                     /* extern */
 
 /**
  * Cleans up the running effects, clears the tick callbacks and moves the Pokémon to presentation
@@ -1858,14 +1845,11 @@ M2C_UNK func_8213B31C(M2C_UNK);                     /* extern */
  * @unverified Name guessed from the code.
  */
 void BattleScene_ResetAndEnterRow5(s32 active_pokemon) {
-    func_8213B31C(2);
-    func_82101AD0();
-    func_82104C68(active_pokemon, 5);
+    BattleAnim_CleanupEffects(2);
+    BattleScene_ClearStateTickCallbacks();
+    BattleScene_EnterStateRow(active_pokemon, 5);
 }
 
-M2C_UNK func_82101AD0();                            /* extern */
-M2C_UNK func_82104C68(s32, M2C_UNK);                /* extern */
-M2C_UNK func_8213B31C(M2C_UNK);                     /* extern */
 
 /**
  * Cleans up the running effects, clears the tick callbacks and moves the Pokémon to presentation
@@ -1873,9 +1857,9 @@ M2C_UNK func_8213B31C(M2C_UNK);                     /* extern */
  * @unverified Name guessed from the code.
  */
 void BattleScene_ResetAndEnterRow6(s32 active_pokemon) {
-    func_8213B31C(2);
-    func_82101AD0();
-    func_82104C68(active_pokemon, 6);
+    BattleAnim_CleanupEffects(2);
+    BattleScene_ClearStateTickCallbacks();
+    BattleScene_EnterStateRow(active_pokemon, 6);
 }
 
 /**
@@ -2190,12 +2174,11 @@ s32 BattleScene_IsRowAnimWaitComplete(ActivePokemon* active_pokemon, s32 frame_l
 }
 
 s32 func_8210C020(s32, s8*);
-void func_821365B0(s32, s8*, s8*, s32, s32);
 
 /**
  * Model event hook: when the Pokemon's model is idle, visible, flagged 0x20 and the scene
  * mode is 1 or 5, and its animation and frame match the side's cue record, starts the cue's
- * sound or effect (func_821365B0).
+ * sound or effect (BattleAnim_QueueEffectList3).
  * @unverified Name guessed from the code.
  */
 void BattleScene_TryQueueIdleCueEffect(s8* active_pokemon) {
@@ -2228,7 +2211,7 @@ void BattleScene_TryQueueIdleCueEffect(s8* active_pokemon) {
         return;
     }
     if (func_8210C020(2, active_pokemon) == 1) {
-        func_821365B0(cue[5], active_pokemon, active_pokemon, cue[2], cue[2]);
+        BattleAnim_QueueEffectList3(cue[5], active_pokemon, active_pokemon, cue[2], cue[2]);
     }
 }
 
@@ -2499,12 +2482,7 @@ void BattleScene_CleanupParticipantEffectMode(ActivePokemon* active_pokemon) {
 
 extern ActivePokemon* sSide2ActivePokemon;
 extern u8 D_8219A4F4;
-void func_82136708(s32, ActivePokemon*);
-u8 func_8000F1FC(u8, s32, s32, s32);
-void func_80019B28(ActivePokemon*, s32, s32, s32, s32);
 s32 ModelAnim_IsEventTrackNearEnd(ActivePokemon*);
-void func_800110E8(ActivePokemon*, s32);
-void func_80019A90(ActivePokemon*, s32);
 
 /**
  * Per-frame visual update of a battling Pokémon: shows or clears the freeze and sleep effects from
@@ -2533,14 +2511,14 @@ void BattleScene_UpdateParticipantVisuals(ActivePokemon *active_pokemon)
     }
     if ((state->flags & ACTIVE_FREEZE) && (!(mon->statusCondition & STATUS_FREEZE)))
     {
-      func_82136708(1, active_pokemon);
+      BattleAnim_StopOwnerCategoryParticles(1, active_pokemon);
       active_pokemon->displayObject.node.renderFlags |= 0x20;
       Battle_ClearRuntimeFlags((s8 *) active_pokemon, ACTIVE_FREEZE);
     }
   }
   if ((state->flags & ACTIVE_FREEZE) && (mon->hp == 0))
   {
-    func_82136708(1, active_pokemon);
+    BattleAnim_StopOwnerCategoryParticles(1, active_pokemon);
     active_pokemon->displayObject.node.renderFlags |= 0x20;
     Battle_ClearRuntimeFlags((s8 *) active_pokemon, ACTIVE_FREEZE);
   }
@@ -2548,7 +2526,7 @@ void BattleScene_UpdateParticipantVisuals(ActivePokemon *active_pokemon)
   {
     if ((sBattleScene.scene->phaseStep == 1) && (func_82107A5C(active_pokemon) == sBattleScene.scene->actingSide))
     {
-      func_82136708(3, active_pokemon);
+      BattleAnim_StopOwnerCategoryParticles(3, active_pokemon);
       Battle_ClearRuntimeFlags((s8 *) active_pokemon, ACTIVE_SLEEP);
     }
   }
@@ -2564,7 +2542,7 @@ void BattleScene_UpdateParticipantVisuals(ActivePokemon *active_pokemon)
     if (((mon->statusCondition & STATUS_SLEEP_MASK) == 0) && (state->flags & ACTIVE_SLEEP))
     {
       BattleAnim_StartCueEventTrack(active_pokemon, 0xB8, 1);
-      func_82136708(3, active_pokemon);
+      BattleAnim_StopOwnerCategoryParticles(3, active_pokemon);
       Battle_ClearRuntimeFlags((s8 *) active_pokemon, ACTIVE_SLEEP);
     }
   }
@@ -2577,10 +2555,10 @@ void BattleScene_UpdateParticipantVisuals(ActivePokemon *active_pokemon)
     active_pokemon->displayObject.node.flags &= ~1;
     Battle_ClearRuntimeFlags((s8 *) active_pokemon, ACTIVE_HOLD_RENDER);
   }
-  state->alpha = func_8000F1FC(state->alpha, 0, 0x1E, 0x1E);
+  state->alpha = Math_StepToS32(state->alpha, 0, 0x1E, 0x1E);
   if (state->alpha != 0)
   {
-    func_80019B28(active_pokemon, 0xFF, 0xFF, 0xFF, state->alpha);
+    Model_SetMaterialColor(active_pokemon, 0xFF, 0xFF, 0xFF, state->alpha);
   }
   switch (state->modelEventTrackState)
   {
@@ -2594,8 +2572,8 @@ void BattleScene_UpdateParticipantVisuals(ActivePokemon *active_pokemon)
     case 1:
       if (ModelAnim_IsEventTrackNearEnd(active_pokemon) == 1)
     {
-      func_800110E8(active_pokemon, 0);
-      func_80019A90(active_pokemon, -1);
+      ModelAnim_SetEventFrame(active_pokemon, 0);
+      ModelAnim_SetEventTrack(active_pokemon, -1);
       state->modelEventTrackState = 0;
     }
       break;
@@ -2746,7 +2724,7 @@ void BattleScene_AllocateParticipants(BattleSide* battle_teams) {
     sSide2ActivePokemon = sActivePokemon[1];
 }
 
-extern u8 D_800AAF50[];
+extern Controller gControllers[4];
 void ActivePokemon_SelectTeamRoster(ActivePokemon*, s32);
 void ActivePokemon_SetTeamMemberIndex(ActivePokemon*, s32);
 void ActivePokemon_SetReplacementState(ActivePokemon*, s32);
@@ -2758,7 +2736,7 @@ void ActivePokemon_SetController(ActivePokemon*, u8*);
  * @unverified Name was previously used only by callers of this address; the definition was still func_. Comment from Stadium 1.
  */
 void BattleScene_InitializeParticipantController(ActivePokemon* arg0) {
-    u8* sp24 = &D_800AAF50[arg0->side->teamMember[0]->controllerPort * 0x24];
+    u8* sp24 = (u8*)&gControllers[arg0->side->teamMember[0]->controllerPort];
     ActivePokemonState* state = &arg0->state;
 
     ActivePokemon_SelectTeamRoster(arg0, 0);
@@ -2777,7 +2755,6 @@ void BattleScene_SetCameraClipMaskBothSides(s32);
 void BattleScene_InitializeParticipantModel(ActivePokemon*);
 
 void BattleScene_InitializeParticipantOwnerModel(ActivePokemon*);
-void func_82108090(ActivePokemon*, void*);
 void BattleScene_InitializeParticipantAuxiliaryModel(ActivePokemon*);
 void BattleScene_SetCameraModeAndStep(s32, s32);
 void ActivePokemon_SetModelTransform(ActivePokemon*, s32, s32);
@@ -2798,8 +2775,8 @@ void BattleScene_InitializePresentation(UNUSED BattleSide* session_teams) {
     BattleScene_InitializeParticipantModel(sActivePokemon[1]);
     BattleScene_InitializeParticipantOwnerModel(sActivePokemon[0]);
     BattleScene_InitializeParticipantOwnerModel(sActivePokemon[1]);
-    func_82108090(sActivePokemon[0], &sActivePokemon[0]->afterimages);
-    func_82108090(sActivePokemon[1], &sActivePokemon[1]->afterimages);
+    BattleScene_InitializeParticipantSecondaryModels(sActivePokemon[0], &sActivePokemon[0]->afterimages);
+    BattleScene_InitializeParticipantSecondaryModels(sActivePokemon[1], &sActivePokemon[1]->afterimages);
     BattleScene_InitializeParticipantAuxiliaryModel(sActivePokemon[0]);
     BattleScene_InitializeParticipantAuxiliaryModel(sActivePokemon[1]);
 
