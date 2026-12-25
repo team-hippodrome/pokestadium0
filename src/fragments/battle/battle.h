@@ -1637,7 +1637,7 @@ extern Vtx gFullscreenQuadVtx[];
 
 extern Gfx gDL_PanelBackground[];
 
-extern ParticleDescriptor gDefaultParticleDescriptor;
+extern ParticleDescriptor gDefaultParticleDescriptor[];
 
 extern u8 gParticlePaletteSetA[];
 

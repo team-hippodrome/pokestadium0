@@ -2320,11 +2320,11 @@ void BattleAnim_DefaultEndEffect_Init(void) {
 void BattleAnim_InitializeFireBlastHit(void) {
     BattleAnim_SpawnGlobalTintColorFadeDetach(0, 0xFF, 0);
     BattleAnim_SpawnDrainFlameHueChange(10, 9, 0xE, 8, 0xC8, 0x10);
-    BattleAnim_CreateRepeatEffectSlotForCurrentOwner(4, 8, 20, BattleAnim_CallbackEnd15And22And59Desc3DSpinFade, &(&gDefaultParticleDescriptor)[0x3E], 0, 2, 0xE, 0, 0, 0);
-    BattleAnim_CreateRepeatEffectSlotForCurrentOwner(4, 8, 20, BattleAnim_CallbackEndEffect59Descriptor4FColorScaleFade, &(&gDefaultParticleDescriptor)[0x4F], 0, 2, 9, 0, 0, 0);
-    BattleAnim_CreateRepeatEffectSlotForCurrentOwner(0, 6, 40, BattleAnim_RunDaimonji, &(&gDefaultParticleDescriptor)[0x4F], 0, 1, 9, 0, 0, 0);
-    BattleAnim_CreateRepeatEffectSlotForCurrentOwner(0, 4, 60, BattleAnim_RunDaimonji, &(&gDefaultParticleDescriptor)[0x4F], 0, 1, 9, 0, 1, 0);
-    BattleAnim_CreateRepeatEffectSlotForCurrentOwner(0, 4, 60, BattleAnim_RunDaimonji, &(&gDefaultParticleDescriptor)[0x4F], 0, 1, 9, 0, 2, 0);
-    BattleAnim_CreateRepeatEffectSlotForCurrentOwner(0, 3, 80, BattleAnim_RunDaimonji, &(&gDefaultParticleDescriptor)[0x4F], 0, 1, 9, 0, 3, 0);
-    BattleAnim_CreateRepeatEffectSlotForCurrentOwner(0, 3, 80, BattleAnim_RunDaimonji, &(&gDefaultParticleDescriptor)[0x4F], 0, 1, 9, 0, 4, 0);
+    BattleAnim_CreateRepeatEffectSlotForCurrentOwner(4, 8, 20, BattleAnim_CallbackEnd15And22And59Desc3DSpinFade, &gDefaultParticleDescriptor[0x3E], 0, 2, 0xE, 0, 0, 0);
+    BattleAnim_CreateRepeatEffectSlotForCurrentOwner(4, 8, 20, BattleAnim_CallbackEndEffect59Descriptor4FColorScaleFade, &gDefaultParticleDescriptor[0x4F], 0, 2, 9, 0, 0, 0);
+    BattleAnim_CreateRepeatEffectSlotForCurrentOwner(0, 6, 40, BattleAnim_RunDaimonji, &gDefaultParticleDescriptor[0x4F], 0, 1, 9, 0, 0, 0);
+    BattleAnim_CreateRepeatEffectSlotForCurrentOwner(0, 4, 60, BattleAnim_RunDaimonji, &gDefaultParticleDescriptor[0x4F], 0, 1, 9, 0, 1, 0);
+    BattleAnim_CreateRepeatEffectSlotForCurrentOwner(0, 4, 60, BattleAnim_RunDaimonji, &gDefaultParticleDescriptor[0x4F], 0, 1, 9, 0, 2, 0);
+    BattleAnim_CreateRepeatEffectSlotForCurrentOwner(0, 3, 80, BattleAnim_RunDaimonji, &gDefaultParticleDescriptor[0x4F], 0, 1, 9, 0, 3, 0);
+    BattleAnim_CreateRepeatEffectSlotForCurrentOwner(0, 3, 80, BattleAnim_RunDaimonji, &gDefaultParticleDescriptor[0x4F], 0, 1, 9, 0, 4, 0);
 }
