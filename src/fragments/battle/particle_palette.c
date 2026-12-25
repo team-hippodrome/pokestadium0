@@ -502,7 +502,7 @@ void BattleAnim_CallbackOwnerTintPaletteApproachStop(s8 *arg0) {
         BattleAnim_SetupOwnerTintPaletteApproach(arg0);
         break;
     case 2:
-        if (func_821436A0(arg0, M2C_FIELD(arg0, u8 *, 0xC9), M2C_FIELD(arg0, u8 *, 0xA7)) != 0) {
+        if (ParticleGfx_ApproachPrimPalette(arg0, M2C_FIELD(arg0, u8 *, 0xC9), M2C_FIELD(arg0, u8 *, 0xA7)) != 0) {
             Particle_SetScratchA(arg0, 0);
             Particle_AdvanceLifecycle(arg0);
         }
@@ -543,7 +543,7 @@ void BattleAnim_CallbackOwnerTintPaletteApproachHold(s8 *particle) {
         BattleAnim_SetupOwnerTintPaletteHold(particle);
         break;
     case 2:
-        if (func_821436A0(particle, M2C_FIELD(particle, u8 *, 0xC9), M2C_FIELD(particle, u8 *, 0xA7)) != 0) {
+        if (ParticleGfx_ApproachPrimPalette(particle, M2C_FIELD(particle, u8 *, 0xC9), M2C_FIELD(particle, u8 *, 0xA7)) != 0) {
             Particle_AdvanceLifecycle(particle);
         }
         break;
@@ -629,7 +629,7 @@ void BattleAnim_CallbackOwnerTintPaletteApproachFade(s8 *particle) {
         BattleAnim_SetupOwnerTintPaletteFade(particle);
         break;
     case 2:
-        if (func_821436A0(particle, M2C_FIELD(particle, u8 *, 0xC9), M2C_FIELD(particle, u8 *, 0xA7)) != 0) {
+        if (ParticleGfx_ApproachPrimPalette(particle, M2C_FIELD(particle, u8 *, 0xC9), M2C_FIELD(particle, u8 *, 0xA7)) != 0) {
             Particle_AdvanceLifecycle(particle);
         }
         break;

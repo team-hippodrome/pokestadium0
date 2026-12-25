@@ -155,12 +155,11 @@ void BattleAnim_CallbackStart135Desc1CRisingScaleFade(Particle* arg0) {
     Particle_AddVelocityFromRotationTemplate1(arg0);
 }
 
-M2C_UNK func_821401D4(s32, M2C_UNK);                /* extern */
 void BattleAnim_InitStartEffect135ExpandingFlash(s32 arg0)
 {
   u16 sp26;
   sp26 = Particle_GetByteParam1();
-  func_821401D4(arg0, 0x3F286BCA); // 0.657895f
+  Particle_SetScaleScaled(arg0, 0.65789473f);
   ParticleGfx_RecolorPrimEnvFromPalettePair(arg0, sp26);
   if (!arg0)
   {
@@ -285,7 +284,6 @@ void BattleAnim_InitStartEffect139Descriptor22SpinFade(Particle* arg0) {
 
 void Particle_DisableAndDetach(Particle* arg0);                      /* extern */
 void Particle_AddVelocityFromRotationTemplate1(s32 arg0);                      /* extern */
-M2C_UNK func_82140228(s8 *, M2C_UNK, M2C_UNK);    /* extern */
 M2C_UNK Particle_ApproachPrimAlpha(s8 *, M2C_UNK, M2C_UNK);    /* extern */
 
 /**
@@ -302,7 +300,7 @@ void BattleAnim_CallbackStartEffect137RiseFade(Particle* particle) {
         BattleAnim_InitStartEffect139Descriptor22SpinFade(particle);
         return;
     case 2:
-        func_82140228(particle, 0x3DCCCCCD, 0x3C23D70A); // 0.1f, 0.01f
+        Particle_ApproachScale(particle, 0.1f, 0.01f);
         Particle_ApproachPrimAlpha(particle, 0, 8);
         Particle_AddVelocityFromRotationTemplate1(particle);
         Particle_DecrementParam0ToZeroThenAdvance(particle);

@@ -153,7 +153,6 @@ typedef struct Entry80066AD8 {
 extern Entry80066AD8 D_80066AD8[];
 s32 Pokemon_GetTypeIndex(u8*, s32);
 void Font_Printf(s32 x, s32 y, const char* fmt, ...);
-M2C_UNK func_8001AB6C();
 
 /**
  * Draws the colored type icon for type slot `type_slot` of Pokemon `mon`.
@@ -165,7 +164,7 @@ void LabPCList_DrawTypeIcon(s32 x, s32 y, u8* mon, s32 type_slot) {
 
     if ((*mon > 0) && (*mon < 152) && ((idx = Pokemon_GetTypeIndex(mon, type_slot)) != -1)) {
         c = D_80066AD8[idx].color;
-        func_8001AB6C();
+        Font_BeginTranslucentTextRendering();
         Font_SetActive(4, 0);
         Gfx_SetEnvColor(c.r, c.g, c.b, c.a);
         Font_Printf(x, y, (M2C_UNK*)D_80066AD8[idx].str);
@@ -199,7 +198,7 @@ void LabPCList_DrawMoveName(s32 x, s32 y, s32 mon, s32 slot) {
             color = D_80066AD8[D_8006A9D4[idx].type].color;
             str = D_8006A9D4[idx].name;
         }
-        func_8001AB6C();
+        Font_BeginTranslucentTextRendering();
         Font_SetActive(4, -1);
         Gfx_SetEnvColor(color.r, color.g, color.b, color.a);
         Font_Printf(x, y, (M2C_UNK*)str);
@@ -209,7 +208,6 @@ void LabPCList_DrawMoveName(s32 x, s32 y, s32 mon, s32 slot) {
 
 void Font_Printf(s32 x, s32 y, const char* fmt, ...);
 void Font_DrawCharAt(s32 x, s32 y, s32 chr);
-M2C_UNK func_8001AB6C();                            /* extern */
 extern u8 D_800734A8[];
 extern M2C_UNK D_8910DBB4;
 extern M2C_UNK D_8910DBBC;
@@ -224,7 +222,7 @@ extern M2C_UNK D_8910DBC4;
 void LabPCList_DrawLocation(s32 x, s32 y, s8 ***entry) {
     s32 temp_v0;
 
-    func_8001AB6C();
+    Font_BeginTranslucentTextRendering();
     Gfx_SetEnvColor(D_800734A8[0], D_800734A8[1], D_800734A8[2], D_800734A8[3]);
     temp_v0 = M2C_FIELD(**entry, s32 *, 4);
     switch (temp_v0) {                              /* irregular */

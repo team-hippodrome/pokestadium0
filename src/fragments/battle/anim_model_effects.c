@@ -201,7 +201,7 @@ void BattleAnim_OffsetParticleForSpecies(s8* arg0) {
 void BattleAnim_InitializeScreenMove(void) {
     s32 temp_v0;
 
-    BattleAnim_CreateEffectSlotForCurrentOwner(0, &BattleAnim_InitializeParticleModel, &D_8218E580, 0x1E, 1, 0xB, 0, 0x1E, 0);
+    BattleAnim_CreateEffectSlotForCurrentOwner(0, &BattleAnim_InitializeParticleModel, &gDefaultParticleDescriptor, 0x1E, 1, 0xB, 0, 0x1E, 0);
     BattleAnim_AddSpawnDelay(0xF);
     temp_v0 = BattleAnim_GetQueuedMoveId();
     switch (temp_v0) {                              /* irregular */
@@ -434,8 +434,8 @@ void BattleAnim_AllocateEffect125DisplayList(s32 arg0, arg1_func_84344CE8* arg1)
  * @unverified Name guessed from the code.
  */
 void BattleAnim_StartEffect123ModelBurst(void) {
-    BattleAnim_CreateEffectSlotForCurrentOwner(0, &BattleAnim_CallbackStartEffect125ModelBurstEmitter, &D_8218E580, 0x1E, 1, 7, 0, 0, 0);
-    BattleAnim_CreateEffectSlotForCurrentOwner(20, &BattleAnim_CallbackModelBurstAlphaFade, &D_8218E580, 0x50, 1, 0, 0, 0x33, 0);
+    BattleAnim_CreateEffectSlotForCurrentOwner(0, &BattleAnim_CallbackStartEffect125ModelBurstEmitter, &gDefaultParticleDescriptor, 0x1E, 1, 7, 0, 0, 0);
+    BattleAnim_CreateEffectSlotForCurrentOwner(20, &BattleAnim_CallbackModelBurstAlphaFade, &gDefaultParticleDescriptor, 0x50, 1, 0, 0, 0x33, 0);
 }
 
 /**
@@ -741,7 +741,7 @@ void BattleAnim_CallbackMove73End31SpawnDesc42(Particle* particle) {
  * it ran for exactly Leech Seed.
  */
 void BattleAnim_InitializeLeechSeedUse(void) {
-    BattleAnim_CreateRepeatEffectSlotForCurrentOwner(0, 4, 5, &BattleAnim_CallbackStartEffect8ModelBurstEmitter, &D_8218E580, 0, 2, 0x11, (s32) gBattleAnimCurrentAnchor, 0, 0);
+    BattleAnim_CreateRepeatEffectSlotForCurrentOwner(0, 4, 5, &BattleAnim_CallbackStartEffect8ModelBurstEmitter, &gDefaultParticleDescriptor, 0, 2, 0x11, (s32) gBattleAnimCurrentAnchor, 0, 0);
     BattleAnim_CreateRepeatEffectSlotForCurrentOwner(0, 8, 3, &BattleAnim_CallbackSharedAnimatedVerticalFade, &D_8218E7D0, 0, 1, 0x11, (s32) gBattleAnimCurrentAnchor, 0x33, 6);
 }
 
@@ -919,7 +919,7 @@ void BattleAnim_RunBlizzard(Particle* arg0) {
 void BattleAnim_InitializeBlizzardUse(void) {
     BattleAnim_SpawnGlobalTintColorFadeDetach(0, 0x10, 0x33);
     BattleAnim_SpawnDesc25AlphaFadeInHold(0, 0xFF, 0x10, 8, 0x96);
-    BattleAnim_CreateEffectSlotForCurrentOwner(0, &BattleAnim_BlizzardParticleUpdate, &D_8218E580, 0x1E, 1, 0x14, 0, 0, 0);
+    BattleAnim_CreateEffectSlotForCurrentOwner(0, &BattleAnim_BlizzardParticleUpdate, &gDefaultParticleDescriptor, 0x1E, 1, 0x14, 0, 0, 0);
 }
 
 /**
@@ -928,7 +928,7 @@ void BattleAnim_InitializeBlizzardUse(void) {
  * ran for exactly Blizzard.
  */
 void BattleAnim_InitializeBlizzardHit(void) {
-    BattleAnim_CreateRepeatEffectSlotForCurrentOwner(0, 8, 3, &BattleAnim_CallbackInitModelAnimWait, &D_8218E580, 0, 1, 0xC, 0, 0x2A, 0);
+    BattleAnim_CreateRepeatEffectSlotForCurrentOwner(0, 8, 3, &BattleAnim_CallbackInitModelAnimWait, &gDefaultParticleDescriptor, 0, 1, 0xC, 0, 0x2A, 0);
     BattleAnim_SpawnIceBeamBlizzardHitHueChange(4, 8, 0x33, 8, 0xC8, 0x18);
     BattleAnim_SetSpawnDelay(4);
     BattleAnim_CreateRepeatEffectSlotForCurrentOwner(0, 4, 6, &BattleAnim_RunBlizzard, &D_8218E7D0, 0, 4, 0xB, 9, 0x13, 0);
@@ -1320,7 +1320,7 @@ void BattleAnim_RunFlyUpwardMovementEffect(Particle* arg0) {
  * it ran for exactly Fly.
  */
 void BattleAnim_InitializeFlyUse(void) {
-    BattleAnim_CreateEffectSlotForCurrentOwner(0, &BattleAnim_RunFlyUpwardMovementEffect, &D_8218E580, 0xA, 1, 0xA, 0, 0, 0);
+    BattleAnim_CreateEffectSlotForCurrentOwner(0, &BattleAnim_RunFlyUpwardMovementEffect, &gDefaultParticleDescriptor, 0xA, 1, 0xA, 0, 0, 0);
 }
 
 /**
@@ -2495,17 +2495,17 @@ void BattleAnim_InitializeBoomUse(void) {
     BattleAnim_SpawnGlobalTintColorFadeDetach(0, 0x10, 6);
     BattleAnim_CreateEffectSlotForCurrentOwner(0, BattleAnim_RunBoomUseEffect1, &gDefaultParticleDescriptor, 0x19, 1, 0xE, 0, 0x27, 0);
     BattleAnim_SpawnDesc25AlphaFadeInHold(0, 0, 4, 0x8, 0x80);
-    BattleAnim_CreateEffectSlotForCurrentOwner(22, BattleAnim_RunBoomUseEffect2, &D_8218E580[0x54], 0, 1, 0xC, 0, 0x33, 0);
+    BattleAnim_CreateEffectSlotForCurrentOwner(22, BattleAnim_RunBoomUseEffect2, &(&gDefaultParticleDescriptor)[0x54], 0, 1, 0xC, 0, 0x33, 0);
     BattleAnim_SpawnDesc25AlphaHoldFadeOut(26, 3, 0x20, 0x8, 0xC8);
     BattleAnim_CreateEffectSlotForCurrentOwner(27, BattleAnim_CallbackStart50And82ModelScalePalFade, &gDefaultParticleDescriptor, 0, 1, 9, 0, 0x21, 0);
     BattleAnim_CreateEffectSlotForCurrentOwner(30, BattleAnim_RunBoomUseEffect6, &gDefaultParticleDescriptor, 0, 1, 9, 0, 0x21, 0);
     BattleAnim_CreateEffectSlotForCurrentOwner(34, BattleAnim_RunBoomUseEffect6, &gDefaultParticleDescriptor, 0, 1, 9, 0, 0x21, 1);
     BattleAnim_CreateEffectSlotForCurrentOwner(38, BattleAnim_RunBoomUseEffect6, &gDefaultParticleDescriptor, 0, 1, 9, 0, 0x21, 2);
-    BattleAnim_CreateEffectSlotForCurrentOwner(40, BattleAnim_CallbackStartEffects50And82Descriptor48AnimatedScaleFade, &D_8218E580[0x48], 0, 6, 0x10, 9, 0x1A, 0);
-    BattleAnim_CreateRepeatEffectSlotForCurrentOwner(50, 2, 2, BattleAnim_CallbackStartEffects50And82Descriptor4AAnimatedVerticalFade, &D_8218E580[0x4A], 0, 1, 9, 0, 0x1A, 0);
-    BattleAnim_CreateRepeatEffectSlotForCurrentOwner(51, 2, 2, BattleAnim_CallbackStartEffects50And82Descriptor4AAnimatedVerticalFade, &D_8218E580[0x4A], 0, 1, 9, 0, 0x1A, 0);
-    BattleAnim_CreateRepeatEffectSlotForCurrentOwner(52, 2, 2, BattleAnim_CallbackStartEffects50And82Descriptor4AAnimatedVerticalFade, &D_8218E580[0x4A], 0, 1, 9, 0, 0x1A, 0);
-    BattleAnim_CreateRepeatEffectSlotForCurrentOwner(54, 2, 2, BattleAnim_CallbackStartEffects50And82Descriptor4AAnimatedVerticalFade, &D_8218E580[0x4A], 0, 1, 9, 0, 0x1A, 0);
+    BattleAnim_CreateEffectSlotForCurrentOwner(40, BattleAnim_CallbackStartEffects50And82Descriptor48AnimatedScaleFade, &(&gDefaultParticleDescriptor)[0x48], 0, 6, 0x10, 9, 0x1A, 0);
+    BattleAnim_CreateRepeatEffectSlotForCurrentOwner(50, 2, 2, BattleAnim_CallbackStartEffects50And82Descriptor4AAnimatedVerticalFade, &(&gDefaultParticleDescriptor)[0x4A], 0, 1, 9, 0, 0x1A, 0);
+    BattleAnim_CreateRepeatEffectSlotForCurrentOwner(51, 2, 2, BattleAnim_CallbackStartEffects50And82Descriptor4AAnimatedVerticalFade, &(&gDefaultParticleDescriptor)[0x4A], 0, 1, 9, 0, 0x1A, 0);
+    BattleAnim_CreateRepeatEffectSlotForCurrentOwner(52, 2, 2, BattleAnim_CallbackStartEffects50And82Descriptor4AAnimatedVerticalFade, &(&gDefaultParticleDescriptor)[0x4A], 0, 1, 9, 0, 0x1A, 0);
+    BattleAnim_CreateRepeatEffectSlotForCurrentOwner(54, 2, 2, BattleAnim_CallbackStartEffects50And82Descriptor4AAnimatedVerticalFade, &(&gDefaultParticleDescriptor)[0x4A], 0, 1, 9, 0, 0x1A, 0);
     BattleAnim_SpawnOwnerTintRampDetach(22, 0x8, 0, 0xFF, 0x40);
     BattleAnim_SpawnOwnerTintRampDetach(36, 0x8, 0xFF, 0xDC, 0xC);
     BattleAnim_SpawnOwnerTintPaletteApproachStopAlt(40, 0x8, 0x17, 0x10, 0xDC);
@@ -2525,9 +2525,9 @@ void BattleAnim_InitializeBoomHit(void) {
     BattleAnim_CreateEffectSlotForCurrentOwner(0, BattleAnim_CallbackEndEffects81And82ModelScalePaletteFade, &gDefaultParticleDescriptor, 0, 1, 0xB, 0, 0x21, 0);
     BattleAnim_CreateEffectSlotForCurrentOwner(4, BattleAnim_CallbackEndEffects81And82ModelScalePaletteFade, &gDefaultParticleDescriptor, 0, 1, 0xB, 0, 0x21, 0);
     BattleAnim_CreateRepeatEffectSlotForCurrentOwner(10, 8, 4, BattleAnim_CallbackInitModelAnimWait, &gDefaultParticleDescriptor, 0, 1, 0xC, 0, 0x8, 0);
-    BattleAnim_CreateRepeatEffectSlotForCurrentOwner(12, 8, 5, BattleAnim_CallbackEndEffects81And82Descriptor46AnimatedFade, &D_8218E580[0x46], 0, 5, 0x10, 9, 0x48, 0);
-    BattleAnim_CreateRepeatEffectSlotForCurrentOwner(12, 4, 10, BattleAnim_CallbackEndEffects81And82Descriptor4AAnimatedColorFade, &D_8218E580[0x4A], 0, 4, 0xB, 9, 0, 0);
-    BattleAnim_CreateRepeatEffectSlotForCurrentOwner(12, 4, 10, BattleAnim_CallbackEndEffects81And82Descriptor4FAnimatedPaletteFade, &D_8218E580[0x4F], 0, 4, 0xE, 9, 0x1A, 0);
+    BattleAnim_CreateRepeatEffectSlotForCurrentOwner(12, 8, 5, BattleAnim_CallbackEndEffects81And82Descriptor46AnimatedFade, &(&gDefaultParticleDescriptor)[0x46], 0, 5, 0x10, 9, 0x48, 0);
+    BattleAnim_CreateRepeatEffectSlotForCurrentOwner(12, 4, 10, BattleAnim_CallbackEndEffects81And82Descriptor4AAnimatedColorFade, &(&gDefaultParticleDescriptor)[0x4A], 0, 4, 0xB, 9, 0, 0);
+    BattleAnim_CreateRepeatEffectSlotForCurrentOwner(12, 4, 10, BattleAnim_CallbackEndEffects81And82Descriptor4FAnimatedPaletteFade, &(&gDefaultParticleDescriptor)[0x4F], 0, 4, 0xE, 9, 0x1A, 0);
     BattleAnim_SpawnOwnerTintRampDetach(3, 0x8, 0, 0xFF, 0x40);
     BattleAnim_SpawnOwnerTintRampDetach(10, 0x8, 0xFF, 0xE6, 5);
     BattleAnim_SpawnOwnerTintPaletteApproachStopAlt(0x10, 0x8, 0x17, 0x10, 0xDC);
@@ -2841,7 +2841,7 @@ void BattleAnim_CallbackStartEffect69ModelPhaseWait(Particle* arg0) {
  * it ran for exactly Dig.
  */
 void BattleAnim_InitializeDigBurrowUse(void) {
-    BattleAnim_CreateEffectSlotForCurrentOwner(0, &BattleAnim_CallbackStartEffect69ModelPhaseWait, &D_8218E580, 0, 1, 0xA, 0, 0x29, 0);
+    BattleAnim_CreateEffectSlotForCurrentOwner(0, &BattleAnim_CallbackStartEffect69ModelPhaseWait, &gDefaultParticleDescriptor, 0, 1, 0xA, 0, 0x29, 0);
     BattleAnim_CreateRepeatEffectSlotForCurrentOwner(5, 2, 10, &BattleAnim_RunDigHitDust, &D_8218E7D0, 0, 2, 0xA, 0, 0x44, 9);
     BattleAnim_CreateRepeatEffectSlotForCurrentOwner(10, 5, 6, &BattleAnim_RunDigHitRocks, &D_8218E708, 0, 3, 0xA, 0, 0x44, 0xB);
 }
@@ -2861,7 +2861,7 @@ void BattleAnim_InitializeDigUse(void) {
  * Seen in play (2026-11-12): Dig's second turn ran this as end effect 0x4E.
  */
 void BattleAnim_InitializeDigHit(void) {
-    BattleAnim_CreateEffectSlotForCurrentOwner(0, &BattleAnim_InitializeParticleModel, &D_8218E580, 0, 1, 0xA, 0, 0x1D, 0);
+    BattleAnim_CreateEffectSlotForCurrentOwner(0, &BattleAnim_InitializeParticleModel, &gDefaultParticleDescriptor, 0, 1, 0xA, 0, 0x1D, 0);
     BattleAnim_CreateRepeatEffectSlotForCurrentOwner(0, 3, 3, &BattleAnim_RunDefaultHitSpark, &D_8218E728, 0, 1, 0xE, 9, 0, 0xF);
     BattleAnim_CreateRepeatEffectSlotForCurrentOwner(4, 1, 4, &BattleAnim_RunDigHitDust, &D_8218E7D0, 0, 8, 0x1B, 0, 0x44, 0xA);
     BattleAnim_CreateEffectSlotForCurrentOwner(4, &BattleAnim_RunDigHitRocks, &D_8218E708, 0, 0xC, 0x1B, 0, 0x44, 0xB);
@@ -2885,7 +2885,7 @@ void BattleAnim_InitializeKinesisUse(void) {
  * it ran for exactly Bone Club.
  */
 void BattleAnim_InitializeBoneClubUse(void) {
-    BattleAnim_CreateEffectSlotForCurrentOwner(0, &BattleAnim_CallbackInitModelAnimWait, &D_8218E580, 0, 1, 4, 0, 1, 0);
+    BattleAnim_CreateEffectSlotForCurrentOwner(0, &BattleAnim_CallbackInitModelAnimWait, &gDefaultParticleDescriptor, 0, 1, 4, 0, 1, 0);
     BattleAnim_SpawnDesc25AlphaHoldFadeOutFullAlpha(29, 2, 0x20, 0x12);
 }
 
@@ -3456,7 +3456,7 @@ void BattleAnim_InitializeEarthquakeHit(void) {
 void BattleAnim_InitializeDefenseCurlUse(void) {
     BattleAnim_SpawnOwnerTintRampDetach(4, 8, 0, 0xFF, 0x40);
     BattleAnim_SpawnOwnerModelAlphaFadeZeroStartPreset(8);
-    BattleAnim_CreateEffectSlotForCurrentOwner(12, &BattleAnim_InitializeParticleModel, &D_8218E580, 0, 1, 0xE, 0, 6, 0);
+    BattleAnim_CreateEffectSlotForCurrentOwner(12, &BattleAnim_InitializeParticleModel, &gDefaultParticleDescriptor, 0, 1, 0xE, 0, 6, 0);
     BattleAnim_InitializeDefenseCurlSharpenUseSequence();
 }
 
@@ -3469,7 +3469,7 @@ void BattleAnim_InitializeDefenseCurlUse(void) {
 void BattleAnim_InitializeSharpenUse(void) {
     BattleAnim_SpawnOwnerTintRampDetach(6, 8, 0, 0xFF, 0x40);
     BattleAnim_SpawnOwnerModelAlphaFadeZeroStartPreset(0xA);
-    BattleAnim_CreateEffectSlotForCurrentOwner(12, &BattleAnim_InitializeParticleModel, &D_8218E580, 0, 1, 0xA, 0, 7, 0);
+    BattleAnim_CreateEffectSlotForCurrentOwner(12, &BattleAnim_InitializeParticleModel, &gDefaultParticleDescriptor, 0, 1, 0xA, 0, 7, 0);
     BattleAnim_InitializeDefenseCurlSharpenUseSequence();
 }
 
@@ -3552,7 +3552,7 @@ void BattleAnim_InitializeWithdrawUse(void) {
  */
 void BattleAnim_InitializeLickUse(void) {
     if (BattleAnim_IsCurrentOwnerSpecies(0x5E) == 0) {
-        BattleAnim_CreateEffectSlotForCurrentOwner(0, &BattleAnim_CallbackInitModelAnimWait, &D_8218E580, 0, 1, 0x10, (s32) gBattleAnimCurrentAnchor, 0xA, 0);
+        BattleAnim_CreateEffectSlotForCurrentOwner(0, &BattleAnim_CallbackInitModelAnimWait, &gDefaultParticleDescriptor, 0, 1, 0x10, (s32) gBattleAnimCurrentAnchor, 0xA, 0);
     }
 }
 
@@ -3593,7 +3593,7 @@ f32 BattleAnim_OffsetAndScaleParticleForLargeSpecies(Particle* particle) {
  * it ran for exactly Lovely Kiss.
  */
 void BattleAnim_InitializeLovelyKissUse(void) {
-    BattleAnim_CreateEffectSlotForCurrentOwner(0, &BattleAnim_CallbackInitModelAnimWait, &D_8218E580, 0, 1, 0xB, 0, 0xB, 0);
+    BattleAnim_CreateEffectSlotForCurrentOwner(0, &BattleAnim_CallbackInitModelAnimWait, &gDefaultParticleDescriptor, 0, 1, 0xB, 0, 0xB, 0);
     BattleAnim_SpawnGlobalTintColorFadeDetach(42, 0x10, 0x15);
 }
 
@@ -3604,7 +3604,7 @@ void BattleAnim_InitializeLovelyKissUse(void) {
  */
 void BattleAnim_InitializeLovelyKissHit(void) {
     BattleAnim_SpawnOwnerTintPulseDetach(0, 1, 0x16, 0xFF, 0, 8);
-    BattleAnim_CreateEffectSlotForCurrentOwner(0, &BattleAnim_CallbackInitModelAnimWait, &D_8218E580, 0, 1, 9, 0, 0xC, 0);
+    BattleAnim_CreateEffectSlotForCurrentOwner(0, &BattleAnim_CallbackInitModelAnimWait, &gDefaultParticleDescriptor, 0, 1, 9, 0, 0xC, 0);
 }
 
 /**
@@ -3922,16 +3922,16 @@ void Gfx_PaletteParticleDLCallback(s32 arg0, arg1_func_84344CE8* arg1) {
  * it ran for exactly Dream Eater.
  */
 void BattleAnim_InitializeDreamEaterUse(void) {
-    BattleAnim_CreateEffectSlotForCurrentOwner(0, &BattleAnim_RunPsychedelicOverlay, &D_8218E580, 0, 1, 0xC, 0, 0, 0);
-    BattleAnim_CreateEffectSlotForCurrentOwner(0, &BattleAnim_RunDreamEaterUseEffect, &D_8218E580, 0, 1, 9, 0, 0xD, 0);
-    BattleAnim_CreateEffectSlotForCurrentOwner(4, &BattleAnim_RunDreamEaterUseEffect, &D_8218E580, 0, 1, 9, 1, 0xD, 0);
-    BattleAnim_CreateEffectSlotForCurrentOwner(8, &BattleAnim_RunDreamEaterUseEffect, &D_8218E580, 0, 1, 9, 2, 0xD, 0);
-    BattleAnim_CreateEffectSlotForCurrentOwner(12, &BattleAnim_RunDreamEaterUseEffect, &D_8218E580, 0, 1, 9, 0, 0xD, 0);
-    BattleAnim_CreateEffectSlotForCurrentOwner(0x10, &BattleAnim_RunDreamEaterUseEffect, &D_8218E580, 0, 1, 9, 1, 0xD, 0);
-    BattleAnim_CreateEffectSlotForCurrentOwner(20, &BattleAnim_RunDreamEaterUseEffect, &D_8218E580, 0, 1, 9, 2, 0xD, 0);
-    BattleAnim_CreateEffectSlotForCurrentOwner(24, &BattleAnim_RunDreamEaterUseEffect, &D_8218E580, 0, 1, 9, 0, 0xD, 0);
-    BattleAnim_CreateEffectSlotForCurrentOwner(28, &BattleAnim_RunDreamEaterUseEffect, &D_8218E580, 0, 1, 9, 1, 0xD, 0);
-    BattleAnim_CreateEffectSlotForCurrentOwner(0x20, &BattleAnim_RunDreamEaterUseEffect, &D_8218E580, 0, 1, 9, 2, 0xD, 0);
+    BattleAnim_CreateEffectSlotForCurrentOwner(0, &BattleAnim_RunPsychedelicOverlay, &gDefaultParticleDescriptor, 0, 1, 0xC, 0, 0, 0);
+    BattleAnim_CreateEffectSlotForCurrentOwner(0, &BattleAnim_RunDreamEaterUseEffect, &gDefaultParticleDescriptor, 0, 1, 9, 0, 0xD, 0);
+    BattleAnim_CreateEffectSlotForCurrentOwner(4, &BattleAnim_RunDreamEaterUseEffect, &gDefaultParticleDescriptor, 0, 1, 9, 1, 0xD, 0);
+    BattleAnim_CreateEffectSlotForCurrentOwner(8, &BattleAnim_RunDreamEaterUseEffect, &gDefaultParticleDescriptor, 0, 1, 9, 2, 0xD, 0);
+    BattleAnim_CreateEffectSlotForCurrentOwner(12, &BattleAnim_RunDreamEaterUseEffect, &gDefaultParticleDescriptor, 0, 1, 9, 0, 0xD, 0);
+    BattleAnim_CreateEffectSlotForCurrentOwner(0x10, &BattleAnim_RunDreamEaterUseEffect, &gDefaultParticleDescriptor, 0, 1, 9, 1, 0xD, 0);
+    BattleAnim_CreateEffectSlotForCurrentOwner(20, &BattleAnim_RunDreamEaterUseEffect, &gDefaultParticleDescriptor, 0, 1, 9, 2, 0xD, 0);
+    BattleAnim_CreateEffectSlotForCurrentOwner(24, &BattleAnim_RunDreamEaterUseEffect, &gDefaultParticleDescriptor, 0, 1, 9, 0, 0xD, 0);
+    BattleAnim_CreateEffectSlotForCurrentOwner(28, &BattleAnim_RunDreamEaterUseEffect, &gDefaultParticleDescriptor, 0, 1, 9, 1, 0xD, 0);
+    BattleAnim_CreateEffectSlotForCurrentOwner(0x20, &BattleAnim_RunDreamEaterUseEffect, &gDefaultParticleDescriptor, 0, 1, 9, 2, 0xD, 0);
     BattleAnim_SpawnGlobalTintColorFadeDetach(0, 8, 0x33);
 }
 
@@ -3996,7 +3996,7 @@ void BattleAnim_InitializeMeditateUse(void) {
  * it ran for exactly Night Shade.
  */
 void BattleAnim_InitializeNightShadeUse(void) {
-    BattleAnim_CreateEffectSlotForCurrentOwner(0, &BattleAnim_RunPsychedelicOverlay, &D_8218E580, 0, 1, 0xC, 2, 0, 0);
+    BattleAnim_CreateEffectSlotForCurrentOwner(0, &BattleAnim_RunPsychedelicOverlay, &gDefaultParticleDescriptor, 0, 1, 0xC, 2, 0, 0);
     BattleAnim_SpawnGlobalTintColorFadeDetach(0, 8, 0);
     BattleAnim_AddSpawnDelay(0x40);
     BattleAnim_SpawnDesc25AlphaHoldFadeOutFullAlpha(0, 2, 0x10, 8);
@@ -4013,7 +4013,7 @@ void BattleAnim_InitializeNightShadeUse(void) {
 void BattleAnim_InitializeNightShadeHit(void) {
     BattleAnim_SpawnDesc25AlphaHoldFadeOutFullAlpha(0, 2, 0x10, 8);
     BattleAnim_SpawnOwnerTintRampDetach(4, 8, 0xFF, 0, 8);
-    BattleAnim_CreateEffectSlotForCurrentOwner(0, &BattleAnim_RunPsychedelicOverlay, &D_8218E580, 0, 1, 0xC, 3, 0, 0);
+    BattleAnim_CreateEffectSlotForCurrentOwner(0, &BattleAnim_RunPsychedelicOverlay, &gDefaultParticleDescriptor, 0, 1, 0xC, 3, 0, 0);
     BattleAnim_CreateRepeatEffectSlotForCurrentOwner(4, 4, 4, &BattleAnim_RunDefaultHitSpark, &D_8218E728, 0, 3, 9, 0, 0x18, 0xD);
 }
 
@@ -4086,7 +4086,7 @@ void BattleAnim_SetupConfuseRayHitSpotlight(Particle* arg0) {
  */
 void BattleAnim_ConfuseRayParticleUpdate(Particle* arg0) {
     if (arg0->lifecycle == 1) {
-        func_8215CA14();
+        BattleAnim_SetupConfuseRayHitSpotlight(arg0);
     }
     Particle_SetRotationY(arg0, (s16) (ParticleMath_ComputeViewRotationY() + 0x8000));
 }
@@ -4164,7 +4164,7 @@ void BattleAnim_EndEffect51GlobalTintFade(void) {
  * it ran for exactly Confuse Ray.
  */
 void BattleAnim_InitializeConfuseRayUse(void) {
-    BattleAnim_CreateEffectSlotForCurrentOwner(0, &BattleAnim_CallbackStart21And93ModelAlphaAnchor, &D_8218E580, 0, 1, 0xA, 0, 0, 0);
+    BattleAnim_CreateEffectSlotForCurrentOwner(0, &BattleAnim_CallbackStart21And93ModelAlphaAnchor, &gDefaultParticleDescriptor, 0, 1, 0xA, 0, 0, 0);
     BattleAnim_SpawnGlobalTintColorFadeDetach(0, 0x20, 3);
     BattleAnim_SpawnOwnerTintRampDetach(8, 8, 0, 0xFF, 0x40);
     BattleAnim_SpawnDesc25AlphaFadeInHoldFullAlpha(12, 5, 0x10, 8);
@@ -4182,7 +4182,7 @@ void BattleAnim_InitializeConfuseRayUse(void) {
  * exactly Confuse Ray.
  */
 void BattleAnim_InitializeConfuseRayHit(void) {
-    BattleAnim_CreateEffectSlotForCurrentOwner(0, &BattleAnim_ConfuseRayParticleUpdate, &D_8218E580, 0, 1, 0xA, 0, 0, 0);
+    BattleAnim_CreateEffectSlotForCurrentOwner(0, &BattleAnim_ConfuseRayParticleUpdate, &gDefaultParticleDescriptor, 0, 1, 0xA, 0, 0, 0);
     BattleAnim_SpawnDesc25AlphaHoldFadeOutFullAlpha(0, 0, 0x10, 8);
     BattleAnim_SpawnGlobalTintColorFadeDetach(0, 0x20, 3);
     BattleAnim_SpawnOwnerTintRampDetach(8, 8, 0, 0xFF, 0x40);
@@ -4239,7 +4239,7 @@ void Gfx_WaterAnimDLCallback(s32 arg0, arg1_func_84344CE8* arg1) {
  * it ran for exactly Waterfall.
  */
 void BattleAnim_InitializeWaterfallUse(void) {
-    BattleAnim_CreateEffectSlotForCurrentOwner(0, BattleAnim_RunFillScreenOverlay, &D_8218E580, 0xFF, 1, 0xC, 0, 0xE, 8);
+    BattleAnim_CreateEffectSlotForCurrentOwner(0, BattleAnim_RunFillScreenOverlay, &gDefaultParticleDescriptor, 0xFF, 1, 0xC, 0, 0xE, 8);
     BattleAnim_AddSpawnDelay(4);
     BattleAnim_CreateRepeatEffectSlotForCurrentOwner(0, 4, 0x10, BattleAnim_CallbackSharedAnimatedVerticalFade, &D_8218E7D0, 0, 2, 0xE, 0, 0x33, 3);
     BattleAnim_CreateRepeatEffectSlotForCurrentOwner(0, 4, 0x10, BattleAnim_CallbackSharedAnimatedVerticalFade, &D_8218E650, 0, 2, 0xE, 0, 0xC, 3);
@@ -4253,7 +4253,7 @@ void BattleAnim_InitializeWaterfallUse(void) {
  * ran for exactly Waterfall.
  */
 void BattleAnim_InitializeWaterfallHit(void) {
-    BattleAnim_CreateEffectSlotForCurrentOwner(0, &BattleAnim_RunFillScreenOverlay, &D_8218E580, 0xFF, 1, 0xC, 0, 0xF, 0x40);
+    BattleAnim_CreateEffectSlotForCurrentOwner(0, &BattleAnim_RunFillScreenOverlay, &gDefaultParticleDescriptor, 0xFF, 1, 0xC, 0, 0xF, 0x40);
     BattleAnim_InitializeWaterfallUseB();
     BattleAnim_AddSpawnDelay(0x10);
     BattleAnim_CreateRepeatEffectSlotForCurrentOwner(0, 4, 5, &BattleAnim_CallbackSharedAnimatedVerticalFade, &D_8218E5D8, 0, 1, 0xE, 0, 0xC, 4);
@@ -4294,7 +4294,7 @@ void BattleAnim_InitializeSurfHit(void) {
  * it ran for exactly Crabhammer.
  */
 void BattleAnim_InitializeCrabhammerUse(void) {
-    BattleAnim_CreateEffectSlotForCurrentOwner(0, &BattleAnim_CallbackInitModelAnimWait, &D_8218E580, 0, 1, 0x13, (s32) gBattleAnimCurrentAnchor, 0x10, 0);
+    BattleAnim_CreateEffectSlotForCurrentOwner(0, &BattleAnim_CallbackInitModelAnimWait, &gDefaultParticleDescriptor, 0, 1, 0x13, (s32) gBattleAnimCurrentAnchor, 0x10, 0);
     BattleAnim_SpawnDesc25AlphaHoldFadeOutFullAlpha(34, 0, 0x10, 8);
 }
 
@@ -4571,7 +4571,7 @@ void BattleAnim_InitializePsywaveUse(void) {
  */
 void BattleAnim_InitializePsywaveHit(void) {
     BattleAnim_SpawnOwnerTintPulseDetach(0, 2, 8, 0xFF, 0, 0x10);
-    BattleAnim_CreateEffectSlotForCurrentOwner(0, &BattleAnim_RunPsywaveEffect, &D_8218E580, 0, 1, 9, 0, 1, 0);
+    BattleAnim_CreateEffectSlotForCurrentOwner(0, &BattleAnim_RunPsywaveEffect, &gDefaultParticleDescriptor, 0, 1, 9, 0, 1, 0);
     BattleAnim_CreateRepeatEffectSlotForCurrentOwner(4, 4, 4, &BattleAnim_RunDefaultHitSpark, &D_8218E728, 0, 3, 9, 0, 0x18, 0xD);
 }
 
@@ -4613,7 +4613,7 @@ void BattleAnim_RunConfusionPsychicHitEffect(Particle* arg0) {
  */
 void BattleAnim_InitializePsychicUse(void) {
     BattleAnim_SpawnGlobalTintColorFadeDetach(0, 5, 0);
-    BattleAnim_CreateEffectSlotForCurrentOwner(0, &BattleAnim_RunFillScreenOverlay, &D_8218E580, 0xFF, 1, 0xC, 8, 0x18, 5);
+    BattleAnim_CreateEffectSlotForCurrentOwner(0, &BattleAnim_RunFillScreenOverlay, &gDefaultParticleDescriptor, 0xFF, 1, 0xC, 8, 0x18, 5);
     BattleAnim_SpawnOwnerTintPulseDetach(50, 1, 8, 0, 0xFF, 0x20);
     BattleAnim_SpawnWhiteHueChange(50, 1, 0x20, 8, 0xFF);
 }
@@ -4625,7 +4625,7 @@ void BattleAnim_InitializePsychicUse(void) {
  */
 void BattleAnim_InitializeConfusionUse(void) {
     BattleAnim_SpawnGlobalTintColorFadeDetach(0, 6, 0);
-    BattleAnim_CreateEffectSlotForCurrentOwner(0, &BattleAnim_RunFillScreenOverlay, &D_8218E580, 0xFF, 1, 0xC, 7, 0x17, 6);
+    BattleAnim_CreateEffectSlotForCurrentOwner(0, &BattleAnim_RunFillScreenOverlay, &gDefaultParticleDescriptor, 0xFF, 1, 0xC, 7, 0x17, 6);
     BattleAnim_SpawnWhiteHueChange(50, 1, 0x20, 8, 0xFF);
     BattleAnim_SpawnOwnerTintPulseDetach(50, 1, 8, 0, 0xFF, 0x20);
 }
@@ -4637,7 +4637,7 @@ void BattleAnim_InitializeConfusionUse(void) {
  */
 void BattleAnim_InitializePsychicHit(void) {
     BattleAnim_SpawnGlobalTintColorFadeDetach(0, 0x40, 0);
-    BattleAnim_CreateEffectSlotForCurrentOwner(0, &BattleAnim_RunConfusionPsychicHitEffect, &D_8218E580, 0xFF, 1, 0xC, 8, 0x18, 0x20);
+    BattleAnim_CreateEffectSlotForCurrentOwner(0, &BattleAnim_RunConfusionPsychicHitEffect, &gDefaultParticleDescriptor, 0xFF, 1, 0xC, 8, 0x18, 0x20);
     BattleAnim_CreateRepeatEffectSlotForCurrentOwner(4, 4, 4, &BattleAnim_RunDefaultHitSpark, &D_8218E728, 0, 3, 9, 0, 0x18, 0xD);
     BattleAnim_SpawnOwnerTintRampDetach(8, 8, 0, 0xFF, 0x40);
     BattleAnim_SpawnDesc25AlphaHoldFadeOutFullAlpha(0, 0, 0x10, 8);
@@ -4653,7 +4653,7 @@ void BattleAnim_InitializePsychicHit(void) {
  */
 void BattleAnim_InitializeConfusionHit(void) {
     BattleAnim_SpawnGlobalTintColorFadeDetach(0, 0x40, 0);
-    BattleAnim_CreateEffectSlotForCurrentOwner(0, &BattleAnim_RunConfusionPsychicHitEffect, &D_8218E580, 0xFF, 1, 0xC, 7, 0x17, 0x20);
+    BattleAnim_CreateEffectSlotForCurrentOwner(0, &BattleAnim_RunConfusionPsychicHitEffect, &gDefaultParticleDescriptor, 0xFF, 1, 0xC, 7, 0x17, 0x20);
     BattleAnim_CreateRepeatEffectSlotForCurrentOwner(4, 4, 4, &BattleAnim_RunDefaultHitSpark, &D_8218E728, 0, 3, 9, 0, 0x18, 0xD);
     BattleAnim_SpawnOwnerTintRampDetach(8, 8, 0, 0xFF, 0x40);
     BattleAnim_SpawnDesc25AlphaHoldFadeOutFullAlpha(0, 0, 0x10, 8);
@@ -4710,7 +4710,7 @@ void BattleAnim_InitializeSkyAttackUse2(void) {
     BattleAnim_SpawnGlobalTintColorFadeDetach(0, 0x20, 6);
     BattleAnim_SpawnOwnerTintRampDetach(0, 0x12, 0, 0x80, 0x10);
     BattleAnim_SpawnInvisibility(0, 0xFF, 0, 0x10);
-    BattleAnim_CreateEffectSlotForCurrentOwner(0, &BattleAnim_RunScaryEyes, &D_8218E580, 0xFF, 1, 9, (s32) gBattleAnimCurrentAnchor, 0x12, 0x20);
+    BattleAnim_CreateEffectSlotForCurrentOwner(0, &BattleAnim_RunScaryEyes, &gDefaultParticleDescriptor, 0xFF, 1, 9, (s32) gBattleAnimCurrentAnchor, 0x12, 0x20);
     BattleAnim_CreateRepeatEffectSlotForCurrentOwner(0, 1, 12, &BattleAnim_CallbackSharedAnimatedVerticalFade, &D_8218E770, 0, 1, 9, 0, 0x16, 5);
 }
 
@@ -4882,7 +4882,7 @@ void BattleAnim_InitializeThunderHitSequence(void) {
  * it ran for exactly Solar Beam.
  */
 void BattleAnim_InitializeSolarBeamUse2(void) {
-    BattleAnim_CreateEffectSlotForCurrentOwner(0, &BattleAnim_RunFillScreenOverlay, &D_8218E580, 0xBE, 1, 9, 6, 0x15, 2);
+    BattleAnim_CreateEffectSlotForCurrentOwner(0, &BattleAnim_RunFillScreenOverlay, &gDefaultParticleDescriptor, 0xBE, 1, 9, 6, 0x15, 2);
     BattleAnim_SpawnOwnerTintRampDetach(8, 8, 0, 0xFF, 4);
     BattleAnim_InitializeSolarBeamUseSequence();
 }
@@ -4921,7 +4921,7 @@ void BattleAnim_MegaHitModelFade(Particle* arg0) {
  */
 void BattleAnim_InitializeLargePhysicalHitSpark(void) {
     BattleAnim_SpawnOwnerTintRampDetach(4, 8, 0xFF, 0, 0x20);
-    BattleAnim_CreateEffectSlotForCurrentOwner(4, &BattleAnim_MegaHitModelFade, &D_8218E580, 0, 1, 9, 0, 0x19, 0);
+    BattleAnim_CreateEffectSlotForCurrentOwner(4, &BattleAnim_MegaHitModelFade, &gDefaultParticleDescriptor, 0, 1, 9, 0, 0x19, 0);
 }
 
 /**
@@ -4960,7 +4960,7 @@ void BattleAnim_InitializeHornDrillUse(void) {
  */
 void BattleAnim_InitializeHornDrillHit(void) {
     BattleAnim_SpawnOwnerTintRampDetach(0, 0xA, 0, 0xFF, 0x40);
-    BattleAnim_CreateEffectSlotForCurrentOwner(0, &BattleAnim_CallbackInitModelAnimWait, &D_8218E580, 0, 1, 0x11, (s32) gBattleAnimCurrentAnchor, 0x1C, 1);
+    BattleAnim_CreateEffectSlotForCurrentOwner(0, &BattleAnim_CallbackInitModelAnimWait, &gDefaultParticleDescriptor, 0, 1, 0x11, (s32) gBattleAnimCurrentAnchor, 0x1C, 1);
     BattleAnim_SpawnOwnerTintRampDetach(48, 0xA, 0xFF, 0, 2);
 }
 
@@ -5003,7 +5003,7 @@ void BattleAnim_RunWeakSpear(Particle* arg0) {
  * it ran for exactly Fury Attack, Peck.
  */
 void BattleAnim_InitializeFuryAttackPeckUse(void) {
-    BattleAnim_CreateRepeatEffectSlotForCurrentOwner(0, 2, 3, &BattleAnim_RunWeakSpear, &D_8218E580, 0, 1, 0x11, 7, 0x20, 0);
+    BattleAnim_CreateRepeatEffectSlotForCurrentOwner(0, 2, 3, &BattleAnim_RunWeakSpear, &gDefaultParticleDescriptor, 0, 1, 0x11, 7, 0x20, 0);
 }
 
 /**
@@ -5012,7 +5012,7 @@ void BattleAnim_InitializeFuryAttackPeckUse(void) {
  * it ran for exactly Horn Attack.
  */
 void BattleAnim_InitializeHornAttackUse(void) {
-    BattleAnim_CreateEffectSlotForCurrentOwner(0, &BattleAnim_RunWeakSpear, &D_8218E580, 0, 1, 0x11, 7, 0x20, 1);
+    BattleAnim_CreateEffectSlotForCurrentOwner(0, &BattleAnim_RunWeakSpear, &gDefaultParticleDescriptor, 0, 1, 0x11, 7, 0x20, 1);
 }
 
 /**

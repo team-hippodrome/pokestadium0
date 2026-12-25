@@ -475,10 +475,10 @@ void BattleCamera_StartSpeciesPath(CameraNode* camera, ActivePokemon* active_pok
     s16 sp3E;
     s16 sp3C;
 
-    D_8219A5A0->splineSegmentFrames = 25;
-    D_8219A5A0->splineSegment = 1;
-    D_8219A5A0->splineT = 0.0f;
-    D_8219A5A0->splineKeyframeCount = 0;
+    sBattleScene.scene->splineSegmentFrames = 25;
+    sBattleScene.scene->splineSegment = 1;
+    sBattleScene.scene->splineT = 0.0f;
+    sBattleScene.scene->splineKeyframeCount = 0;
     count = 0;
     BattleCamera_LoadSpeciesPathPoints(active_pokemon);
     p = (Vec3f*)&D_FLT_8219A5B0;
@@ -489,7 +489,7 @@ loop:
         p[-1].y = M2C_FIELD(active_pokemon, f32*, 0x28) + p[-1].y;
         goto loop; // FAKE
     }
-    D_8219A5A0->splineKeyframeCount = count;
+    sBattleScene.scene->splineKeyframeCount = count;
     BattleScene_GetParticipantAimPoint(active_pokemon, &D_FLT_8219A718);
     BattleScene_SetCameraAtFromAnchor((s32)active_pokemon, (s32)camera, *(Vec3f*)&D_FLT_8219A718, 0, 0, 0.0f, (f32)0.0);
     D_FLT_8219A718 *= active_pokemon->facingDirection;
@@ -618,7 +618,7 @@ s32 BattleCamera_StepPath(CameraNode* camera, ActivePokemon* active_pokemon) {
     }
     if (var_v1 >= 3) {
         Battle_ComputeSplineWeightsVariantA(sp28, D_8219A5A0->splineT);
-        var_v1 = D_8219A5A0->splineSegment;
+        var_v1 = sBattleScene.scene->splineSegment;
     }
     BattleCamera_BlendPathPoints(active_pokemon, camera, &camera->view.eyePosition, sp28, (Vec3f*)&D_FLT_8219A5B0, var_v1 - 1);
     if (camera->view.eyePosition.y < 15.0f) {
@@ -670,7 +670,7 @@ s32 BattleCamera_StepPathLateEase(CameraNode* camera, ActivePokemon* active_poke
     }
     if (var_v1 >= 3) {
         Battle_ComputeSplineWeightsVariantA(sp30, D_8219A5A0->splineT);
-        var_v1 = D_8219A5A0->splineSegment;
+        var_v1 = sBattleScene.scene->splineSegment;
     }
     BattleCamera_BlendPathPoints(active_pokemon, camera, &camera->view.eyePosition, sp30, (Vec3f*)&D_FLT_8219A5B0, var_v1 - 1);
     if (camera->view.eyePosition.y < 15.0f) {
@@ -825,7 +825,7 @@ s32 BattleCamera_StepDemoPath(CameraNode* camera, ActivePokemon* active_pokemon)
     }
     if (var_v1 >= 3) {
         Battle_ComputeSplineWeightsVariantA(sp30, D_8219A5A0->splineT);
-        var_v1 = D_8219A5A0->splineSegment;
+        var_v1 = sBattleScene.scene->splineSegment;
     }
     BattleCamera_BlendDemoPathPoints(active_pokemon, camera, &camera->view.eyePosition, sp30, (Vec3f*)&D_FLT_8219A5B0, var_v1 - 1);
     if (camera->view.eyePosition.y < 15.0f) {

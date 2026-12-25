@@ -1236,7 +1236,6 @@ extern M2C_UNK D_8218E700;
 
 extern M2C_UNK func_82154248;
 
-extern ParticleDescriptor D_8218E580[];
 
 extern M2C_UNK D_8218E7A0;
 

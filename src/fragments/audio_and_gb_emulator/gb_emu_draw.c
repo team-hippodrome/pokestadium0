@@ -274,7 +274,7 @@ s32 GbPak_WriteVerifiedSramBlock(s32 arg0, s32 arg1, s32 arg2) {
             GbPak_PrepareProbeBlock(entry, n);
             ret = osGbpakReadWrite((s32)ch->pfs, 1, addr, (M2C_UNK*)entry, 0x20);
             if (ret == 0 && (ret = osGbpakReadWrite((s32)ch->pfs, 0, addr, &D_811564A0, 0x20)) == 0 &&
-                (ret = func_80057910(&D_811564A0, entry, 0x20)) == 0 && --n == 0) {
+                (ret = bcmp(&D_811564A0, entry, 0x20)) == 0 && --n == 0) {
                 ch->unk98 = arg2;
                 ch->sramAddr = arg1;
                 ch->unkA2 = 0;
@@ -1088,7 +1088,7 @@ s32 GbPak_IdentifyCartridge(u8* arg0) {
     bcopy(arg0 + 0x44, buf, 8);
     for (i = 4; i != 0; i--, entry += 0x18) {
         buf[3] = entry[0x13];
-        if ((func_80057910(arg0 + 0x34, entry, 0x10) == 0) && (func_80057910(buf, entry + 0x10, 8) == 0)) {
+        if ((bcmp(arg0 + 0x34, entry, 0x10) == 0) && (bcmp(buf, entry + 0x10, 8) == 0)) {
             break;
         }
     }

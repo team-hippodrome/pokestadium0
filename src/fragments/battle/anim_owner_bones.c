@@ -282,7 +282,6 @@ void Particle_MarkInactive(Particle* arg0) {
     arg0->lifecycle = 0;
 }
 
-M2C_UNK func_8213D260();                            /* extern */
 
 /**
  * Ends the particle: clears its lifecycle and the words at 0x08 and 0x0C, then resets its phase.
@@ -291,7 +290,7 @@ void Particle_DisableAndDetach(Particle* arg0) {
     arg0->lifecycle = 0;
     M2C_FIELD(arg0, s32 *, 8) = 0;
     M2C_FIELD(arg0, s32 *, 0xC) = 0;
-    func_8213D260();
+    Particle_ResetPhase(arg0);
 }
 
 /**

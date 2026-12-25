@@ -185,7 +185,7 @@ void Display_ClearForReset(void) {
             for (i = 0; i < 16; i++) { for (j = 0; j < width; j++) { *(p++) = 0; } p += width * 14; }
             // clang-format on
         } else {
-            func_80052DC0(1, width);
+            osViBlack(1);
         }
         D_800870D0.nmiClearStep++;
         osWritebackDCacheAll();

@@ -5,7 +5,6 @@
 // Declared here instead of in a header: the callers of these disagree on their types.
 M2C_UNK BattleScene_BeginCameraReturnTransition();
 extern f32 D_FLT_82189354[][4];
-extern u8* D_82189180[];
 s32 Battle_StepPartyHpToDisplay(ActivePokemon*);
 s32 func_8210C020(M2C_UNK, s32);
 s32 BattleScene_FrameParticipantFromAboveThunk(void*, void*);
@@ -38,7 +37,6 @@ extern s32 D_8219A560;
 extern s32 D_8219A564;
 extern s32 D_8219A570;
 extern s32 D_8219A578;
-extern u8* D_82189180[];
 extern u8* D_8218B2F4[];
 extern u8 D_8219A4F4;
 extern u8 D_80073D84[];
@@ -73,7 +71,7 @@ void BattleAnim_RenderNop2(void) {
  */
 void BattleScene_ReactionMultiHitEnd(CameraNode* arg0, void* arg1) {
     BattleMonRuntime* sp24 = &(sActingPokemon)->state.runtime;
-    MovePresentationCue* temp_v1 = (sp24->usedMove - 1) + (MovePresentationCue*)D_82189180[BattleScene_GetParticipantSideIndex(sOtherPokemon)];
+    MovePresentationCue* temp_v1 = (sp24->usedMove - 1) + (MovePresentationCue*)sSideBattleCues[BattleScene_GetParticipantSideIndex(sOtherPokemon)];
     volatile s32 sp1C;
 
     if (sOtherPokemon->displayObject.objectType == 0x98) {
@@ -1694,7 +1692,7 @@ void BattleScene_PhaseEndTurn(s32 arg0) {
 void BattleScene_PhaseCrashDamage(CameraNode* arg0) {
     UNUSED s32 pad; // FAKE: stack padding
     s32 side = sBattleScene.scene->actingSide;
-    u8* sp1C = D_82189180[side] + 0x738;
+    u8* sp1C = (u8*)sSideBattleCues[side] + 0x738;
 
     BattleScene_ResetCameraFovTo30(arg0);
     switch (sBattleScene.scene->phaseStep) {

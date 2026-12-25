@@ -785,8 +785,6 @@ s32 Cry_IsPlaying(void) {
  */
 s32 Audio_GetActivityScore();                                /* extern */
 extern u8 D_80075E0C;
-extern s32 D_80075E30;
-extern s8 D_800B3F78;
 extern s32 D_800B3F94;
 
 /**
@@ -806,8 +804,8 @@ s32 Audio_SetEnabled(s32 arg0) {
         goto block_5; // FAKE: goto
     }
     osAiSetFrequency(D_800B3F94);
-    D_80075E30 = 0;
-    D_800B3F78 = 0;
+    lastInfo = 0;
+    dmaState.initialized = 0;
     D_80075E0C = 0;
 block_5:
     return 1;

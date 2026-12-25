@@ -33,9 +33,7 @@ void SceneMode7_UnusedNop(void) {
 }
 
 M2C_UNK func_80006998(M2C_UNK);                     /* extern */
-M2C_UNK func_82121D78(s32, M2C_UNK, M2C_UNK);       /* extern */
 M2C_UNK BattleCamera_PlayShot(s8 *, s32, M2C_UNK);        /* extern */
-extern s8 *D_82199DE0;
 extern s8 *D_8219A580;
 
 /**
@@ -46,12 +44,12 @@ extern s8 *D_8219A580;
 void SceneMode7_StepInit(s32 camera) {
     s8 *sp1C;
 
-    sp1C = D_82199DE0 + 0x78C;
+    sp1C = (s8*)sActivePokemon[0] + 0x78C;
     sBattleScene.scene->cameraPresetId = 0;
-    func_82121D78(camera, 0x41A00000, 0x457A0000);
+    BattleScene_SetCameraClipPlanes(camera, 20.0f, 4000.0f);
     BattleScene_ResetCameraFrameCounter();
     sBattleScene.scene->actingSide = 0U;
-    D_8219A580 = (&D_82199DE0)[sBattleScene.scene->actingSide];
+    D_8219A580 = ((s8**)sActivePokemon)[sBattleScene.scene->actingSide];
     M2C_FIELD(sp1C, s32 *, 8) = 0;
     BattleCamera_PlayShot(D_8219A580, camera, 3);
     BattleAnim_LoadModeResourceList((s32)((ActivePokemon*)D_8219A580)->side, 9);

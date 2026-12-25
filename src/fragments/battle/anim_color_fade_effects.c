@@ -23,7 +23,6 @@ extern s16 D_8219CB1A;
 extern const char D_821978C8[];
 
 #include "m2c_macros.h"
-extern ParticleDescriptor D_8218E580[];
 
 M2C_UNK Particle_AnimateFramesForwardLooped(s8 *, M2C_UNK, M2C_UNK, M2C_UNK, s32, s32);
 
@@ -336,7 +335,6 @@ void BattleAnim_ContinueFireBreathFlameGeometry(Particle* arg0) {
 
 void Particle_MarkInactive(Particle* arg0);                      /* extern */
 M2C_UNK Particle_AnimateFramesForwardLoopedThenAdvance(s8 *, M2C_UNK, M2C_UNK, M2C_UNK, s32, s32); /* extern */
-M2C_UNK func_82140228(s8 *, M2C_UNK, M2C_UNK);    /* extern */
 M2C_UNK Particle_ApproachPrimAlpha(s8 *, M2C_UNK, M2C_UNK);    /* extern */
 
 /**
@@ -363,7 +361,7 @@ void BattleAnim_CallbackFireSmokeParticle(Particle* particle) {
     case 3:
         Particle_AnimateFramesForwardLoopedThenAdvance(particle, 0, 7, 1, 2, 0);
         Particle_ApproachPrimAlpha(particle, 0x20, 4);
-        func_82140228(particle, 0x3F400000, 0x3D4CCCCD); // 0.75f, 0.05f
+        Particle_ApproachScale(particle, 0.75f, 0.05f);
         break;
     case 4:
         Particle_MarkInactive(particle);
@@ -655,9 +653,6 @@ void BattleAnim_SetupOscillatingFlameUnderneathPokemon(Particle* arg0) {
 
 void Particle_DisableAndDetach(Particle* arg0);                      /* extern */
 M2C_UNK Particle_AnimateFramesForwardLoopedThenAdvance(s8 *, M2C_UNK, M2C_UNK, M2C_UNK, s32, s32); /* extern */
-M2C_UNK func_8213E1FC(s8 *, M2C_UNK);             /* extern */
-M2C_UNK func_82140064(s8 *, M2C_UNK, M2C_UNK);    /* extern */
-M2C_UNK func_82140228(s8 *, M2C_UNK, M2C_UNK);    /* extern */
 M2C_UNK Particle_ApproachPrimGreen(s8 *, M2C_UNK, M2C_UNK);    /* extern */
 M2C_UNK Particle_ApproachEnvRed(s8 *, M2C_UNK, M2C_UNK);    /* extern */
 s32 Particle_ApproachPrimAlpha(s8 *, M2C_UNK, M2C_UNK);        /* extern */
@@ -689,9 +684,9 @@ void BattleAnim_RunOscillatingFlameUnderneathPokemon(Particle* arg0) {
         return;
     case 3:
         Particle_AnimateFramesForwardLoopedThenAdvance(arg0, 0, 7, 1, 2, -1);
-        func_82140228(arg0, 0x3F800000, 0x3DCCCCCD); // 1.0f, 0.1f
-        func_8213E1FC(arg0, 0x40000000); // 2.0f
-        func_82140064(arg0, 0x41200000, 0x800); // 10.0f
+        Particle_ApproachScale(arg0, 1.0f, 0.1f);
+        Particle_AddMotionOffsetYScaled(arg0, 2.0f);
+        Particle_UpdateRotatingVelocityXZ(arg0, 10.0f, 0x800);
         Particle_ApproachPrimGreen(arg0, 0, 4);
         Particle_ApproachEnvRed(arg0, 0, 4);
         if ((Particle_DecrementParam0ToZero(arg0) != 0) && (Particle_ApproachPrimAlpha(arg0, 0, 0x18) != 0)) {
@@ -726,8 +721,6 @@ void BattleAnim_SetupFireSpinFlame(Particle* arg0) {
     Particle_AdvanceLifecycle(arg0);
 }
 
-M2C_UNK func_82140064(s8 *, M2C_UNK, M2C_UNK);    /* extern */
-M2C_UNK func_82140228(s8 *, M2C_UNK, M2C_UNK);    /* extern */
 
 /**
  * Particle callback of the Fire Spin animation. Player sweep (all 165 moves used in battle): only
@@ -747,11 +740,11 @@ void BattleAnim_FireSpinParticleUpdate(Particle* arg0) {
         }
         break;
     case 3:
-        func_82140228(arg0, 0x3F800000, 0x3DCCCCCD); // 1.0f, 0.1f
+        Particle_ApproachScale(arg0, 1.0f, 0.1f);
         break;
     }
     if (Particle_IsRenderingEnabled(arg0) != 0) {
-        func_82140064(arg0, 0x42480000, 0); // 50.0f
+        Particle_UpdateRotatingVelocityXZ(arg0, 50.0f, 0);
     }
 }
 
@@ -826,7 +819,6 @@ void BattleAnim_SetupEmberProjectileAfterimages(Particle* arg0) {
 
 void Particle_DisableAndDetach(Particle* arg0);                      /* extern */
 M2C_UNK Particle_AnimateFramesForwardLoopedThenAdvance(s8 *, M2C_UNK, M2C_UNK, M2C_UNK, s32, s32); /* extern */
-M2C_UNK func_82140228(s8 *, M2C_UNK, M2C_UNK);    /* extern */
 M2C_UNK Particle_ApproachPrimAlpha(s8 *, M2C_UNK, M2C_UNK);    /* extern */
 
 /**
@@ -849,7 +841,7 @@ void BattleAnim_EmberParticleUpdateB(Particle* arg0) {
         Particle_DisableAndDetach(arg0);
         break;
     }
-    func_82140228(arg0, 0x3F19999A, 0x3D4CCCCD); // 0.6f, 0.05f
+    Particle_ApproachScale(arg0, 0.6f, 0.05f);
 }
 
 /**
@@ -917,7 +909,6 @@ void BattleAnim_SetupEmberBurstEmitter(Particle* arg0) {
 
 void Particle_MarkInactive(Particle* arg0);                      /* extern */
 M2C_UNK Particle_AnimateFramesForwardLoopedThenAdvance(s8 *, M2C_UNK, M2C_UNK, M2C_UNK, s32, s32); /* extern */
-M2C_UNK func_82140228(s8 *, M2C_UNK, M2C_UNK);    /* extern */
 
 /**
  * Particle callback of the Ember animation. Player sweep (all 165 moves used in battle): only
@@ -938,7 +929,7 @@ void BattleAnim_EmberParticleUpdateA(Particle* arg0) {
         Particle_AnimateFramesForwardLoopedThenAdvance(arg0, 0, 3, 1, 2, 0);
         Particle_AddVelocityXZFromRotationYPlusHalfTurn(arg0);
         ParticleGfx_ApproachPrimEnvPalettePair(arg0, 0, 0x20);
-        func_82140228(arg0, 0x3FC00000, 0x3DCCCCCD); // 1.5f, 0.1f
+        Particle_ApproachScale(arg0, 1.5f, 0.1f);
         return;
     case 4:
         Particle_MarkInactive(arg0);
@@ -1266,7 +1257,6 @@ void BattleAnim_SetupEggBombHitEffect(Particle* arg0) {
 void Particle_DisableAndDetach(Particle* arg0);                      /* extern */
 M2C_UNK Particle_AnimateFramesForwardLoopedThenAdvance(s8 *, M2C_UNK, M2C_UNK, M2C_UNK, s32, s32); /* extern */
 void Particle_AddVelocityFromRotationTemplate1(s32 arg0);                      /* extern */
-M2C_UNK func_82140228(s8 *, M2C_UNK, M2C_UNK);    /* extern */
 M2C_UNK Particle_ApproachPrimAlpha(s8 *, M2C_UNK, M2C_UNK);    /* extern */
 
 /**
@@ -1290,7 +1280,7 @@ void BattleAnim_CallbackEnd40Desc48SpreadScaleAlphaFade(Particle* arg0) {
         return;
     case 3:
         Particle_AnimateFramesForwardLoopedThenAdvance(arg0, 2, 7, 1, 1, 0);
-        func_82140228(arg0, 0x3F99999A, 0x3D4CCCCD); // 1.2f, 0.05f
+        Particle_ApproachScale(arg0, 1.2f, 0.05f);
         Particle_ApproachPrimAlpha(arg0, 0x64, 0x10);
         Particle_AddVelocityFromRotationTemplate1(arg0);
         return;
@@ -1331,7 +1321,6 @@ void BattleAnim_SetupSecondaryBombExplosion(Particle* arg0) {
 void Particle_DisableAndDetach(Particle* arg0);                      /* extern */
 M2C_UNK Particle_AddPosOffsetYScaled(s8 *, M2C_UNK);             /* extern */
 void Particle_AddVelocityFromRotationTemplate1(s32 arg0);                      /* extern */
-M2C_UNK func_82140228(s8 *, M2C_UNK, M2C_UNK);    /* extern */
 M2C_UNK Particle_ApproachPrimRed(s8 *, M2C_UNK, M2C_UNK);    /* extern */
 M2C_UNK Particle_ApproachPrimGreen(s8 *, M2C_UNK, M2C_UNK);    /* extern */
 s32 Particle_ApproachPrimAlpha(s8 *, M2C_UNK, M2C_UNK);        /* extern */
@@ -1358,7 +1347,7 @@ void BattleAnim_RunSecondaryBombExplosion(Particle* arg0) {
         }
         return;
     case 3:
-        func_82140228(arg0, 0x3F800000, 0x3DCCCCCD); // 1.0f, 0.1f
+        Particle_ApproachScale(arg0, 1.0f, 0.1f);
         Particle_ApproachPrimRed(arg0, 0, 0xC);
         Particle_ApproachPrimGreen(arg0, 0, 0x20);
         Particle_AddVelocityFromRotationTemplate1(arg0);
@@ -1410,7 +1399,6 @@ void BattleAnim_SetupEmberHitFireball(Particle* arg0) {
 void Particle_DisableAndDetach(Particle* arg0);                      /* extern */
 M2C_UNK Particle_AnimateFramesForwardLoopedThenAdvance(s8 *, M2C_UNK, M2C_UNK, M2C_UNK, s32, s32); /* extern */
 void Particle_AddVelocityFromRotationTemplate1(s32 arg0);                      /* extern */
-M2C_UNK func_82140228(s8 *, M2C_UNK, M2C_UNK);    /* extern */
 M2C_UNK Particle_ApproachPrimAlpha(s8 *, M2C_UNK, M2C_UNK);    /* extern */
 
 /**
@@ -1434,7 +1422,7 @@ void BattleAnim_CallbackEnd56Desc46RisingScaleAlphaFade(Particle* arg0) {
         return;
     case 3:
         Particle_AnimateFramesForwardLoopedThenAdvance(arg0, 2, 7, 1, 1, 0);
-        func_82140228(arg0, 0x3EE66667, 0x3D99999A); // 0.45f, 0.075f
+        Particle_ApproachScale(arg0, 0.45000002f, 0.075f);
         Particle_ApproachPrimAlpha(arg0, 0x64, 0x10);
         Particle_AddVelocityFromRotationTemplate1(arg0);
         return;
@@ -1498,7 +1486,7 @@ void BattleAnim_EmberSpreadScaleAlphaRise(Particle* arg0) {
             Particle_ApproachStepMagnitude(arg0, 0.5, 0.5f);
             Particle_AddVelocityFromRotationTemplate1(arg0);
             if (Particle_DecrementParam0ToZero(arg0) != 0) {
-                func_8213E1FC(arg0, 0x3F000000); // 0.5f
+                Particle_AddMotionOffsetYScaled(arg0, 0.5f);
                 Particle_PrimAlpha_Approach_0BC2C(arg0, 0x64, 0x10);
             }
             break;
@@ -1540,7 +1528,6 @@ void BattleAnim_SetupFirePunchLingeringHitSpark(Particle* arg0) {
 void Particle_DisableAndDetach(Particle* arg0);                      /* extern */
 M2C_UNK Particle_AddPosOffsetYScaled(s8 *, M2C_UNK);             /* extern */
 void Particle_AddVelocityFromRotationTemplate1(s32 arg0);                      /* extern */
-M2C_UNK func_82140228(s8 *, M2C_UNK, M2C_UNK);    /* extern */
 M2C_UNK Particle_ApproachPrimRed(s8 *, M2C_UNK, M2C_UNK);    /* extern */
 M2C_UNK Particle_ApproachPrimGreen(s8 *, M2C_UNK, M2C_UNK);    /* extern */
 s32 Particle_ApproachPrimAlpha(s8 *, M2C_UNK, M2C_UNK);        /* extern */
@@ -1569,7 +1556,7 @@ void BattleAnim_RunFirePunchLingeringHitSpark(Particle* arg0) {
     case 3:
         Particle_ApproachPrimRed(arg0, 0, 0xC);
         Particle_ApproachPrimGreen(arg0, 0, 0x20);
-        func_82140228(arg0, 0x3FC00000, 0x3E19999A); // 1.5f, 0.15f
+        Particle_ApproachScale(arg0, 1.5f, 0.15f);
         BattleAnim_FirePunchEmberEggBombColorChange(arg0);
         Particle_AddVelocityFromRotationTemplate1(arg0);
         Particle_AddPosOffsetYScaled(arg0, 0x3ECCCCCD); // 0.4f
@@ -1618,7 +1605,6 @@ void BattleAnim_SetupAfterImpactSmoke(Particle* arg0) {
 
 void Particle_DisableAndDetach(Particle* arg0);                      /* extern */
 M2C_UNK Particle_AnimateFramesForwardLoopedThenAdvance(s8 *, M2C_UNK, M2C_UNK, M2C_UNK, s32, s32); /* extern */
-M2C_UNK func_82140228(s8 *, M2C_UNK, M2C_UNK);    /* extern */
 M2C_UNK Particle_ApproachPrimAlpha(s8 *, M2C_UNK, M2C_UNK);    /* extern */
 
 /**
@@ -1642,7 +1628,7 @@ void BattleAnim_RunAfterImpactSmoke(Particle* arg0) {
         return;
     case 3:
         Particle_AnimateFramesForwardLoopedThenAdvance(arg0, 2, 7, 1, 1, 0);
-        func_82140228(arg0, 0x3E99999A, 0x3D4CCCCD); // 0.3f, 0.05f
+        Particle_ApproachScale(arg0, 0.3f, 0.05f);
         Particle_ApproachPrimAlpha(arg0, 0x64, 0x10);
         return;
     case 4:
@@ -1684,7 +1670,6 @@ void BattleAnim_SetupFirePunchHitEffect(Particle* arg0) {
 
 void Particle_MarkInactive(Particle* arg0);                      /* extern */
 M2C_UNK Particle_AnimateFramesForwardLoopedThenAdvance(s8 *, M2C_UNK, M2C_UNK, M2C_UNK, s32, s32); /* extern */
-M2C_UNK func_82140228(s8 *, M2C_UNK, M2C_UNK);    /* extern */
 M2C_UNK Particle_ApproachPrimGreen(s8 *, M2C_UNK, M2C_UNK);    /* extern */
 M2C_UNK Particle_ApproachPrimBlue(s8 *, M2C_UNK, M2C_UNK);    /* extern */
 M2C_UNK Particle_ApproachEnvGreen(s8 *, M2C_UNK, M2C_UNK);    /* extern */
@@ -1711,7 +1696,7 @@ void BattleAnim_RunFirePunchHitEffect(Particle* arg0) {
         return;
     case 3:
         Particle_AnimateFramesForwardLoopedThenAdvance(arg0, 0, 7, 1, 1, 0);
-        func_82140228(arg0, 0x3F800000, 0x3CA3D70A); // 1.0f, 0.02f
+        Particle_ApproachScale(arg0, 1.0f, 0.02f);
         Particle_ApproachPrimBlue(arg0, 0, 0x20);
         Particle_ApproachEnvGreen(arg0, 0, 0x20);
         if (arg0->textureFrame >= 6) {
@@ -1908,7 +1893,6 @@ void BattleAnim_ContinueFireBlastHitFrontFlames(Particle* arg0) {
 
 void Particle_MarkInactive(Particle* arg0);                      /* extern */
 M2C_UNK Particle_AnimateFramesForwardLoopedThenAdvance(s8 *, M2C_UNK, M2C_UNK, M2C_UNK, s32, s32); /* extern */
-M2C_UNK func_82140228(s8 *, M2C_UNK, M2C_UNK);    /* extern */
 M2C_UNK Particle_ApproachPrimAlpha(s8 *, M2C_UNK, M2C_UNK);    /* extern */
 
 /**
@@ -1935,7 +1919,7 @@ void BattleAnim_CallbackEnd15And22And59Desc3DSpinFade(Particle* particle) {
     case 3:
         Particle_AnimateFramesForwardLoopedThenAdvance(particle, 0, 7, 1, 2, 0);
         Particle_ApproachPrimAlpha(particle, 0x20, 4);
-        func_82140228(particle, 0x3F99999A, 0x3DCCCCCD); // 1.2f, 0.1f
+        Particle_ApproachScale(particle, 1.2f, 0.1f);
         break;
     case 4:
         Particle_MarkInactive(particle);
@@ -2096,7 +2080,6 @@ void BattleAnim_SetupDaimonjiColoration(Particle* arg0) {
 }
 
 void Particle_MarkInactive(Particle* arg0);                      /* extern */
-M2C_UNK func_82140228(s8 *, M2C_UNK, M2C_UNK);    /* extern */
 M2C_UNK Particle_ApproachPrimGreen(s8 *, M2C_UNK, M2C_UNK);    /* extern */
 M2C_UNK Particle_ApproachEnvRed(s8 *, M2C_UNK, M2C_UNK);    /* extern */
 s32 Particle_ApproachPrimAlpha(s8 *, M2C_UNK, M2C_UNK);        /* extern */
@@ -2134,7 +2117,7 @@ void BattleAnim_RunDaimonjiColoration(Particle* arg0) {
         break;
     }
     if (Particle_IsRenderingEnabled(arg0) != 0) {
-        func_82140228(arg0, 0x3F800000, 0x3CCCCCCD); // 1.0f, 0.025f
+        Particle_ApproachScale(arg0, 1.0f, 0.025f);
         Particle_AnimateFramesForwardLooped(arg0, 0, 7, 1, 2, 0);
     }
 }
@@ -2337,11 +2320,11 @@ void BattleAnim_DefaultEndEffect_Init(void) {
 void BattleAnim_InitializeFireBlastHit(void) {
     BattleAnim_SpawnGlobalTintColorFadeDetach(0, 0xFF, 0);
     BattleAnim_SpawnDrainFlameHueChange(10, 9, 0xE, 8, 0xC8, 0x10);
-    BattleAnim_CreateRepeatEffectSlotForCurrentOwner(4, 8, 20, BattleAnim_CallbackEnd15And22And59Desc3DSpinFade, &D_8218E580[0x3E], 0, 2, 0xE, 0, 0, 0);
-    BattleAnim_CreateRepeatEffectSlotForCurrentOwner(4, 8, 20, BattleAnim_CallbackEndEffect59Descriptor4FColorScaleFade, &D_8218E580[0x4F], 0, 2, 9, 0, 0, 0);
-    BattleAnim_CreateRepeatEffectSlotForCurrentOwner(0, 6, 40, BattleAnim_RunDaimonji, &D_8218E580[0x4F], 0, 1, 9, 0, 0, 0);
-    BattleAnim_CreateRepeatEffectSlotForCurrentOwner(0, 4, 60, BattleAnim_RunDaimonji, &D_8218E580[0x4F], 0, 1, 9, 0, 1, 0);
-    BattleAnim_CreateRepeatEffectSlotForCurrentOwner(0, 4, 60, BattleAnim_RunDaimonji, &D_8218E580[0x4F], 0, 1, 9, 0, 2, 0);
-    BattleAnim_CreateRepeatEffectSlotForCurrentOwner(0, 3, 80, BattleAnim_RunDaimonji, &D_8218E580[0x4F], 0, 1, 9, 0, 3, 0);
-    BattleAnim_CreateRepeatEffectSlotForCurrentOwner(0, 3, 80, BattleAnim_RunDaimonji, &D_8218E580[0x4F], 0, 1, 9, 0, 4, 0);
+    BattleAnim_CreateRepeatEffectSlotForCurrentOwner(4, 8, 20, BattleAnim_CallbackEnd15And22And59Desc3DSpinFade, &(&gDefaultParticleDescriptor)[0x3E], 0, 2, 0xE, 0, 0, 0);
+    BattleAnim_CreateRepeatEffectSlotForCurrentOwner(4, 8, 20, BattleAnim_CallbackEndEffect59Descriptor4FColorScaleFade, &(&gDefaultParticleDescriptor)[0x4F], 0, 2, 9, 0, 0, 0);
+    BattleAnim_CreateRepeatEffectSlotForCurrentOwner(0, 6, 40, BattleAnim_RunDaimonji, &(&gDefaultParticleDescriptor)[0x4F], 0, 1, 9, 0, 0, 0);
+    BattleAnim_CreateRepeatEffectSlotForCurrentOwner(0, 4, 60, BattleAnim_RunDaimonji, &(&gDefaultParticleDescriptor)[0x4F], 0, 1, 9, 0, 1, 0);
+    BattleAnim_CreateRepeatEffectSlotForCurrentOwner(0, 4, 60, BattleAnim_RunDaimonji, &(&gDefaultParticleDescriptor)[0x4F], 0, 1, 9, 0, 2, 0);
+    BattleAnim_CreateRepeatEffectSlotForCurrentOwner(0, 3, 80, BattleAnim_RunDaimonji, &(&gDefaultParticleDescriptor)[0x4F], 0, 1, 9, 0, 3, 0);
+    BattleAnim_CreateRepeatEffectSlotForCurrentOwner(0, 3, 80, BattleAnim_RunDaimonji, &(&gDefaultParticleDescriptor)[0x4F], 0, 1, 9, 0, 4, 0);
 }

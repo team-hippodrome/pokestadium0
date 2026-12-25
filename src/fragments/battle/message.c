@@ -427,7 +427,6 @@ void BattleScene_ResetMessageQueue(void) {
     Battle_ClearMessageCursor();
 }
 
-void func_8211F1E0(ActivePokemon*, ActivePokemonState*, ActivePokemonState*);
 void BattleText_DrawTextBox(ActivePokemon*, ActivePokemonState*, ActivePokemonState*);
 void BattleScene_DrawStripWipeIfActive(void);
 void BattleText_DrawTextBoxFrame(void);
@@ -453,7 +452,7 @@ void Battle_RenderHud(void) {
             BattleScene_DrawStripWipeIfActive();
             break;
         case 2:
-            func_8211F1E0(sActivePokemon[0], s0, s1);
+            Battle_DrawCompactStatusBoxesIfVisible();
             BattleScene_DrawStripWipeIfActive();
             break;
         case 4:

@@ -766,7 +766,6 @@ void BattleAnim_InitializeParticleFromEffect(Particle* arg0, ActivePokemon* arg1
     }
 }
 
-s32 func_82139C58(s32);                             /* extern */
 void BattleAnim_InitializeParticleFromEffect(Particle* arg0, ActivePokemon* arg1, BattleAnimEffectSlot* arg2, s16 arg3);
 
 /**
@@ -792,7 +791,7 @@ void BattleAnim_SpawnStandardParticles(BattleAnimEffectSlot* arg0) {
             } while (var_s0 < temp_s2);
         }
     } else {
-        BattleAnim_InitializeParticleFromEffect((Particle*)func_82139C58(temp_s2 & 0xFF), (ActivePokemon*)temp_s3, arg0, 0);
+        BattleAnim_InitializeParticleFromEffect(Particle_AllocChain(temp_s2), (ActivePokemon*)temp_s3, arg0, 0);
     }
 }
 
@@ -820,7 +819,7 @@ void BattleAnim_SpawnBatchedParticles(BattleAnimEffectSlot* arg0) {
             BattleAnim_InitializeParticleFromEffect((Particle*)temp_v0, (ActivePokemon*)temp_s4, arg0, i);
         }
     } else {
-        temp_v0 = func_82139C58(count & 0xFF);
+        temp_v0 = Particle_AllocChain(count);
         arg0->param0 = step;
         BattleAnim_InitializeParticleFromEffect((Particle*)temp_v0, (ActivePokemon*)temp_s4, arg0, 0);
     }

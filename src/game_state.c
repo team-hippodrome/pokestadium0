@@ -55,7 +55,6 @@ void Display_WaitForFrames(s32 arg0);
 void Display_ApplyPendingVideoMode(void);
 
 typedef struct { u8 b[5]; } Unk5Bytes;
-s32 func_8002057C(s32, s32, s32);                 /* extern */
 extern M2C_UNK D_8007B7B0;
 
 /**
@@ -88,7 +87,7 @@ void Pokemon_CreateDefault(BattleMon *mon, s32 species) {
     mon->pp[1] = 0;
     mon->pp[2] = 0;
     mon->pp[3] = 0;
-    mon->exp = func_8002057C(species, 50, species);
+    mon->exp = Pokemon_ExpForLevel(species, 50);
     Pokemon_RecalcStats(mon);
     mon->hp = mon->maxHp;
     Text_CopySpeciesName(mon->nickname, species);

@@ -41,7 +41,6 @@ s32 Type_ToTableIndex(s32);
 s32 BattleMon_CountMoves(u8* arg0);
 s32 BattleMon_GetMoveIndexChecked();
 typedef struct Move8A201D3C { u8 unk00; u8 unk01; u8 power; u8 type; u8 unk04; u8 unk05; } Move8A201D3C;
-extern Move8A201D3C D_8006B190[];
 extern BinArchive* sMoveBackdropArchive;
 extern void* D_8A21DA58;
 extern void* sMoveBackdropPools[4];
@@ -129,9 +128,9 @@ s32 MonSummary_DrawMoveInfo(s32 x, s32 y, s32 mon, s32 slot)
         s32 type_id;
         Entry80066AD8 *type;
         s32 pp;
-        type_id = Type_ToTableIndex(D_8006B190[move].type);
+        type_id = Type_ToTableIndex(gMoveData[move].type);
         type = &D_80066AD8[type_id];
-        pp = ((((D_8006B190[move].unk04 * 100) / 255) + 2) / 5) * 5;
+        pp = ((((gMoveData[move].accuracy * 100) / 255) + 2) / 5) * 5;
         Font_BeginTranslucentTextRendering();
         Font_SetActive(4, 0);
         Gfx_SetEnvColor(0xFF, 0xC8, 0xC8, 0xFF); // #FFC8C8FF
@@ -142,13 +141,13 @@ s32 MonSummary_DrawMoveInfo(s32 x, s32 y, s32 mon, s32 slot)
         Font_Printf(x + 73, y + 4, type->str);
         Gfx_SetEnvColor(*((u8 *) (((s8 *) (&D_800734A8)) + 0)), *((u8 *) (((s8 *) (&D_800734A8)) + 1)), *((u8 *) (((s8 *) (&D_800734A8)) + 2)), *((u8 *) (((s8 *) (&D_800734A8)) + 3))); // FAKE: decomp slop, raw pointer casts stand in for struct fields
         Font_SetLineHeight(20);
-        if (D_8006B190[move].power >= 2)
+        if (gMoveData[move].power >= 2)
         {
-            Font_Printf(x + 233, y + 4, D_8A21D9D4, D_8006B190[move].power);
+            Font_Printf(x + 233, y + 4, D_8A21D9D4, gMoveData[move].power);
         }
         else
         {
-            Font_Printf(x + 233, y + 4, D_8A21D9D8, D_8006B190[move].power);
+            Font_Printf(x + 233, y + 4, D_8A21D9D8, gMoveData[move].power);
         }
         Font_Printf(x + 105, y + 23, D_8A21D9DC, pp);
         Font_SetActive(4, -1);
@@ -208,7 +207,7 @@ void MonSummary_InitPageWindow(MonSummaryWindow* window, s32 x, s32 y, s32 mon) 
     for (i = 0; i < count; i++) {
         handle = func_80002BA4(sMoveBackdropPools[i], 0x14800);
         move = BattleMon_GetMoveIndexChecked(mon, i);
-        sMoveBackdrops[i] = func_80017304(handle, sMoveBackdropArchive, Type_ToTableIndex((move == -2) ? 0 : D_8006B190[move].type), D_8A21DA58, 0x3000);
+        sMoveBackdrops[i] = func_80017304(handle, sMoveBackdropArchive, Type_ToTableIndex((move == -2) ? 0 : gMoveData[move].type), D_8A21DA58, 0x3000);
     }
 }
 

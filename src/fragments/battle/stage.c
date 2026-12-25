@@ -118,7 +118,6 @@ s32 Battle_StageMaterialTintCallback(s32 event, DisplayObject* object) {
 }
 
 extern u8 D_8007838C[4];
-extern u8 D_82198D28[];
 
 /**
  * Stores the RGB tint applied to the battle stage.
@@ -127,9 +126,9 @@ extern u8 D_82198D28[];
  * @unverified Name from the header prototype; comment guessed from the code.
  */
 void Battle_SetStageTintColor(u8 r, u8 g, u8 b) {
-    D_82198D28[0] = r;
-    D_82198D28[1] = g;
-    D_82198D28[2] = b;
+    sTintColor.r = r;
+    sTintColor.g = g;
+    sTintColor.b = b;
 }
 
 // Called at the start of battles
@@ -658,7 +657,6 @@ typedef struct Unit82101324 {
     /* 0x14 */ char unk14[0x14];
 } Unit82101324; // size = 0x28
 
-extern Unit82101324* D_82198D14;
 extern s32 D_82198D1C;
 extern s32 sNextFaintBatch;
 extern s32 sIsPaused;
@@ -719,8 +717,8 @@ s32 BattleScene_Init(s32* arg0) { // FAKE: s32 return (value unused) fixes calle
     } else {
         Font_Init(3, 0);
     }
-    D_82198D14[0].framebuffers = PokeIcon_AllocFramebuffers(3);
-    D_82198D14[1].framebuffers = PokeIcon_AllocFramebuffers(3);
+    ((Unit82101324*)sBattleSides)[0].framebuffers = PokeIcon_AllocFramebuffers(3);
+    ((Unit82101324*)sBattleSides)[1].framebuffers = PokeIcon_AllocFramebuffers(3);
     PokeIcon_OpenModelArchives();
     D_82198CFC = MainPool_Alloc(0x10, 0);
     GfxImage_Initialize(D_82198CFC, 0, 2, 0x4C, 0x4C, ((s32**)((s32**)arg0)[6])[3][2]);
@@ -749,15 +747,15 @@ s32 BattleScene_Init(s32* arg0) { // FAKE: s32 return (value unused) fixes calle
     }
     model = Model_LoadByArchiveIndex(0x99);
     Battle_SelectComRoster();
-    BattleScene_InitializeParticipantPresentation(&D_82198D14[0], model);
-    BattleScene_InitializeParticipantPresentation(&D_82198D14[1], model);
+    BattleScene_InitializeParticipantPresentation(&((Unit82101324*)sBattleSides)[0], model);
+    BattleScene_InitializeParticipantPresentation(&((Unit82101324*)sBattleSides)[1], model);
     Battle_ResetFaintBatches();
     GeoNode_CreateCamera(NULL, &sStageCamera, 0, 0, 0x140, 0xF0);
     GeoNode_CreateCamera(NULL, &sSide1ThumbnailCamera, 0x1E, 0x50, 0x4C, 0x4C);
     GeoNode_CreateCamera(NULL, &sSide2ThumbnailCamera, 0xE2, 0x50, 0x4C, 0x4C);
     GeoCamera_SetPerspective(&sStageCamera, 30.0f, 192.0f, 24576.0f);
     ModelRenderer_InitDisplayRoots();
-    BattleScene_DispatchLifecycle(0, D_82198D14);
+    BattleScene_DispatchLifecycle(0, ((Unit82101324*)sBattleSides));
     BattleThumbnail_DispatchOwnerCameraLifecycle(0, &sSide1ThumbnailCamera, &sSide2ThumbnailCamera);
     BattleScene_Dispatch(0, &sStageCamera);
     func_821370DC(0, &sStageCamera);
@@ -779,7 +777,7 @@ s32 BattleScene_Init(s32* arg0) { // FAKE: s32 return (value unused) fixes calle
     sSide1ThumbnailRoot = GeoLayout_Process(block, D_821890D0);
     sSide2ThumbnailRoot = GeoLayout_Process(block, D_82189120);
     MainPool_FinalizeAllocation(block);
-    BattleScene_DispatchLifecycle(3, D_82198D14);
+    BattleScene_DispatchLifecycle(3, ((Unit82101324*)sBattleSides));
     BattleThumbnail_DispatchOwnerCameraLifecycle(3, &sSide1ThumbnailCamera, &sSide2ThumbnailCamera);
     BattleScene_Dispatch(3, &sStageCamera);
     func_821370DC(3, &sStageCamera);
