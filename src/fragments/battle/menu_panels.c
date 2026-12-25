@@ -1103,17 +1103,17 @@ void BattleDebug_DrawCameraParams(s16 arg0, s16 arg1) {
     Font_Printf(arg0 + 3, arg1 + 52, (s32)D_82195B30);
     Font_Printf(arg0 + 3, arg1 + 0x40, (s32)D_82195B3C);
     Font_EndTexturedTextRendering();
-    sprintf(buf, D_82195B4C, M2C_FIELD(D_82199DE0, f32*, 0x9F0));
+    sprintf(buf, D_82195B4C, M2C_FIELD(sActivePokemon[0], f32*, 0x9F0));
     BattleHud_DrawSmallDigits(buf, arg0 + 70, arg1 + 6);
-    sprintf(buf, D_82195B50, M2C_FIELD(D_82199DE0, f32*, 0x9FC));
+    sprintf(buf, D_82195B50, M2C_FIELD(sActivePokemon[0], f32*, 0x9FC));
     BattleHud_DrawSmallDigits(buf, arg0 + 70, arg1 + 18);
-    sprintf(buf, D_82195B58, M2C_FIELD(D_82199DE0, f32*, 0x9F8));
+    sprintf(buf, D_82195B58, M2C_FIELD(sActivePokemon[0], f32*, 0x9F8));
     BattleHud_DrawSmallDigits(buf, arg0 + 70, arg1 + 30);
-    sprintf(buf, D_82195B60, M2C_FIELD(D_82199DE0, s16*, 0x9EC));
+    sprintf(buf, D_82195B60, M2C_FIELD(sActivePokemon[0], s16*, 0x9EC));
     BattleHud_DrawSmallDigits(buf, arg0 + 70, arg1 + 42);
-    sprintf(buf, D_82195B64, M2C_FIELD(D_82199DE0, s16*, 0x9EE));
+    sprintf(buf, D_82195B64, M2C_FIELD(sActivePokemon[0], s16*, 0x9EE));
     BattleHud_DrawSmallDigits(buf, arg0 + 70, arg1 + 54);
-    sprintf(buf, D_82195B68, M2C_FIELD(D_82199DE0, s32*, 0x9E8));
+    sprintf(buf, D_82195B68, M2C_FIELD(sActivePokemon[0], s32*, 0x9E8));
     BattleHud_DrawSmallDigits(buf, arg0 + 75, arg1 + 66);
 }
 
@@ -1263,7 +1263,7 @@ void BattleDebug_DrawMoveEffectViewer(s16 arg0, s16 arg1) {
     s32 val;
     UNUSED s32 pad[1]; // FAKE: stack padding
 
-    val = M2C_FIELD(D_82199DE0, s32*, 0x620);
+    val = M2C_FIELD(sActivePokemon[0], s32*, 0x620);
     Ui_DrawPrimColorRect(arg0, arg1, 170, 112, 0, 0, 0, 0x3C); // #000000
     Font_BeginTranslucentTextRendering();
     Font_SetActive(1, 0);
@@ -1302,7 +1302,7 @@ void BattleDebug_DrawMoveEffectViewer(s16 arg0, s16 arg1) {
     }
     sprintf(buf, D_82195EA0, D_8219A768);
     BattleHud_DrawSmallDigits(buf, arg0 + 110, arg1 + 66);
-    sprintf(buf, D_82195EA4, M2C_FIELD(M2C_FIELD(D_82199DE0, void**, 0x44), u16*, 0xA));
+    sprintf(buf, D_82195EA4, M2C_FIELD(M2C_FIELD(sActivePokemon[0], void**, 0x44), u16*, 0xA));
     BattleHud_DrawSmallDigits(buf, arg0 + 100, arg1 + 102);
 }
 
@@ -1331,7 +1331,7 @@ void BattleDebug_DrawMoveCameraViewer(s16 arg0, s16 arg1) {
     s32 val;
     UNUSED s32 pad[1]; // FAKE: stack padding
 
-    val = M2C_FIELD(D_82199DE0, s32*, 0x620);
+    val = M2C_FIELD(sActivePokemon[0], s32*, 0x620);
     Ui_DrawPrimColorRect(arg0, arg1, 170, 90, 0, 0, 0, 0x3C); // #000000
     Font_BeginTranslucentTextRendering();
     Font_SetActive(1, 0);
@@ -1358,7 +1358,7 @@ void BattleDebug_DrawMoveCameraViewer(s16 arg0, s16 arg1) {
     }
     sprintf(buf, D_82195F68, D_8219A74C);
     BattleHud_DrawSmallDigits(buf, arg0 + 105, arg1 + 30);
-    sprintf(buf, D_82195F6C, M2C_FIELD(M2C_FIELD(D_82199DE0, void**, 0x44), u16*, 0xA));
+    sprintf(buf, D_82195F6C, M2C_FIELD(M2C_FIELD(sActivePokemon[0], void**, 0x44), u16*, 0xA));
     BattleHud_DrawSmallDigits(buf, arg0 + 100, arg1 + 78);
 }
 
@@ -1381,7 +1381,7 @@ extern char D_82195FC0[];
 void BattleDebug_DrawEffectSoundTiming(s16 arg0, s16 arg1) {
     char buf[16];
     UNUSED s32 pad[1]; // FAKE: stack padding
-    s32 val = M2C_FIELD(D_82199DE0, s32*, 0x620);
+    s32 val = M2C_FIELD(sActivePokemon[0], s32*, 0x620);
 
     Ui_DrawPrimColorRect(arg0, arg1, 170, 54, 0, 0, 0, 0x3C); // #000000
     Font_BeginTranslucentTextRendering();
@@ -1398,7 +1398,7 @@ void BattleDebug_DrawEffectSoundTiming(s16 arg0, s16 arg1) {
     BattleHud_DrawSmallDigits(buf, arg0 + 100, arg1 + 6);
     sprintf(buf, D_82195FBC, D_8219A754);
     BattleHud_DrawSmallDigits(buf, arg0 + 100, arg1 + 18);
-    sprintf(buf, D_82195FC0, M2C_FIELD(M2C_FIELD(D_82199DE0, void**, 0x44), u16*, 0xA));
+    sprintf(buf, D_82195FC0, M2C_FIELD(M2C_FIELD(sActivePokemon[0], void**, 0x44), u16*, 0xA));
     BattleHud_DrawSmallDigits(buf, arg0 + 100, arg1 + 42);
 }
 
@@ -1416,7 +1416,7 @@ extern s32 D_8219A760;
  */
 void BattleDebug_DrawPokeBallViewer(s16 arg0, s16 arg1) {
     char buf[16];
-    u8* mon = (u8*)(((s32*)&D_82199DE0)[D_8219A760] + 0x7C6);
+    u8* mon = (u8*)(((s32*)&sActivePokemon[0])[D_8219A760] + 0x7C6);
 
     Ui_DrawPrimColorRect(arg0, arg1, 120, 60, 0, 0, 0, 0x3C); // #000000
     Font_BeginTranslucentTextRendering();
@@ -1429,7 +1429,7 @@ void BattleDebug_DrawPokeBallViewer(s16 arg0, s16 arg1) {
     }
     Font_Printf(arg0 + 3, arg1 + 0x10, (s32)D_82195FD8);
     Font_Printf(arg0 + 3, arg1 + 28, (s32)D_82195FE4);
-    Font_Printf(arg0 + 60, arg1 + 28, M2C_FIELD(((s32*)&D_82199DE0)[D_8219A760], s32*, 0x860) + 8);
+    Font_Printf(arg0 + 60, arg1 + 28, M2C_FIELD(((s32*)&sActivePokemon[0])[D_8219A760], s32*, 0x860) + 8);
     Font_EndTexturedTextRendering();
     sprintf(buf, D_82195FF0, mon[0xB]);
     BattleHud_DrawSmallDigits(buf, arg0 + 60, arg1 + 18);

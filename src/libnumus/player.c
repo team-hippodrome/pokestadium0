@@ -431,7 +431,6 @@ s8 *func_80036F30(s8 *arg0, u8 *arg1) {
 }
 
 M2C_UNK func_80037828(s32, s32, s32, s32, s32);
-extern s32 D_800B3638;
 extern s8* D_800B3640;
 u8* func_80036F40(s8* cp, u8* ptr) {
     s32 id = *ptr++;
@@ -447,8 +446,8 @@ u8* func_80036F40(s8* cp, u8* ptr) {
     if (ret == 0) {
         return ptr;
     }
-    p = D_800B3640;
-    for (i = 0; i < D_800B3638; i++, p += 0x148) {
+    p = (s8*)mus_channels;
+    for (i = 0; i < (s32)max_channels; i++, p += 0x148) {
         if (ret == M2C_FIELD(p, s32*, 0x5C)) {
             M2C_FIELD(p, s32*, 0x5C) = M2C_FIELD(cp, s32*, 0x5C);
             M2C_FIELD(p, s32*, 0x88) = M2C_FIELD(cp, s32*, 0x88);
@@ -500,8 +499,8 @@ u8* func_800370AC(s8* cp, u8* ptr) {
     if (ret == 0) {
         return ptr;
     }
-    p = D_800B3640;
-    for (i = 0; i < D_800B3638; i++, p += 0x148) {
+    p = (s8*)mus_channels;
+    for (i = 0; i < (s32)max_channels; i++, p += 0x148) {
         if (ret == M2C_FIELD(p, s32*, 0x5C)) {
             M2C_FIELD(p, s32*, 0x5C) = M2C_FIELD(cp, s32*, 0x5C);
             M2C_FIELD(p, s32*, 0x88) = M2C_FIELD(cp, s32*, 0x88);
@@ -564,7 +563,7 @@ s32 func_800388BC(void*);
 /**
  * Sound-player initialisation (the Stadium Zero counterpart of the retail libmus
  * initialiser). `arg0` is the caller's configuration block:
- *   0x00 channel count (D_800B3638)        0x04 ALHeap* used for all allocation
+ *   0x00 channel count (max_channels)        0x04 ALHeap* used for all allocation
  *   0x08 pointer stored in D_800B3664 and D_800B3668
  *   0x0C -> D_800B3644, 0x10 -> D_800B3648 (the song table that func_80037828 indexes)
  *   0x14, 0x18, 0x1C, 0x20, 0x24, 0x28: values forwarded to amCreateAudioMgr.
@@ -588,7 +587,7 @@ s32 func_800371A4(s8* arg0) {
     SynInitCfgZero cfg;
     SynInitRateZero rate;
 
-    D_800B3638 = M2C_FIELD(arg0, s32*, 0);
+    max_channels = M2C_FIELD(arg0, s32*, 0);
     D_800B3644 = M2C_FIELD(arg0, s32*, 0xC);
     D_800B3648 = M2C_FIELD(arg0, s32**, 0x10);
     if (osTvType == 0) {
@@ -597,13 +596,13 @@ s32 func_800371A4(s8* arg0) {
         D_800B364C = 0x3C;
     }
     D_800B3650 = 0xF4240 / (s32)D_800B364C;
-    D_800B363C = alHeapDBAlloc(0, 0, M2C_FIELD(arg0, void**, 4), 1, D_800B3638 * 0x1C);
-    D_800B3640 = alHeapDBAlloc(0, 0, M2C_FIELD(arg0, void**, 4), 1, D_800B3638 * 0x148);
-    Audio_FillBytes(D_800B363C, 0, D_800B3638 * 0x1C);
-    Audio_FillBytes(D_800B3640, 0, D_800B3638 * 0x148);
+    D_800B363C = alHeapDBAlloc(0, 0, M2C_FIELD(arg0, void**, 4), 1, max_channels * 0x1C);
+    D_800B3640 = alHeapDBAlloc(0, 0, M2C_FIELD(arg0, void**, 4), 1, max_channels * 0x148);
+    Audio_FillBytes(D_800B363C, 0, max_channels * 0x1C);
+    Audio_FillBytes(D_800B3640, 0, max_channels * 0x148);
     D_800B3668 = D_800B3664 = M2C_FIELD(arg0, s8**, 8);
     cfg.f00 = 0x2D;
-    cfg.f04 = D_800B3638;
+    cfg.f04 = max_channels;
     cfg.f08 = M2C_FIELD(arg0, s32*, 0x14);
     cfg.f10 = 0;
     cfg.f1C = 2;
@@ -625,7 +624,7 @@ s32 func_800371A4(s8* arg0) {
     D_800B3610.handler = func_800388BC;
     D_800B3610.clientData = &D_800B3610;
     n_alSynAddPlayer(&D_800B3610);
-    for (i = 0, off = 0; i < D_800B3638; i++, off += 0x148) {
+    for (i = 0, off = 0; i < (s32)max_channels; i++, off += 0x148) {
         M2C_FIELD(D_800B3640 + off, s8*, 0xDD) = 0;
         M2C_FIELD(D_800B3640 + off, s32*, 0x30) = 0;
         func_8003A2B8(off + D_800B3640);
@@ -637,14 +636,12 @@ s32 func_800371A4(s8* arg0) {
     return D_800B3628.cur - D_800B3628.base;
 }
 
-extern s16 D_800B3654;
-extern s16 D_800B3656;
 void func_800374E0(s32 arg0, s32 arg1) {
     if (arg0 & 1) {
-        D_800B3654 = arg1;
+        mus_master_volume_effects = arg1;
     }
     if (arg0 & 2) {
-        D_800B3656 = arg1;
+        mus_master_volume_songs = arg1;
     }
 }
 
@@ -663,9 +660,9 @@ s32 func_80037508(s32* song) {
     s8* cp;
     s32 index;
 
-    mask = func_8004D300(1);
+    mask = osSetIntMask(1);
     D_800B3CC8 = 1;
-    func_8004D300(mask);
+    osSetIntMask(mask);
     count = song[0];
     if ((u32)song[1] < 0x400) {
         Audio_RelocatePointerArray(&song[1], song, 5);
@@ -673,9 +670,9 @@ s32 func_80037508(s32* song) {
         Audio_RelocatePointerArray(song[2], song, count);
         Audio_RelocatePointerArray(song[3], song, count);
     }
-    mask = func_8004D300(1);
+    mask = osSetIntMask(1);
     handle = D_800B365C++;
-    func_8004D300(mask);
+    osSetIntMask(mask);
     for (i = 0; i < count; i++) {
         if (((s32*)song[1])[i] == 0) {
             continue;
@@ -686,18 +683,18 @@ s32 func_80037508(s32* song) {
         }
         cp = D_800B3640 + index * 0x148;
         func_8003A2B8(cp);
-        mask = func_8004D300(1);
+        mask = osSetIntMask(1);
         M2C_FIELD(cp, s32*, 0x88) = D_800B366C;
         M2C_FIELD(cp, s32*, 0x84) = (s32)song;
         M2C_FIELD(cp, s32*, 0x58) = M2C_FIELD(cp, s32*, 0x98) = ((s32*)song[2])[i];
         M2C_FIELD(cp, s32*, 0x54) = M2C_FIELD(cp, s32*, 0x94) = ((s32*)song[3])[i];
         M2C_FIELD(cp, s32*, 0x30) = M2C_FIELD(cp, s32*, 0x8C) = ((s32*)song[1])[i];
         M2C_FIELD(cp, s32*, 0x5C) = handle;
-        func_8004D300(mask);
+        osSetIntMask(mask);
     }
-    mask = func_8004D300(1);
+    mask = osSetIntMask(1);
     D_800B3CC8 = 0;
-    func_8004D300(mask);
+    osSetIntMask(mask);
     return handle;
 }
 
@@ -1079,11 +1076,11 @@ void Audio_RelocateSoundBankWrapper(s32 arg0, s32 arg1) {
 void func_80037F68(void* arg0, s32* arg1) {
     s32 prevMask;
 
-    prevMask = func_8004D300(1);
+    prevMask = osSetIntMask(1);
     if ((arg0 != NULL) && (M2C_FIELD(arg0, s32*, 0x10) & 1)) {
         D_800B366C = (s32)arg0;
     }
-    func_8004D300(prevMask);
+    osSetIntMask(prevMask);
     func_80037508(arg1);
 }
 
@@ -1111,7 +1108,6 @@ void func_80038014(s8 *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5) {
     D_800B3664 = D_800B3668;
 }
 
-extern s32 D_800B3638;
 extern s8* D_800B3640;
 s32 Team_IsOpponentIndexUsed(s32 arg0) {
     s32 i;
@@ -1120,8 +1116,8 @@ s32 Team_IsOpponentIndexUsed(s32 arg0) {
     if (arg0 == 0) {
         return 0;
     }
-    p = D_800B3640;
-    for (i = 0; i < D_800B3638; i++, p += 0x148) {
+    p = (s8*)mus_channels;
+    for (i = 0; i < (s32)max_channels; i++, p += 0x148) {
         if (arg0 == M2C_FIELD(p, s32*, 0x5C)) {
             return M2C_FIELD(p, s32*, 0x88);
         }
@@ -1170,13 +1166,13 @@ s32 func_8003815C(s32 arg0, s32 arg1, s8* cp, s32 arg3, s32 arg4, s32 arg5, s32 
     table = M2C_FIELD(arg1, s32*, 0xC);
     M2C_FIELD(cp, s32*, 0x140) = arg0;
     M2C_FIELD(cp, s32*, 0x13C) = arg1;
-    mask = func_8004D300(1);
+    mask = osSetIntMask(1);
     M2C_FIELD(cp, s32*, 0x5C) = D_800B365C;
     D_800B365C++;
     val = ((s32*)table)[arg3];
     M2C_FIELD(cp, s32*, 0x8C) = val;
     M2C_FIELD(cp, s32*, 0x30) = val;
-    func_8004D300(mask);
+    osSetIntMask(mask);
     return M2C_FIELD(cp, s32*, 0x5C);
 }
 
@@ -1200,7 +1196,7 @@ s32 func_8003821C(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s3
     tbl = (s32 *) (*((s32 *) (((s8 *) arg1) + 8)));
     arg6 = *((s32 *) ((arg2 * 4) + ((s32) tbl)));
   }
-  for (i = 0, p = D_800B3640; i < ((u32) D_800B3638); i++, p += 0x148)
+  for (i = 0, p = (s8*)mus_channels; i < max_channels; i++, p += 0x148)
   {
     mask = osSetIntMask(1);
     if ((*((s32 *) (((s8 *) p) + 0x30))) == 0)
@@ -1235,13 +1231,13 @@ s32 func_8003834C(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s3
     s32 ret;
     s32 mask;
 
-    mask = func_8004D300(1);
+    mask = osSetIntMask(1);
     D_800B3CCC = 1;
-    func_8004D300(mask);
+    osSetIntMask(mask);
     ret = func_8003821C(arg0, arg1, arg2, arg3, arg4, arg5, arg6);
-    mask = func_8004D300(1);
+    mask = osSetIntMask(1);
     D_800B3CCC = 0;
-    func_8004D300(mask);
+    osSetIntMask(mask);
     return ret;
 }
 
@@ -1253,7 +1249,7 @@ void Block_RelocateSelf(void*);
  * at once if D_800B3CCC or D_800B3CC8 is non-zero. Otherwise, if bit 0 of the word at
  * arg1+4 is clear it calls Block_RelocateSelf(arg1); if arg6 is -1 it is replaced by
  * ((s32*)arg1[+8])[arg2]. It then scans the D_800B3640 channel array (0x148 bytes each,
- * D_800B3638 entries) for one whose word at offset 0x30 is 0, marks it in use by storing
+ * max_channels entries) for one whose word at offset 0x30 is 0, marks it in use by storing
  * -1 there, and returns func_8003815C(arg0, arg1, channel, arg2, arg3, arg4, arg6). If
  * no channel is free it returns 0. arg5 is not used. What arg0 and arg1 point to is not
  * established (func_8003815C stores them at channel offsets 0x88/0x140 and 0x13C).
@@ -1275,7 +1271,7 @@ s32 func_800383DC(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, UNUSED s32 a
         tbl = (s32*)M2C_FIELD(arg1, s32*, 8);
         arg6 = *(s32*)(arg2 * 4 + (s32)tbl);
     }
-    for (i = 0, p = D_800B3640; i < (u32)D_800B3638; i++, p += 0x148) {
+    for (i = 0, p = (s8*)mus_channels; i < max_channels; i++, p += 0x148) {
         if (M2C_FIELD(p, s32*, 0x30) == 0) {
             M2C_FIELD(p, s32*, 0x30) = -1;
             ret = func_8003815C(arg0, arg1, p, arg2, arg3, arg4, arg6);
@@ -1335,13 +1331,13 @@ void Audio_StopAllSoundEffects(void) {
     s8* p;
     s8* voice;
 
-    mask = func_8004D300(1);
+    mask = osSetIntMask(1);
     D_800B3CC8 = 1;
-    func_8004D300(mask);
+    osSetIntMask(mask);
 
     mask = func_8004D300(1);
-    p = D_800B3640;
-    for (i = 0; i < D_800B3638; i++, p += 0x148) {
+    p = (s8*)mus_channels;
+    for (i = 0; i < (s32)max_channels; i++, p += 0x148) {
         if ((M2C_FIELD(p, u16*, 0xB2) != 0) || (M2C_FIELD(p, s32*, 0x30) == 0)) {
             continue;
         }
@@ -1363,15 +1359,14 @@ void Audio_StopAllSoundEffects(void) {
         M2C_FIELD(p, u8*, 0xDD) = 0;
         M2C_FIELD(p, s32*, 0x34) = 0;
     }
-    func_8004D300(mask);
+    osSetIntMask(mask);
 
-    mask = func_8004D300(1);
+    mask = osSetIntMask(1);
     D_800B3CC8 = 0;
-    func_8004D300(mask);
+    osSetIntMask(mask);
 }
 
 s32 func_8004D300(s32);                             /* extern */
-extern s32 D_800B3638;
 extern s8 *D_800B3640;
 
 s32 func_800386E4(s32 arg0, s32 arg1) {
@@ -1389,21 +1384,21 @@ s32 func_800386E4(s32 arg0, s32 arg1) {
     } else {
         var_s3 = 1;
     }
-    var_s0 = D_800B3640;
+    var_s0 = (s8*)mus_channels;
     var_s1 = 0;
     var_s2 = 0;
-    if (D_800B3638 > 0) {
+    if ((s32)max_channels > 0) {
         do {
-            temp_a0 = func_8004D300(1);
+            temp_a0 = osSetIntMask(1);
             if (arg0 == M2C_FIELD(var_s0, s32 *, 0x5C)) {
                 M2C_FIELD(var_s0, s32 *, 0x38) = arg1;
                 M2C_FIELD(var_s0, s32 *, 0x3C) = var_s3;
                 var_s2 += 1;
             }
-            func_8004D300(temp_a0);
+            osSetIntMask(temp_a0);
             var_s1 += 1;
             var_s0 += 0x148;
-        } while (var_s1 < D_800B3638);
+        } while (var_s1 < (s32)max_channels);
     }
     return var_s2;
 }
@@ -1416,7 +1411,7 @@ s32 func_8004D300(s32);
  * Sets a new value for every channel and for D_80075C34. A zero `arg0` is replaced by 1.
  * Each part runs with interrupts masked via func_8004D300(1) (osSetIntMask) and the
  * previous mask restored afterwards: first the byte D_8007754C is cleared; then every
- * entry of the D_800B3640 channel array (D_800B3638 entries of 0x148 bytes) gets the value
+ * entry of the D_800B3640 channel array (max_channels entries of 0x148 bytes) gets the value
  * in offsets 0x38 and 0x3C (the compiled code derives the second copy through a
  * redundant `arg0 != 0 ? arg0 : 1`, kept here so the code matches); finally D_80075C34
  * is set to the value. Compare func_800386E4, which writes the same two fields only on
@@ -1441,18 +1436,18 @@ void Audio_FadeCategoriesAndStreams(s32 arg0) {
     } else {
         hi = 1;
     }
-    mask = func_8004D300(1);
+    mask = osSetIntMask(1);
     D_8007754C = 0;
-    func_8004D300(mask);
-    mask = func_8004D300(1);
-    for (i = 0, p = D_800B3640; i < D_800B3638; i++, p += 0x148) {
+    osSetIntMask(mask);
+    mask = osSetIntMask(1);
+    for (i = 0, p = (s8*)mus_channels; i < (s32)max_channels; i++, p += 0x148) {
         M2C_FIELD(p, s32*, 0x38) = arg0;
         M2C_FIELD(p, s32*, 0x3C) = hi;
     }
-    func_8004D300(mask);
-    mask = func_8004D300(1);
+    osSetIntMask(mask);
+    mask = osSetIntMask(1);
     D_80075C34 = arg0;
-    func_8004D300(mask);
+    osSetIntMask(mask);
 }
 
 s32 func_8004D300(s32);                             /* extern */
@@ -1467,10 +1462,10 @@ extern s32 D_800B3CD0;
 void Audio_FadeCategoriesAndStreamsDefault(void) {
     s32 temp_v0;
 
-    temp_v0 = func_8004D300(1);
+    temp_v0 = osSetIntMask(1);
     D_8007754C = 0;
     D_800B3CD0 = 1;
-    func_8004D300(temp_v0);
+    osSetIntMask(temp_v0);
 }
 
 void func_800395D0(channel_t* cp);
@@ -1502,7 +1497,7 @@ s32 func_800388BC(void* node) {
     ALVoiceConfig config;
     u32 pdata;
 
-    for (i = 0, ch = D_800B3640; i < D_800B3638; i++, ch += 0x148) {
+    for (i = 0, ch = (s8*)mus_channels; i < (s32)max_channels; i++, ch += 0x148) {
         pdata = M2C_FIELD(ch, u32*, 0x30);
         if ((pdata == 0) || (pdata == 0xFFFFFFFF)) {
             continue;
@@ -1649,7 +1644,7 @@ s32 func_800388BC(void* node) {
             n_alSynFreeVoice((N_ALVoice*)&D_800B3670[i]);
             D_800B3670[i].unk_1E = 5;
         }
-        for (i = 0, ch = D_800B3640; i < D_800B3638; i++, ch += 0x148) {
+        for (i = 0, ch = (s8*)mus_channels; i < (s32)max_channels; i++, ch += 0x148) {
             M2C_FIELD(ch, u8*, 0xDD) = 0;
             M2C_FIELD(ch, s32*, 0x30) = 0;
             func_8003A2B8(ch);
@@ -2216,22 +2211,22 @@ u32 func_8003A4A8(s32 arg0, M2C_UNK arg1) {
     s8 *var_s0;
 
     var_s2 = 0;
-    var_s0 = D_800B3640;
+    var_s0 = (s8*)mus_channels;
     var_s1 = 0;
-    if (D_800B3638 != 0) {
+    if (max_channels != 0) {
 loop_2:
-        temp_a0 = func_8004D300(1);
+        temp_a0 = osSetIntMask(1);
         if (M2C_FIELD(var_s0, s32 *, 0x30) == 0) {
             M2C_FIELD(var_s0, s32 *, 0x30) = -1;
             var_s2 = 1;
         }
-        func_8004D300(temp_a0);
+        osSetIntMask(temp_a0);
         if (var_s2 != 0) {
             return var_s1;
         }
         var_s1 += 1;
         var_s0 += 0x148;
-        if (var_s1 >= (u32) D_800B3638) {
+        if (var_s1 >= max_channels) {
             goto block_7;
         }
         goto loop_2;
@@ -2281,12 +2276,12 @@ s32 func_8003A638(channel_t* cp, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
     cp->volume_scale = arg2;
     cp->sweep_amount = arg3;
     cp->priority = arg4;
-    mask = func_8004D300(uninit);
+    mask = osSetIntMask(uninit);
     cp->handle = D_800B365C;
     D_800B365C++;
     val = ((s32*)D_800B3644)[arg1];
     M2C_FIELD(cp, s32*, 0x8C) = val;
     M2C_FIELD(cp, s32*, 0x30) = val;
-    func_8004D300(mask);
+    osSetIntMask(mask);
     return cp->handle;
 }

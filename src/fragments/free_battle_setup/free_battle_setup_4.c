@@ -28,7 +28,7 @@ typedef struct {
 
 M2C_UNK GridMenu_UpdateCursor();
 void FreeBattle_SetScreenState(FreeBattleScreen*, s32, s32);
-extern s32 D_8200AC58[];
+extern s32 sMonIconCellKeys[];
 void Font_BeginTranslucentTextRendering(void);
 void Font_SetActive(s32, s32);
 void Font_EndTexturedTextRendering(void);
@@ -66,7 +66,7 @@ void FreeBattle_EnterEntryScreenState(arg0)
     switch (M2C_FIELD(arg0, s32*, 4)) {
         case 1:
             if (!(M2C_FIELD(arg0, s32*, 0x788) & 2) && M2C_FIELD(arg0, s32*, 0x734) != 0) {
-                FreeBattle_ClearIndices(D_8200AC58, (M2C_FIELD(arg0, s32*, 0x48) * 6) % 24, 6);
+                FreeBattle_ClearIndices(sMonIconCellKeys, (M2C_FIELD(arg0, s32*, 0x48) * 6) % 24, 6);
                 M2C_FIELD(arg0, s32*, 0x734) = 0;
             }
             panel = arg0 + 0x14;
@@ -188,10 +188,10 @@ void FreeBattle_InitEntryListCursor(s8* entry) {
     FreeBattle_SetEntryScreenState(entry, 1, 0);
 }
 
-extern s32 D_8200AC50;
-extern s32 D_8200ACFC;
-extern s32 D_8200AD00;
-extern s32 D_8200AC58[];
+extern s32 sMonIconRenderer;
+extern s32 sLv50To55Rentals;
+extern s32 sLv1To30Rentals;
+extern s32 sMonIconCellKeys[];
 extern M2C_UNK D_82009C98;
 void FreeBattle_DrawMonCell();
 extern M2C_UNK FreeBattle_DrawTeamRow;
@@ -208,12 +208,12 @@ void FreeBattle_InitEntryListCursor(s8*);
  *   - zeroes +0x00/+0x38/+0x3C, stores 0x801 at +0x28, &D_82009C98 at +0x34 and teams at +0xC4,
  *   - creates the sub-object at +0x40/+0x84 with ScrollList_Init (passing &FreeBattle_DrawTeamRow),
  *   - sets bit 0x10000 at +0x60,
- *   - fills the first 0x28 words of D_8200AC58 with -1,
+ *   - fills the first 0x28 words of sMonIconCellKeys with -1,
  *   - stores 1 at +0x738, picks at +0x73C and the mode ruleCategory at +0x740, and calls FreeBattle_InitEntryListCursor,
- *   - when ruleCategory != 0, builds the record view at +0x684 (source D_8200ACFC if ruleCategory == 1,
- *     otherwise D_8200AD00, with different dimensions), links it through ScrollGrid_Init
+ *   - when ruleCategory != 0, builds the record view at +0x684 (source sLv50To55Rentals if ruleCategory == 1,
+ *     otherwise sLv1To30Rentals, with different dimensions), links it through ScrollGrid_Init
  *     at +0x6E4/+0x694 (passing &FreeBattle_DrawMonCell) and sets bit 0x10000 at +0x704,
- *   - finally calls PokeIcon_ResetSlots on D_8200AC50.
+ *   - finally calls PokeIcon_ResetSlots on sMonIconRenderer.
  * The meaning of x..ruleCategory beyond what is stored above is not established.
  * Seen in play: runs as 「エントリーポケモンのせんたく 1Pせんたくちゅう」 opens.
  */
@@ -229,7 +229,7 @@ void FreeBattle_InitEntrySelect(s8* entry, s32 x, s32 y, s32 teams, s32 picks, s
     ScrollList_Init(entry + 0x40, teams, entry + 0x84, 3, &FreeBattle_DrawTeamRow, 532, 100);
     M2C_FIELD(entry, s32*, 0x60) = M2C_FIELD(entry, s32*, 0x60) | 0x10000;
     M2C_FIELD(entry, s32*, 0) = 0;
-    FreeBattle_ClearIndices(D_8200AC58, 0, 40);
+    FreeBattle_ClearIndices(sMonIconCellKeys, 0, 40);
     M2C_FIELD(entry, s32*, 0x738) = 1;
     M2C_FIELD(entry, s32*, 0x73C) = picks;
     M2C_FIELD(entry, s32*, 0x740) = rule_category;
@@ -237,15 +237,15 @@ void FreeBattle_InitEntrySelect(s8* entry, s32 x, s32 y, s32 teams, s32 picks, s
     if (rule_category != 0) {
         if (rule_category == 1) {
             var_s1 = entry + 0x684;
-            TableView_Initialize(var_s1, D_8200ACFC, 0x50, 40, 40);
+            TableView_Initialize(var_s1, sLv50To55Rentals, 0x50, 40, 40);
         } else {
             var_s1 = entry + 0x684;
-            TableView_Initialize(var_s1, D_8200AD00, 0x50, 33, 33);
+            TableView_Initialize(var_s1, sLv1To30Rentals, 0x50, 33, 33);
         }
         ScrollGrid_Init(entry + 0x6E4, var_s1, entry + 0x694, 4, 3, &FreeBattle_DrawMonCell, 132, 50);
         M2C_FIELD(entry, s32*, 0x704) = M2C_FIELD(entry, s32*, 0x704) | 0x10000;
     }
-    PokeIcon_ResetSlots((s8*)D_8200AC50);
+    PokeIcon_ResetSlots((s8*)sMonIconRenderer);
 }
 
 extern Gfx D_80073450[];
@@ -311,7 +311,7 @@ typedef struct {
 } TableArgs;
 
 extern Color82001CCC D_820090C0;
-extern s32 D_8200AC58[];
+extern s32 sMonIconCellKeys[];
 void ScrollGrid_DrawItems(void*, s32, s32, s32, TableArgs*);
 
 /**
@@ -319,7 +319,7 @@ void ScrollGrid_DrawItems(void*, s32, s32, s32, TableArgs*);
  * at 0x14, 0x18 and 0x1C as position/size values): calls FreeBattle_DrawRentalTitle at
  * (+6, +0x88) with the third argument being word 0x1C minus 0xC, emits the
  * display list D_80060270 and fills a 2 by 0xB6 rectangle with color D_820090C0
- * at (+6, +0x9C). Then builds a TableArgs {D_8200AC58, 0x18, 0x10, 0} and calls
+ * at (+6, +0x9C). Then builds a TableArgs {sMonIconCellKeys, 0x18, 0x10, 0} and calls
  * ScrollGrid_DrawItems on the sub-object at entry + 0x6E4 at (+8, +0xAC) with a mode
  * word of 0xFED, or 0xFEF when cursorStyle is 1, or 0xFFD when cursorStyle is 2.
  * What the mode word's bits mean is not yet established.
@@ -333,7 +333,7 @@ void FreeBattle_DrawRentalTitleWindow(s8* entry, s32 cursor_style) {
     FreeBattle_DrawRentalTitle(M2C_FIELD(entry, s32*, 0x14) + 6, M2C_FIELD(entry, s32*, 0x18) + 0x88, M2C_FIELD(entry, s32*, 0x1C) - 0xC);
     gSPDisplayList(gDisplayListHead++, D_80060270);
     func_80029028(M2C_FIELD(entry, s32*, 20) + 6, M2C_FIELD(entry, s32*, 24) + 156, 2, 182, D_820090C0);
-    sp34.table = D_8200AC58;
+    sp34.table = sMonIconCellKeys;
     sp34.unk_04 = 0x18;
     sp34.unk_08 = 0x10;
     sp34.unk_0C = 0;
@@ -382,7 +382,7 @@ void FreeBattle_DrawLevelSumWarning(s8*);
 void FreeBattle_DrawEntryConfirm(s8*);
 void FreeBattle_DrawMonStatusWindow(s8*);
 void TextBox_Draw(s8*);
-extern s32 D_8200AC50;
+extern s32 sMonIconRenderer;
 /**
  * Draws the rental selection screen for its current state (choosing label, list, entry confirm, status window).
  * Seen in play: runs every frame on 「エントリーポケモンのせんたく」 (Free Battle's team list).
@@ -394,12 +394,12 @@ void FreeBattle_DrawRentalScreen(s8* entry) {
     FreeBattle_DrawChoosingLabel(entry);
     switch (M2C_FIELD(entry, s32*, 4)) {
         case 1:
-            func_800189C0(D_8200AC50, 0);
+            func_800189C0(sMonIconRenderer, 0);
             BgStage_DrawFrame();
             ScrollList_DrawItems(entry + 0x40, M2C_FIELD(entry, s32*, 20) + 6, M2C_FIELD(entry, s32*, 24) + 22, 0xFFF, M2C_FIELD(entry, s32*, 0x73C));
             break;
         case 2:
-            func_800189C0(D_8200AC50, 0);
+            func_800189C0(sMonIconRenderer, 0);
             BgStage_DrawFrame();
             FreeBattle_DrawRentalListWindow(entry, 1);
             FreeBattle_DrawTeamWindowPanels(entry);
@@ -407,28 +407,28 @@ void FreeBattle_DrawRentalScreen(s8* entry) {
             break;
         case 6:
         case 8:
-            func_800189C0(D_8200AC50, 0);
+            func_800189C0(sMonIconRenderer, 0);
             BgStage_DrawFrame();
             FreeBattle_DrawRentalListWindow(entry, (M2C_FIELD(entry, s32*, 4) == 6) ? 1 : 2);
             FreeBattle_DrawRentalTitleWindow(entry, (M2C_FIELD(entry, s32*, 4) == 6) ? 0 : 1);
             FreeBattle_DrawRentalTeamPanels(entry);
             break;
         case 10:
-            func_800189C0(D_8200AC50, 0);
+            func_800189C0(sMonIconRenderer, 0);
             BgStage_DrawFrame();
             FreeBattle_DrawRentalListWindow(entry, 0);
             FreeBattle_DrawTeamWindowPanels(entry);
             FreeBattle_DrawEntryConfirm(entry + 0x4DC);
             break;
         case 4:
-            func_800189C0(D_8200AC50, 0);
+            func_800189C0(sMonIconRenderer, 0);
             BgStage_DrawFrame();
             FreeBattle_DrawRentalListWindow(entry, 0);
             FreeBattle_DrawTeamWindowPanels(entry);
             FreeBattle_DrawShortageWarning(entry + 0x370);
             break;
         case 5:
-            func_800189C0(D_8200AC50, 0);
+            func_800189C0(sMonIconRenderer, 0);
             BgStage_DrawFrame();
             FreeBattle_DrawRentalListWindow(entry, 0);
             FreeBattle_DrawTeamWindowPanels(entry);
@@ -447,13 +447,13 @@ void FreeBattle_DrawRentalScreen(s8* entry) {
             FreeBattle_DrawMonStatusWindow(entry + 0x5CC);
             break;
         case 11:
-            func_800189C0(D_8200AC50, 0);
+            func_800189C0(sMonIconRenderer, 0);
             BgStage_DrawFrame();
             FreeBattle_DrawRentalListWindow(entry, 0);
             FreeBattle_DrawTeamWindowPanels(entry);
             break;
         case 12:
-            func_800189C0(D_8200AC50, 0);
+            func_800189C0(sMonIconRenderer, 0);
             BgStage_DrawFrame();
             ScrollList_DrawItems(entry + 0x40, M2C_FIELD(entry, s32*, 20) + 6, M2C_FIELD(entry, s32*, 24) + 22, 0xFFF, M2C_FIELD(entry, s32*, 0x73C));
             TextBox_Draw(entry + 0x74C);
@@ -558,7 +558,7 @@ s32 FreeBattle_CheckEntryRules(SlotMenu* entry) {
 }
 
 
-extern s32 D_8200AC58[];
+extern s32 sMonIconCellKeys[];
 
 /**
  * Puts the rental Pokemon under the cursor into the team's current slot and marks the team
@@ -571,7 +571,7 @@ void FreeBattle_RentSelectedMon(SlotMenu* entry) {
     *(Words80*)&entry->slots[entry->cur].mon = (*entry->records)[entry->recordIndex];
     entry->slots[entry->cur].flags = 0;
     entry->unk_2FC[entry->cur] = 0;
-    D_8200AC58[(entry->unk_48 * 6 + entry->cur) % 24] = -1;
+    sMonIconCellKeys[(entry->unk_48 * 6 + entry->cur) % 24] = -1;
 }
 
 typedef struct Blk820038B0 {
@@ -949,11 +949,11 @@ void FreeBattle_ClearSideRoster(BattleSide* side) {
     side->backgroundFileList = 0;
 }
 
-extern SessionContext* D_8200ACF8;
+extern SessionContext* sSetupSession;
 void Session_LoadPortSnapshot(u8);
 
 /**
- * Builds the battle rosters in gSessionContext (through D_8200ACF8) for each side's picked teams
+ * Builds the battle rosters in gSessionContext (through sSetupSession) for each side's picked teams
  * (FreeBattle_CopyTeamToRoster), clears both side headers first and, in modes 1 and 2, loads the
  * picked port's session snapshot.
  * Seen in play: runs on 「エントリーけってい」.
@@ -963,50 +963,50 @@ void Session_LoadPortSnapshot(u8);
 void FreeBattle_BuildBattleRosters(s32* side0_players, s32* side1_players, Src82004020** teams, s32 mode, s32 rule_category, s32 mode_selection) {
     Src82004020* src;
 
-    D_8200ACF8->mode = mode;
-    D_8200ACF8->ruleCategory = rule_category;
-    if (D_8200ACF8->mode == 2) {
-        D_8200ACF8->modeSelection = mode_selection;
+    sSetupSession->mode = mode;
+    sSetupSession->ruleCategory = rule_category;
+    if (sSetupSession->mode == 2) {
+        sSetupSession->modeSelection = mode_selection;
     }
-    if ((D_8200ACF8->mode == 1) || (D_8200ACF8->mode == 2)) {
+    if ((sSetupSession->mode == 1) || (sSetupSession->mode == 2)) {
         if (side0_players[0] > 0) {
             src = teams[side0_players[0] - 1];
             if (src->unk_01 == 0x20) {
-                D_8200ACF8->teamGbPort = src->unk_02;
+                sSetupSession->teamGbPort = src->unk_02;
             } else {
-                *(s8*)&D_8200ACF8->teamGbPort = -1; // FAKE: an s8 store is needed to match
+                *(s8*)&sSetupSession->teamGbPort = -1; // FAKE: an s8 store is needed to match
             }
-            Session_LoadPortSnapshot(D_8200ACF8->teamGbPort);
+            Session_LoadPortSnapshot(sSetupSession->teamGbPort);
         }
     }
     // One word store over aiDifficulty..moveLimitSeconds and one over gbStarterChoice..continueCount.
-    *(u32*)&D_8200ACF8->aiDifficulty = -1;
-    *(u32*)&D_8200ACF8->gbStarterChoice = -1;
-    FreeBattle_ClearSideRoster(&D_8200ACF8->battleSides[0]);
-    FreeBattle_ClearSideRoster(&D_8200ACF8->battleSides[1]);
-    D_8200ACF8->trainerSlots[0].isHuman = 0;
-    D_8200ACF8->trainerSlots[1].isHuman = 0;
-    D_8200ACF8->trainerSlots[2].isHuman = 0;
-    D_8200ACF8->trainerSlots[3].isHuman = 0;
+    *(u32*)&sSetupSession->aiDifficulty = -1;
+    *(u32*)&sSetupSession->gbStarterChoice = -1;
+    FreeBattle_ClearSideRoster(&sSetupSession->battleSides[0]);
+    FreeBattle_ClearSideRoster(&sSetupSession->battleSides[1]);
+    sSetupSession->trainerSlots[0].isHuman = 0;
+    sSetupSession->trainerSlots[1].isHuman = 0;
+    sSetupSession->trainerSlots[2].isHuman = 0;
+    sSetupSession->trainerSlots[3].isHuman = 0;
     if (side0_players[0] > 0) {
-        FreeBattle_CopyTeamToRoster(&D_8200ACF8->trainerSlots[0], &D_8200ACF8->rosterInfo[0], side0_players[0], teams[side0_players[0] - 1]);
-        D_8200ACF8->battleSides[0].teamMember[D_8200ACF8->battleSides[0].tagTeamSize] = &D_8200ACF8->trainerSlots[0];
-        D_8200ACF8->battleSides[0].tagTeamSize++;
+        FreeBattle_CopyTeamToRoster(&sSetupSession->trainerSlots[0], &sSetupSession->rosterInfo[0], side0_players[0], teams[side0_players[0] - 1]);
+        sSetupSession->battleSides[0].teamMember[sSetupSession->battleSides[0].tagTeamSize] = &sSetupSession->trainerSlots[0];
+        sSetupSession->battleSides[0].tagTeamSize++;
     }
     if (side0_players[1] > 0) {
-        FreeBattle_CopyTeamToRoster(&D_8200ACF8->trainerSlots[1], &D_8200ACF8->rosterInfo[1], side0_players[1], teams[side0_players[1] - 1]);
-        D_8200ACF8->battleSides[0].teamMember[D_8200ACF8->battleSides[0].tagTeamSize] = &D_8200ACF8->trainerSlots[1];
-        D_8200ACF8->battleSides[0].tagTeamSize++;
+        FreeBattle_CopyTeamToRoster(&sSetupSession->trainerSlots[1], &sSetupSession->rosterInfo[1], side0_players[1], teams[side0_players[1] - 1]);
+        sSetupSession->battleSides[0].teamMember[sSetupSession->battleSides[0].tagTeamSize] = &sSetupSession->trainerSlots[1];
+        sSetupSession->battleSides[0].tagTeamSize++;
     }
     if (side1_players[0] > 0) {
-        FreeBattle_CopyTeamToRoster(&D_8200ACF8->trainerSlots[2], &D_8200ACF8->rosterInfo[2], side1_players[0], teams[side1_players[0] - 1]);
-        D_8200ACF8->battleSides[1].teamMember[D_8200ACF8->battleSides[1].tagTeamSize] = &D_8200ACF8->trainerSlots[2];
-        D_8200ACF8->battleSides[1].tagTeamSize++;
+        FreeBattle_CopyTeamToRoster(&sSetupSession->trainerSlots[2], &sSetupSession->rosterInfo[2], side1_players[0], teams[side1_players[0] - 1]);
+        sSetupSession->battleSides[1].teamMember[sSetupSession->battleSides[1].tagTeamSize] = &sSetupSession->trainerSlots[2];
+        sSetupSession->battleSides[1].tagTeamSize++;
     }
     if (side1_players[1] > 0) {
-        FreeBattle_CopyTeamToRoster(&D_8200ACF8->trainerSlots[3], &D_8200ACF8->rosterInfo[3], side1_players[1], teams[side1_players[1] - 1]);
-        D_8200ACF8->battleSides[1].teamMember[D_8200ACF8->battleSides[1].tagTeamSize] = &D_8200ACF8->trainerSlots[3];
-        D_8200ACF8->battleSides[1].tagTeamSize++;
+        FreeBattle_CopyTeamToRoster(&sSetupSession->trainerSlots[3], &sSetupSession->rosterInfo[3], side1_players[1], teams[side1_players[1] - 1]);
+        sSetupSession->battleSides[1].teamMember[sSetupSession->battleSides[1].tagTeamSize] = &sSetupSession->trainerSlots[3];
+        sSetupSession->battleSides[1].tagTeamSize++;
     }
 }
 

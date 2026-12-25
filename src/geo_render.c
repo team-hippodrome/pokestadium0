@@ -633,7 +633,7 @@ void GeoRender_ResetMaterialState(GeoLayerRenderState* state) {
     color.word = state->primColor;
     state->texture = 0;
     state->palette = 0;
-    state->unk_00 = 0;
+    state->lastMatrix = 0;
     state->unk_1A = 0;
     gDPPipeSync(gDisplayListHead++);
     gDPSetPrimColor(gDisplayListHead++, 0, state->primLodFraction, color.c.r, color.c.g, color.c.b, color.c.a);
@@ -1696,7 +1696,7 @@ typedef struct GeoTextNode {
     /* 0x20 */ s16 w;
     /* 0x22 */ s16 h;
     /* 0x24 */ const char* text;
-    /* 0x28 */ Color_RGBA8_u32 arg;
+    /* 0x28 */ Color_RGBA8_u32 color;
 } GeoTextNode;
 Gfx* Font_PrintfToDisplayList(s16 x, s16 y, s16 arg2, s16 arg3, Color_RGBA8_u32 color, const char* fmt, ...);
 /**
@@ -1712,7 +1712,7 @@ void Geo_NodeText(GraphNode* arg0) {
 
     if (arg->text != NULL) {
         Font_SetActive(arg->font, arg->fontArg);
-        dl = Font_PrintfToDisplayList(arg->x, arg->y, arg->w, arg->h, arg->arg, arg->text);
+        dl = Font_PrintfToDisplayList(arg->x, arg->y, arg->w, arg->h, arg->color, arg->text);
         if (dl != NULL) {
             GeoRender_SubmitLayerDisplayList(arg->node.renderLayer, (s32)dl, 0, arg->node.renderFlags & 4);
         }

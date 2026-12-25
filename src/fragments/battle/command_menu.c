@@ -65,7 +65,6 @@ void BattleScene_SelectActiveController(ActivePokemon* arg0) {
 
 s32 func_82107A5C(void);
 void func_8210C738(ActivePokemon* arg0, ActivePokemonState* arg1, Controller* arg2);
-M2C_UNK func_82134D80();
 
 /**
  * While the command menu option is 3, waits for L on the Pokemon's controller (unless the
@@ -75,7 +74,7 @@ M2C_UNK func_82134D80();
  */
 s32 BattleMenu_WaitForLAfterCommit(ActivePokemon* active_pokemon) {
     ActivePokemonState* state = &active_pokemon->state;
-    ActivePokemonState* other = &((ActivePokemon**)&sActivePokemon)[func_82107A5C() == 0]->state;
+    ActivePokemonState* other = &((ActivePokemon**)&sActivePokemon)[BattleScene_GetParticipantSideIndex(active_pokemon) == 0]->state;
     Controller* controller = state->controller;
     s32 pad; // FAKE: stack padding
 
@@ -85,7 +84,7 @@ s32 BattleMenu_WaitForLAfterCommit(ActivePokemon* active_pokemon) {
                 func_8210C738(active_pokemon, other, controller);
             }
             state->selectedCommandOption = 0;
-            func_82134D80();
+            BattleAnim_PlaySoundEffect3();
             return 0;
         }
         state->actionDelayTimer += 0x38E;
@@ -259,8 +258,6 @@ void BattleMenu_HandleMoveButtons(ActivePokemon* arg0) {
 }
 
 s32 BattleMenu_HandleNoUsableMoves();                                /* extern */
-void func_82134D40(s8 *);
-M2C_UNK func_82134D80(s8 *);                        /* extern */
 void ActivePokemon_ClearCaption();
 
 /**
@@ -277,9 +274,9 @@ void ActivePokemon_ClearCaption();
  *    any of the bits 0xE03F is set in the halfword at rec + 8;
  *  - otherwise clears sub[0x20]; if sub[0x10] is 0 it sets it to 1 and
  *    returns; else if bit 0x20 of rec + 8 is set and bit 0x10 of the halfword
- *    at rec + 6 is clear, it clears sub[0x10], calls func_82134D80(arg0) and
+ *    at rec + 6 is clear, it clears sub[0x10], calls BattleAnim_PlaySoundEffect3() and
  *    returns; else it clears the byte sub[0x1C], and, when bit 0x10 of rec + 6
- *    is set, calls func_82134D40(arg0) if bit 0x10 of rec + 8 is also set and
+ *    is set, calls BattleAnim_PlaySoundEffect1() if bit 0x10 of rec + 8 is also set and
  *    sets the byte sub[0x1C] to 1; finally it calls BattleMenu_HandleMoveButtons(arg0).
  *
  * What the fields and the callees mean is not established (rec[6] and rec[8]
@@ -308,13 +305,13 @@ void BattleMenu_UpdateMoveMenu(ActivePokemon* arg0) {
             }
             if ((M2C_FIELD(temp_v1, u16 *, 8) & 0x20) && !(M2C_FIELD(temp_v1, u16 *, 6) & 0x10)) {
                 M2C_FIELD(temp_v0, s32 *, 0x10) = 0;
-                func_82134D80(arg0);
+                BattleAnim_PlaySoundEffect3();
                 return;
             }
             M2C_FIELD(temp_v0, s8 *, 0x1C) = 0;
             if (M2C_FIELD(temp_v1, u16 *, 6) & 0x10) {
                 if (M2C_FIELD(temp_v1, u16 *, 8) & 0x10) {
-                    func_82134D40(arg0);
+                    BattleAnim_PlaySoundEffect1();
                 }
                 M2C_FIELD(temp_v0, s8 *, 0x1C) = 1;
             }

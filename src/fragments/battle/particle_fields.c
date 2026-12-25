@@ -2,7 +2,7 @@
 /* C ported from the Stadium 1 decomp: src/fragments/demo_scenes/demo_scenes_16A0E0.c, src/fragments/particle_math/particle_math_269820.c. */
 
 #include "battle.h"
-extern ParticleDescriptor gDefaultParticleDescriptor;
+extern ParticleDescriptor gDefaultParticleDescriptor[];
 
 extern unk_D_86B10BE0 D_8219A82C;
 

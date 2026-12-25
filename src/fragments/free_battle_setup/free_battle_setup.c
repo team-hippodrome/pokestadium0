@@ -271,11 +271,11 @@ typedef struct Rec82000594 {
     Slot82000594 slots[6];
 } Rec82000594;
 typedef struct List82000594 { Rec82000594* records; s32 unk04; s32 count; } List82000594;
-extern Src82000594* D_8200AD04;
+extern Src82000594* sPresetTeams;
 void HAL_Strcpy(char*, void*);
 void* Memmap_GetSegmentVaddr(s32);
 /**
- * Appends the 8 preset teams in D_8200AD04 (type 4, six Pokemon each, named via Memmap_GetSegmentVaddr) to
+ * Appends the 8 preset teams in sPresetTeams (type 4, six Pokemon each, named via Memmap_GetSegmentVaddr) to
  * the entry list.
  * Seen in play: runs when the 「エントリーポケモンのせんたく」 screen opens; the list shows the preset trainers
  * (なまえ ガール, むしとり, リかけい, …).
@@ -292,12 +292,12 @@ void FreeBattle_AddPresetTeams(List82000594* list) {
         rec->unk_01 = 0;
         rec->unk_02 = 0;
         rec->index = i;
-        rec->unk_04 = D_8200AD04[i].unk_02;
-        HAL_Strcpy(rec->name, Memmap_GetSegmentVaddr(D_8200AD04[i].name));
+        rec->unk_04 = sPresetTeams[i].unk_02;
+        HAL_Strcpy(rec->name, Memmap_GetSegmentVaddr(sPresetTeams[i].name));
         rec->slotCount = 6;
         for (j = 0; j < 6; j++) {
             rec->slots[j].flags = 0;
-            rec->slots[j].data = D_8200AD04[i].entries[j];
+            rec->slots[j].data = sPresetTeams[i].entries[j];
         }
         rec++;
     }
@@ -367,7 +367,7 @@ void Window_SetRect(s8* arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4);
 extern Color_RGBA8 D_8200902C;
 extern char D_82009B80[];
 extern char D_82009B88[];
-extern s32 D_8200AC4C;
+extern s32 sStatusModelRequested;
 void Window_InitLabeled(s8*, s32, s32, s32, Color_RGBA8, char*);
 
 /**
@@ -379,7 +379,7 @@ void Window_InitLabeled(s8*, s32, s32, s32, Color_RGBA8, char*);
  * D_8200902C and positions derived from the words at 0 and 4. Then sets the
  * words at 0x58, 0x60, 0xAC and 0xA8 to 0xA, 0xC, 2 and 0, stores D_800603C0
  * and then controller in the word at 0xA4 (calling Input_SetRepeatController with each), stores
- * prompt at 0xB4 and mon at 0xB0, and clears D_8200AC4C.
+ * prompt at 0xB4 and mon at 0xB0, and clears sStatusModelRequested.
  * What the object is and what the constants mean is not established.
  * Seen in play: A on a rental Pokemon opens its status window with 「レンタルしますか？ はい いいえ」 and runs
  * this.
@@ -402,7 +402,7 @@ void FreeBattle_InitConfirmWindow(s8* window, s32 x, s32 y, s32 mon, s32 prompt,
     Input_SetRepeatController(controller);
     M2C_FIELD(window, s32*, 0xB4) = prompt;
     M2C_FIELD(window, s32*, 0xB0) = mon;
-    D_8200AC4C = 0;
+    sStatusModelRequested = 0;
 }
 
 typedef struct Color82000BC4 {
@@ -533,7 +533,7 @@ extern char D_82009BF8[];
 extern char D_82009BFC[];
 extern char D_82009C00[];
 extern char D_82009C04[];
-extern s32 D_8200AC48;
+extern s32 sStatusModelPreview;
 void BgStage_DrawFrame(void);
 void func_80019008(s32, Mon82000C5C*, s32);
 u8* func_800196F8(s32);
@@ -613,11 +613,11 @@ void FreeBattle_DrawMonStatusWindow(Screen82000C5C* window) {
         gSPDisplayList(gDisplayListHead++, D_80060398);
         Window_DrawLabeled(window->button1, (window->selection == 0) ? 2 : 0);
         Window_DrawLabeled(window->button2, (window->selection == 1) ? 2 : 0);
-        if (D_8200AC4C == 0) {
-            D_8200AC4C = 1;
-            func_80019008(D_8200AC48, window->mon, 0x416D);
+        if (sStatusModelRequested == 0) {
+            sStatusModelRequested = 1;
+            func_80019008(sStatusModelPreview, window->mon, 0x416D);
         }
-        tex = func_800196F8(D_8200AC48);
+        tex = func_800196F8(sStatusModelPreview);
         BgStage_DrawFrame();
         gSPDisplayList(gDisplayListHead++, D_80060290);
         gDPSetAlphaCompare(gDisplayListHead++, G_AC_NONE);
@@ -852,7 +852,7 @@ typedef struct IconCache82001810 {
     /* 0x08 */ s32 count;
     /* 0x0C */ s32 start;
 } IconCache82001810; // size = 0x10
-extern s32 D_8200AC50;
+extern s32 sMonIconRenderer;
 extern Gfx D_80073450[];
 extern Gfx D_80073408[];
 extern Gfx D_80073438[];
@@ -898,10 +898,10 @@ void FreeBattle_DrawMonCell(s32 x, s32 y, s32* entry, s32 frame, s32 flags, s32 
         idx = cache->base + key % cache->count;
         if (key != cache->slots[idx]) {
             cache->slots[idx] = key;
-            PokeIcon_SetMonSlot((PokeIconRenderer*)D_8200AC50, idx, (BattleMon*)entry, ((D_82008F58.c[1] << 3) & 0x7C0) | ((D_82008F58.c[2] >> 2) & 0x3E) | ((D_82008F58.c[0] << 8) & 0xF800) | 1);
+            PokeIcon_SetMonSlot((PokeIconRenderer*)sMonIconRenderer, idx, (BattleMon*)entry, ((D_82008F58.c[1] << 3) & 0x7C0) | ((D_82008F58.c[2] >> 2) & 0x3E) | ((D_82008F58.c[0] << 8) & 0xF800) | 1);
         }
         gSPDisplayList(gDisplayListHead++, D_80073408);
-        Gfx_DrawTextureRgba16(x + 86, y + 6, 40, 40, PokeIcon_GetImage(D_8200AC50, idx), 40, 0x200000);
+        Gfx_DrawTextureRgba16(x + 86, y + 6, 40, 40, PokeIcon_GetImage(sMonIconRenderer, idx), 40, 0x200000);
         gSPDisplayList(gDisplayListHead++, D_80073438);
         if (flags & 0x800) {
             gSPDisplayList(gDisplayListHead++, D_80073408);
@@ -1008,7 +1008,7 @@ typedef struct Slot82001E20 {
     /* 0x08 */ char name[1];
 } Slot82001E20;
 extern Img82001E20 D_82008F64;
-extern u8* D_8200AD08[];
+extern u8* sPresetTrainerImages[];
 extern char D_82009C2C[];
 extern char D_82009C34[];
 extern char D_82009C48[];
@@ -1043,7 +1043,7 @@ void FreeBattle_DrawRentalNameList(s32 x, s32 y, s32 flags, Slot82001E20* team) 
         }
     } else if (team->flags & 4) {
         img.width = img.height = img.stride = 0x40;
-        img.pixels = D_8200AD08[team->index];
+        img.pixels = sPresetTrainerImages[team->index];
         Ui_DrawImageInStrips(&img, x + 22, y + 2);
     }
     if (team->flags & 2) {
@@ -1076,7 +1076,7 @@ typedef struct MenuDef820020EC {
     /* 0x08 */ s32 itemCount;
     /* 0x0C */ s32 itemSize;
 } MenuDef820020EC;
-extern s32 D_8200AC58[];
+extern s32 sMonIconCellKeys[];
 extern Color82001CCC D_82008F60;
 extern u8* D_82008F74[];
 extern Gfx D_80073408[];
@@ -1105,7 +1105,7 @@ void FreeBattle_DrawTeamRow(s32 x, s32 y, SlotList *team, s32 row, s32 flags, Sl
     }
     else
     {
-      def.items = D_8200AC58;
+      def.items = sMonIconCellKeys;
       def.count = 0;
       def.itemCount = 24;
       def.itemSize = row * 6;
@@ -1242,7 +1242,7 @@ typedef struct MenuDef8200288C {
     /* 0x08 */ s32 itemCount;
     /* 0x0C */ s32 itemSize;
 } MenuDef8200288C;
-extern s32 D_8200AC58[];
+extern s32 sMonIconCellKeys[];
 extern Color82001CCC D_82008F60;
 void GridMenu_DrawInlineItems(void*, s32, s32, s32, MenuDef8200288C*);
 // FAKE: decomp slop. Raw pointer-offset casts stand in for struct fields.
@@ -1261,7 +1261,7 @@ void FreeBattle_DrawRentalListWindow(s8 *entry, s32 cursor_style)
  x = (*((s32 *) (((s8 *) entry) + 0x14))) + 6; y = (*((s32 *) (((s8 *) entry) + 0x18))) + 6; // FAKE: decomp slop, raw pointer casts stand in for struct fields
   mode = 0xFFED;
   FreeBattle_DrawRentalNameList(x, y, 2, entry + 0xC8);
-  def.items = D_8200AC58;
+  def.items = sMonIconCellKeys;
   def.count = 0;
   def.itemCount = 24;
   def.itemSize = (*((s32 *) (((s8 *) entry) + 0x48))) * 6; // FAKE: decomp slop, raw pointer casts stand in for struct fields

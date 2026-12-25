@@ -422,12 +422,12 @@ void ActivePokemon_LoadSpeciesModelAssets(ActivePokemon* arg0) {
     s16 type;
     s8* src;
 
-    side = func_82107A5C(arg0);
+    side = BattleScene_GetParticipantSideIndex((ActivePokemon*)arg0);
     type = arg0->displayObject.objectType - 1;
     base = (u32)&D_00434C00;
     // FAKE: the redundant (u32) casts on base below set the addu operand order.
     src = (s8*)((D_80073B30[type] & 0xFFFFFF) + (u32)base);
-    Dma_WriteChunks(D_82189180[side], src, src + 0x814, 0);
+    Dma_WriteChunks((u8*)sSideBattleCues[side], src, src + 0x814, 0);
     if (side == 1) {
         s8** p = &sSidePresentationTransform[side];
 
@@ -1514,7 +1514,7 @@ void BattleAnim_SetModelEventTrackFromRow(ActivePokemon*, s32);
 void BattleScene_TickRow20StartCueAnimation(ActivePokemon* active_pokemon) {
     s32 pad; // FAKE: stack padding
     MovePresentationCue* rec =
-        &((MovePresentationCue*)D_82189180[BattleScene_GetParticipantSideIndex(active_pokemon)])[D_82189190[D_8219A50C] - 1];
+        &((MovePresentationCue*)sSideBattleCues[BattleScene_GetParticipantSideIndex(active_pokemon)])[D_82189190[D_8219A50C] - 1];
 
     if (BattleAnim_TryRegisterAssetTables(active_pokemon) != 0) {
         active_pokemon->animationTimer = 0;
@@ -1552,7 +1552,7 @@ void BattleAnim_PlayMoveEffectScript(ActivePokemon*, s32);
 void BattleScene_TickRow20PlayCueEffectScript(ActivePokemon* active_pokemon) {
     MovePresentationCue* rec;
 
-    rec = (MovePresentationCue*)D_82189180[func_82107A5C()] + (D_82189190[D_8219A50C] - 1);
+    rec = (MovePresentationCue*)D_82189180[BattleScene_GetParticipantSideIndex(active_pokemon)] + (D_82189190[D_8219A50C] - 1);
     if (D_8219A50C == 5) {
         if (((rec->animationDuration + 1) == M2C_FIELD(active_pokemon, s32*, 0x620)) && (BattleAnim_IsAssetLoadBusy(active_pokemon) == 0)) {
             BattleAnim_PlayMoveEffectScript((ActivePokemon*)active_pokemon, D_82189190[D_8219A50C]);
@@ -1978,7 +1978,6 @@ void BattleAnim_StartCueEventTrack(ActivePokemon* active_pokemon, s32 cue_index,
 }
 
 s32 BattleScene_AdvanceCameraFrameCounter(s32);
-s32 func_8001101C(ActivePokemon*, s32);
 /**
  * Returns whether the Pokemon's current model animation is done. While it is frozen,
  * asleep, in the air or underground it instead waits arg1 frames (BattleScene_AdvanceCameraFrameCounter). No
@@ -1999,7 +1998,7 @@ s32 BattleScene_IsModelAnimationDone(ActivePokemon* active_pokemon, s32 frame_li
     if (*(s16*)((u8*)active_pokemon + 0x40) == -1) {
         return 1;
     }
-    return func_8001101C(active_pokemon, frame_limit);
+    return ModelAnim_IsAnimationDone((DisplayObject*)active_pokemon);
 }
 
 /**
@@ -2183,7 +2182,7 @@ s32 func_8210C020(s32, s8*);
  */
 void BattleScene_TryQueueIdleCueEffect(s8* active_pokemon) {
     s16 id;
-    u8* cue = D_82189180[func_82107A5C()] + 0x717;
+    u8* cue = D_82189180[BattleScene_GetParticipantSideIndex(active_pokemon)] + 0x717;
 
     if (BattleAnim_IsModelBusy(active_pokemon) != 0) {
         return;
@@ -2524,7 +2523,7 @@ void BattleScene_UpdateParticipantVisuals(ActivePokemon *active_pokemon)
   }
   if (((((mon->statusCondition & STATUS_SLEEP_MASK) != 0) && (sBattleScene.scene->phase == 0xB)) && (sBattleScene.scene->phaseStep > 0)) && (sBattleScene.scene->phaseStep < 7))
   {
-    if ((sBattleScene.scene->phaseStep == 1) && (func_82107A5C(active_pokemon) == sBattleScene.scene->actingSide))
+    if ((sBattleScene.scene->phaseStep == 1) && (BattleScene_GetParticipantSideIndex((ActivePokemon*)active_pokemon) == sBattleScene.scene->actingSide))
     {
       BattleAnim_StopOwnerCategoryParticles(3, active_pokemon);
       Battle_ClearRuntimeFlags((s8 *) active_pokemon, ACTIVE_SLEEP);

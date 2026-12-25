@@ -100,7 +100,6 @@ void BattleScene_BRollCameraSetupRotatingArenaOverview(CameraNode* arg0) {
     sBattleScene.scene->phaseStep++;
 }
 
-void func_821224F4(CameraNode*);
 void BattleScene_SetCameraClipPlanes(CameraNode*, f32, f32);
 void BattleScene_SetActivePokemonIndex(s32);
 void BattleCamera_StartSpeciesPath(CameraNode*, ActivePokemon*);
@@ -111,7 +110,7 @@ void BattleCamera_StartSpeciesPath(CameraNode*, ActivePokemon*);
  * @unverified Name from Stadium 1.
  */
 void BattleScene_InitializeBattlePresentation(CameraNode* arg0) {
-    func_821224F4(arg0);
+    BattleScene_ClearCameraOffsetVectors();
     BattleScene_SetCameraClipPlanes(arg0, 20.0f, 4000.0f);
     BattleScene_SetActivePokemonIndex(0);
     BattleCamera_StartSpeciesPath(arg0, sActivePokemon[sBattleScene.scene->actingSide]);
@@ -129,7 +128,7 @@ void BattleScene_EnterStateRow(ActivePokemon*, s32);
 void BattleScene_BRollShotAimPokemon0(CameraNode* camera) {
     ActivePokemon* pokemon;
 
-    func_821224F4(camera);
+    BattleScene_ClearCameraOffsetVectors();
     BattleScene_SetCameraClipPlanes(camera, 20.0f, 4000.0f);
     BattleScene_SetActivePokemonIndex(0);
     pokemon = sActivePokemon[sBattleScene.scene->actingSide];
@@ -149,7 +148,7 @@ void BattleScene_BRollShotAimPokemon0(CameraNode* camera) {
 void BattleScene_BRollShotAimPokemon1(CameraNode* camera) {
     ActivePokemon* pokemon;
 
-    func_821224F4(camera);
+    BattleScene_ClearCameraOffsetVectors();
     BattleScene_SetCameraClipPlanes(camera, 20.0f, 4000.0f);
     BattleScene_SetActivePokemonIndex(1);
     pokemon = sActivePokemon[sBattleScene.scene->actingSide];
@@ -175,7 +174,7 @@ void BattleScene_BRollShotFrontHigh(CameraNode* camera) {
     s16 angle;
     ActivePokemon* pokemon;
 
-    func_821224F4(camera);
+    BattleScene_ClearCameraOffsetVectors();
     BattleScene_SetCameraClipPlanes(camera, 20.0f, 4000.0f);
     BattleScene_SetActivePokemonIndex(0);
     pokemon = sActivePokemon[sBattleScene.scene->actingSide];
@@ -204,7 +203,7 @@ void BattleScene_BRollShotRandomPokemon0(CameraNode* camera) {
     u16 sp46;
     f32 dist;
     ActivePokemon* pokemon;
-    func_821224F4(camera); BattleScene_SetActivePokemonIndex(0); BattleScene_SetCameraClipPlanes(camera, 20.0f, 4000.0f);
+    BattleScene_ClearCameraOffsetVectors(); BattleScene_SetActivePokemonIndex(0); BattleScene_SetCameraClipPlanes(camera, 20.0f, 4000.0f);
     pokemon = sActivePokemon[sBattleScene.scene->actingSide];
     if (BattleScene_SkipUnavailableBRollShot(pokemon, camera) == 0) {
         BattleScene_EnterStateRow(pokemon, 1);
@@ -232,7 +231,7 @@ void BattleScene_BRollShotRandomPokemon1(CameraNode* camera) {
     u16 sp46;
     f32 dist;
     ActivePokemon* pokemon;
-    func_821224F4(camera); BattleScene_SetActivePokemonIndex(1); BattleScene_SetCameraClipPlanes(camera, 20.0f, 4000.0f);
+    BattleScene_ClearCameraOffsetVectors(); BattleScene_SetActivePokemonIndex(1); BattleScene_SetCameraClipPlanes(camera, 20.0f, 4000.0f);
     pokemon = sActivePokemon[sBattleScene.scene->actingSide];
     if (BattleScene_SkipUnavailableBRollShot(pokemon, camera) == 0) {
         BattleScene_EnterStateRow(pokemon, 1);

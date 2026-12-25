@@ -34,20 +34,11 @@ s32 LabPCList_CompareUsableItems(PointerList* a, PointerList* b);
 s32 LabPCList_CanLearnMoveByLevelUp(s32 species, s32 tmIndex);
 void LabPCList_ConsumeUsedItem(unk_func_8830867C_04C_030_02C_000* item);
 
-typedef struct unk_func_89109990_010 {
-    /* 0x00 */ void* unk_00;
-    /* 0x04 */ s32 unk_04;
-    /* 0x08 */ s32 unk_08;
-    /* 0x0C */ s32 unk_0C;
-    /* 0x10 */ s32 unk_10;
-    /* 0x14 */ char unk_14[0xC];
-} unk_func_89109990_010; // size = 0x20
-
 typedef struct unk_func_89109990 {
     /* 0x00 */ char unk00[0x4];
     /* 0x04 */ s32 unk_04;
     /* 0x08 */ char unk08[0x8];
-    /* 0x10 */ unk_func_89109990_010* unk_10;
+    /* 0x10 */ LabPCBox* unk_10;
     /* 0x14 */ s32 unk_14;
     /* 0x18 */ s32 unk_18;
 } unk_func_89109990;
@@ -59,7 +50,7 @@ void func_80027804(void*, u8**, s32, s32);
  */
 void LabPCList_InitSourceBoxes(unk_func_89109990* src_boxes, u8** slot_ptrs, u8* entry_buffer, s32 slot_capacity) {
     UNUSED s32 pad[2]; // FAKE: stack padding
-    unk_func_89109990_010* var_s1 = src_boxes->unk_10;
+    LabPCBox* var_s1 = src_boxes->unk_10;
     s32 var_t0 = 0;
     s32 i;
     s32 j;
@@ -77,14 +68,14 @@ void LabPCList_InitSourceBoxes(unk_func_89109990* src_boxes, u8** slot_ptrs, u8*
 
     src_boxes->unk_18 = src_boxes->unk_14;
     for (i = 0; i < src_boxes->unk_18; i++) {
-        var_s1[i].unk_00 = src_boxes;
-        var_s1[i].unk_04 = i;
+        var_s1[i].source = src_boxes;
+        var_s1[i].index = i;
         var_s1[i].unk_08 = 1;
-        var_s1[i].unk_0C = var_t0;
-        var_s1[i].unk_10 = 0;
+        var_s1[i].checked = var_t0;
+        var_s1[i].changed = 0;
         // The loop has to stay on one line: IDO orders the unrolled stores by source line.
         for (j = 0; j < slot_capacity; j++) { slot_ptrs[j] = &entry_buffer[j * 0x58]; }
-        func_80027804(var_s1[i].unk_14, slot_ptrs, slot_capacity, 0);
+        func_80027804(&var_s1[i].entries, slot_ptrs, slot_capacity, 0);
         slot_ptrs += slot_capacity;
         entry_buffer += slot_capacity * 0x58;
     }
@@ -373,22 +364,15 @@ s32 LabPCList_CompareUsableItems(PointerList* a, PointerList* b) {
     return (a->count - b->count != 0) ? a->count - b->count : (s32)a[1].items - (s32)b[1].items;
 }
 
-typedef struct TmEntry8910A21C {
-    /* 0x00 */ u8* unk_00;
-    /* 0x04 */ unk_func_8830867C_02C_154* unk_04;
-    /* 0x08 */ s32 unk_08;
-    /* 0x0C */ s32 unk_0C;
-    /* 0x10 */ s32 unk_10;
-} TmEntry8910A21C; // size = 0x14
 /**
  * Collects the usable items (vitamins, PP Up, TMs, HMs) of every item deck into one sorted list.
  * Seen in play (2026-11-14) in いちらん: built the list of 「フシギダネがつかえるどうぐ」.
  */
-void LabPCList_BuildUsableItemList(PointerList* list, TmEntry8910A21C* entries, unk_func_8830867C_02C_154* decks, s32 deck_count) {
+void LabPCList_BuildUsableItemList(PointerList* list, LabUsableItem* entries, unk_func_8830867C_02C_154* decks, s32 deck_count) {
     void** var_s6;
     unk_func_8830867C_02C_154* var_s4;
     s32 i;
-    TmEntry8910A21C* var_s1;
+    LabUsableItem* var_s1;
     s32 j;
     s32 sp50;
     s32 var_s0;
@@ -415,19 +399,19 @@ void LabPCList_BuildUsableItemList(PointerList* list, TmEntry8910A21C* entries, 
                 }
 
                 if (var_s0 != 0) {
-                    var_s1->unk_00 = var_s2;
-                    var_s1->unk_04 = var_s4;
-                    var_s1->unk_08 = sp50;
+                    var_s1->item = var_s2;
+                    var_s1->deck = var_s4;
+                    var_s1->code = sp50;
 
                     if (var_s4->unk_00 == 0x23) {
-                        var_s1->unk_0C = 0;
+                        var_s1->source = 0;
                     } else {
                         if (var_s4->unk_00 == 0x22) {
                             var_v0 = 1;
                         } else {
                             var_v0 = 2;
                         }
-                        var_s1->unk_0C = var_v0;
+                        var_s1->source = var_v0;
                     }
                     *var_s6 = var_s1;
 

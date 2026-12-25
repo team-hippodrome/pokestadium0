@@ -221,12 +221,6 @@ typedef struct LabPopupMenu {
     /* 0x78 */ s32 limitY; // bottom edge the popup stays above: 432, the bottom of listFrame
 } LabPopupMenu; // size = 0x7C
 
-typedef struct Slot89102930 {
-    /* 0x00 */ s32 unk00;
-    /* 0x04 */ s32 unk04;
-    /* 0x08 */ char unk08[0x14];
-} Slot89102930; // @unverified: size = 0x1C
-
 /* The レベルのにゅうりょく (level input) window of the いちらん screen: 「001 から 100」
  * (LabPCList_InitLevelInputWindow). */
 typedef struct LabLevelInputWindow {
@@ -342,6 +336,32 @@ typedef struct LabMoveFilterWindow {
 
 #define LAB_PC_LIST_MAX_ROWS 466
 
+/* One box of a list source: the party, a Game Boy box or a 64 cartridge box (LabPCList_InitSourceBoxes). */
+typedef struct LabPCBox {
+    /* 0x00 */ struct Entry89100140* source;
+    /* 0x04 */ s32 index; // box number in its source
+    /* 0x08 */ s32 unk_08; // 1 after LabPCList_InitSourceBoxes
+    /* 0x0C */ s32 checked; // listed when nonzero (LabSourceSelect_ApplyCheck, LabBoxList_GetBoxFlags)
+    /* 0x10 */ s32 changed; // the box must be written back (LabPCList_GetChangedSaveFlags)
+    /* 0x14 */ PointerList entries; // LabPCEntry pointers; count = Pokémon in the box
+} LabPCBox; // size = 0x20
+
+/* One Pokémon of a box: the leading fields of LabMonEntry (table_view.h), which the comparators read. */
+typedef struct LabPCEntry {
+    /* 0x00 */ LabPCBox* box;
+    /* 0x04 */ s32 slot;
+    /* 0x08 */ BattleMon mon;
+} LabPCEntry; // size = 0x58
+
+/* One item the どうぐをつかう (use an item) window can offer (LabPCList_BuildUsableItemList). */
+typedef struct LabUsableItem {
+    /* 0x00 */ u8* item; // the item's (id, quantity) pair in its deck
+    /* 0x04 */ unk_func_8830867C_02C_154* deck;
+    /* 0x08 */ s32 code; // 0-5 vitamins and Rare Candy, 50 PP Up, 100-149 TMs, 200-204 HMs (LabPCList_IsVitaminItemId, LabPCList_IsPpUpItemId, LabPCList_IsTmHmItemId)
+    /* 0x0C */ s32 source; // 0 Game Boy bag, 1 Game Boy PC, 2 64 cartridge
+    /* 0x10 */ s32 unusableFlags; // why the item cannot be used, 0 when it can (LabPCList_UpdateItemUsability)
+} LabUsableItem; // size = 0x14
+
 /* The いちらん (Pokémon list) screen of the Lab PC (LabPCList_InitListWindow). Its functions used to
  * take it through a dozen partial views (Ctx891012A8, Ctx89100294, Big891003A4, ...). */
 typedef struct LabPCListScreen {
@@ -355,11 +375,18 @@ typedef struct LabPCListScreen {
     /* 0x0084 */ s32* columnWidths; // pixel width of each detail column: 92, 52, 88, 56, 72, 72 on page 1 (ニックネーム .. タイプ2), 108 the moves, 72 the stats
     /* 0x0088 */ s32 state; // sub-screen: 0 the list, 1 the source choice, 3 the sort popup, 5 the type filter, 7 the row popup, 8 どこへ?, 9 the box list
     /* 0x008C */ s32 focus; // 0 = the rows, 1 = the column headers (R moved the focus there, L back)
-    /* 0x0090 */ char unk_0090[0x230 - 0x90];
+    /* 0x0090 */ LabPCBox partyBox[1]; // the boxes of sources[0], [1] and [2]
+    /* 0x00B0 */ LabPCBox gbBoxes[8];
+    /* 0x01B0 */ LabPCBox cartBoxes[4];
     /* 0x0230 */ LabSourceSelectWindow sourceSelectWindow; // 「どこのポケモンを いちらん するか えらんでください。」 ("Choose whose Pokémon to list.") with てもち, ゲームボーイのボックス, 64カセットのボックス, OK; shown at state 1
     /* 0x03B4 */ Entry89100140 sources[3]; // @unverified: rows of sourceMatrix: てもち, ゲームボーイのボックス, 64カセットのボックス
     /* 0x0420 */ ByteMatrix sourceMatrix; // @unverified: over sources (LabPCList_InitSources)
-    /* 0x0430 */ char unk_0430[0x87B8 - 0x430];
+    /* 0x0430 */ LabPCEntry partyEntries[6]; // the entries of the boxes, then the slot pointers of their lists
+    /* 0x0640 */ LabPCEntry gbEntries[8 * 30];
+    /* 0x58C0 */ LabPCEntry cartEntries[4 * 30];
+    /* 0x8200 */ LabPCEntry* partySlots[6];
+    /* 0x8218 */ LabPCEntry* gbSlots[8 * 30];
+    /* 0x85D8 */ LabPCEntry* cartSlots[4 * 30];
     /* 0x87B8 */ void* rowBuffer[LAB_PC_LIST_MAX_ROWS]; // @unverified: storage of rows
     /* 0x8F00 */ void* filteredRowBuffer[LAB_PC_LIST_MAX_ROWS]; // @unverified: storage of filteredRows
     /* 0x9648 */ PointerList rows; // the listed Pokémon from the chosen sources: count 2 with てもち, 3 with all three sources
@@ -382,9 +409,14 @@ typedef struct LabPCListScreen {
     /* 0x9E5C */ s32 sameTypeFilterCount; // number of types in sameTypeFilterTypes for おなじタイプをあつめる (gather the same type): 1 for ピカチュウ (Pikachu)
     /* 0x9E60 */ u8 sameTypeFilterTypes[2]; // the chosen Pokémon's types: 0x17 (Electric) for ピカチュウ
     /* 0x9E62 */ char pad9E62[2];
-    /* 0x9E64 */ char unk_9E64[4];
-    /* 0x9E68 */ Slot89102930 unk_9E68[3];
-    /* 0x9EBC */ char unk_9EBC[0xB15C - 0x9EBC];
+    /* 0x9E64 */ unk_func_8830867C_02C_154 itemDecks[3]; // Game Boy bag, Game Boy PC, 64 cartridge
+    /* 0x9EB8 */ u8 bagItems[20][2]; // (id, quantity) rows of itemDecks[0]
+    /* 0x9EE0 */ u8 pcItems[50][2]; // rows of itemDecks[1]
+    /* 0x9F44 */ u8 cartItems[100][2]; // rows of itemDecks[2]
+    /* 0xA00C */ LabUsableItem usableItems[170]; // LabPCList_BuildUsableItemList
+    /* 0xAD54 */ LabUsableItem* usableItemPtrs[170];
+    /* 0xAFFC */ PointerList usableItemList; // over usableItemPtrs
+    /* 0xB008 */ u16 usableItemFlags[170];
     /* 0xB15C */ s32 page; // detail page 0-2 (ページおくり1/3); C-Right turned 1/3 to 2/3 and 3/3
     /* 0xB160 */ ScrollList list; // over rows (or filteredRows), 14 rows of 20 pixels; D-Down moved list.cursor to 1
     /* 0xB1A4 */ u16 rowFlags[LAB_PC_LIST_MAX_ROWS]; // @unverified: Menu.itemFlags of list

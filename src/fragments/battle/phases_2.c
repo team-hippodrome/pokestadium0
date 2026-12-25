@@ -7,7 +7,6 @@
 // Declared here instead of in a header: the callers of these disagree on their types.
 M2C_UNK ActivePokemon_SetModelTransform(ActivePokemon*, M2C_UNK, M2C_UNK);
 M2C_UNK BattleScene_BeginCameraReturnTransition();
-extern M2C_UNK D_82199DE0;
 extern Vec3f D_8218B630;
 s32 ActivePokemon_GetNickname(ActivePokemon*);
 s32 BattleMessage_Format(s32, s32, s32, ...);
@@ -532,7 +531,7 @@ void BattleScene_IntroStepInitOverheadCamera(CameraNode* arg0) {
  * camera was set up, then the step moved to 2.
  */
 void BattleScene_IntroStepWaitForAssets(s32 arg0) {
-    if (BattleAnim_TryRegisterAssetTables(D_82199DE0) != 0) {
+    if (BattleAnim_TryRegisterAssetTables(sActivePokemon[0]) != 0) {
         sBattleScene.scene->phaseStep = (s32) (sBattleScene.scene->phaseStep + 1);
     }
 }
@@ -573,12 +572,12 @@ void BattleScene_IntroStepSpinOverheadCamera(CameraNode* arg0) {
  * Seen in play: a Poke Ball with a sparkle trail rises from the trainer box.
  */
 void BattleScene_OpeningStepThrowSide1(s32 arg0) {
-    M2C_FIELD(M2C_FIELD(&D_82199DE0, s8 **, 0), u8 *, 1) = (u8) (M2C_FIELD(M2C_FIELD(&D_82199DE0, s8 **, 0), u8 *, 1) & 0xFFFE);
-    M2C_FIELD(M2C_FIELD(&D_82199DE0, s8 **, 4), u8 *, 1) = (u8) (M2C_FIELD(M2C_FIELD(&D_82199DE0, s8 **, 4), u8 *, 1) & 0xFFFE);
-    if (M2C_FIELD(M2C_FIELD(&D_82199DE0, s8 **, 0), f32 *, 0x64C) == 0.0f) {
+    M2C_FIELD(M2C_FIELD(sActivePokemon, s8 **, 0), u8 *, 1) = (u8) (M2C_FIELD(M2C_FIELD(sActivePokemon, s8 **, 0), u8 *, 1) & 0xFFFE);
+    M2C_FIELD(M2C_FIELD(sActivePokemon, s8 **, 4), u8 *, 1) = (u8) (M2C_FIELD(M2C_FIELD(sActivePokemon, s8 **, 4), u8 *, 1) & 0xFFFE);
+    if (M2C_FIELD(M2C_FIELD(sActivePokemon, s8 **, 0), f32 *, 0x64C) == 0.0f) {
         Audio_PlayCommand(1, 1, 0);
-        ActivePokemon_SetModelTransform(M2C_FIELD(&D_82199DE0, s8 **, 4), 1, 0);
-        BattleAnim_QueueEffectList3(0xA, M2C_FIELD(&D_82199DE0, s8 **, 4), M2C_FIELD(&D_82199DE0, s8 **, 4), 0xFF, 0xFF);
+        ActivePokemon_SetModelTransform(M2C_FIELD(sActivePokemon, s8 **, 4), 1, 0);
+        BattleAnim_QueueEffectList3(0xA, M2C_FIELD(sActivePokemon, s8 **, 4), M2C_FIELD(sActivePokemon, s8 **, 4), 0xFF, 0xFF);
         sBattleScene.scene->phaseStep = (s32) (sBattleScene.scene->phaseStep + 1);
     }
 }
@@ -594,15 +593,15 @@ void BattleScene_OpeningStepLandSide0Ball(void* arg0) {
     sp34.y = 0.0f;
     sp34.z = 0.0f;
     sp34.x = -150.0f;
-    M2C_FIELD(M2C_FIELD(&D_82199DE0, s8 **, 0), u8 *, 1) = (u8) (M2C_FIELD(M2C_FIELD(&D_82199DE0, s8 **, 0), u8 *, 1) & 0xFFFE);
-    M2C_FIELD(M2C_FIELD(&D_82199DE0, s8 **, 4), u8 *, 1) = (u8) (M2C_FIELD(M2C_FIELD(&D_82199DE0, s8 **, 4), u8 *, 1) & 0xFFFE);
-    if (M2C_FIELD(M2C_FIELD(&D_82199DE0, s8 **, 4), f32 *, 0x64C) == 0) {
+    M2C_FIELD(M2C_FIELD(sActivePokemon, s8 **, 0), u8 *, 1) = (u8) (M2C_FIELD(M2C_FIELD(sActivePokemon, s8 **, 0), u8 *, 1) & 0xFFFE);
+    M2C_FIELD(M2C_FIELD(sActivePokemon, s8 **, 4), u8 *, 1) = (u8) (M2C_FIELD(M2C_FIELD(sActivePokemon, s8 **, 4), u8 *, 1) & 0xFFFE);
+    if (M2C_FIELD(M2C_FIELD(sActivePokemon, s8 **, 4), f32 *, 0x64C) == 0) {
         if (sBattleScene.scene->mode == 4) {
             M2C_FIELD(arg0, f32 *, 0x2C) = sBattleScene.scene->verticalFieldOfView;
         }
-        BattleScene_SetCameraAtFromAnchor(M2C_FIELD(&D_82199DE0, s8 **, 0), arg0, sp34, 0, 0, 0.0f, 0.0f);
-        ActivePokemon_SetModelTransform(M2C_FIELD(&D_82199DE0, s8 **, 0), 2, 0);
-        BattleAnim_QueueEffectList3(0xB, M2C_FIELD(&D_82199DE0, s8 **, 0), M2C_FIELD(&D_82199DE0, s8 **, 0), 0xFF, 0xFF);
+        BattleScene_SetCameraAtFromAnchor(M2C_FIELD(sActivePokemon, s8 **, 0), arg0, sp34, 0, 0, 0.0f, 0.0f);
+        ActivePokemon_SetModelTransform(M2C_FIELD(sActivePokemon, s8 **, 0), 2, 0);
+        BattleAnim_QueueEffectList3(0xB, M2C_FIELD(sActivePokemon, s8 **, 0), M2C_FIELD(sActivePokemon, s8 **, 0), 0xFF, 0xFF);
         BattleScene_SetCameraEyeFromPosition(arg0, sp34, sBattleScene.scene->rotationX = 0x71C, 0x4000, sBattleScene.scene->orbitDistance = 250.0f, 0.0f);
         sBattleScene.scene->phaseStep = (s32) (sBattleScene.scene->phaseStep + 1);
     }
@@ -640,9 +639,9 @@ void BattleScene_IntroPanCamera(CameraNode* arg0) {
  * Seen in play: ends with the white flash of side 0's ball opening.
  */
 void BattleScene_OpeningStepWaitSide0Ball(s32 arg0) {
-    M2C_FIELD(M2C_FIELD(&D_82199DE0, s8 **, 0), u8 *, 1) = (u8) (M2C_FIELD(M2C_FIELD(&D_82199DE0, s8 **, 0), u8 *, 1) & 0xFFFE);
-    M2C_FIELD(M2C_FIELD(&D_82199DE0, s8 **, 4), u8 *, 1) = (u8) (M2C_FIELD(M2C_FIELD(&D_82199DE0, s8 **, 4), u8 *, 1) & 0xFFFE);
-    if (func_8001101C(M2C_FIELD(&D_82199DE0, s8 **, 0) + 0x624, &D_82199DE0) == 1) {
+    M2C_FIELD(M2C_FIELD(sActivePokemon, s8 **, 0), u8 *, 1) = (u8) (M2C_FIELD(M2C_FIELD(sActivePokemon, s8 **, 0), u8 *, 1) & 0xFFFE);
+    M2C_FIELD(M2C_FIELD(sActivePokemon, s8 **, 4), u8 *, 1) = (u8) (M2C_FIELD(M2C_FIELD(sActivePokemon, s8 **, 4), u8 *, 1) & 0xFFFE);
+    if (func_8001101C(M2C_FIELD(sActivePokemon, s8 **, 0) + 0x624, sActivePokemon) == 1) {
         sBattleScene.scene->phaseStep = (s32) (sBattleScene.scene->phaseStep + 1);
     }
 }

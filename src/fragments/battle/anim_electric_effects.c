@@ -41,7 +41,6 @@ void BattleAnim_SetupStrongElectricSpark(Particle* arg0) {
 }
 
 void Particle_DisableAndDetach(Particle* arg0);                      /* extern */
-M2C_UNK func_82140228(s8 *, M2C_UNK, M2C_UNK);    /* extern */
 
 /**
  * Particle lifecycle callback (start effects18 and73 descriptor11 scatter rise fade): steps the
@@ -68,7 +67,7 @@ void BattleAnim_CallbackStart18And73Desc11ScatterRise(Particle* particle) {
         Particle_DisableAndDetach(particle);
         break;
     }
-    func_82140228(particle, 0x3F800000, 0x3D4CCCCD); // 1.0f, 0.05f
+    Particle_ApproachScale(particle, 1.0f, 0.05f);
     Particle_MoveAlongRotationXYZAlt(particle);
 }
 
@@ -301,7 +300,6 @@ void BattleAnim_SetupSharedDirectionalSprayFade(Particle* arg0) {
 }
 
 void Particle_DisableAndDetach(Particle* arg0);                      /* extern */
-M2C_UNK func_82140228(s8 *, M2C_UNK, M2C_UNK);    /* extern */
 
 /**
  * Particle lifecycle callback (shared directional spray fade): steps the particle by its lifecycle
@@ -319,7 +317,7 @@ void BattleAnim_CallbackSharedDirectionalSprayFade(Particle* particle) {
         BattleAnim_SetupSharedDirectionalSprayFade(particle);
         break;
     case 2:
-        func_82140228(particle, 0x40000000, 0x3E4CCCCD); // 2.0f, 0.2f
+        Particle_ApproachScale(particle, 2.0f, 0.2f);
         Particle_DecrementParam0ToZeroThenAdvance(particle);
         break;
     case 3:

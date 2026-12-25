@@ -51,7 +51,6 @@ void BattleAnim_SetupSurfHitSpark(Particle* arg0) {
 void Particle_DisableAndDetach(Particle* arg0);                      /* extern */
 M2C_UNK Particle_AnimateFramesForwardLoopedThenAdvance(s8 *, M2C_UNK, M2C_UNK, M2C_UNK, s32, s32); /* extern */
 M2C_UNK Particle_ApproachStepMagnitude(s8 *, f32, f32);        /* extern */
-M2C_UNK func_82140064(s8 *, s32, s16);            /* extern */
 M2C_UNK Particle_SetParam0(s8 *, M2C_UNK);             /* extern */
 
 /**
@@ -85,7 +84,7 @@ void BattleAnim_RunSurfHitSpark(Particle* arg0) {
     if (Particle_IsRenderingEnabled(arg0) != 0) {
         Particle_ApplyMotionStepY(arg0);
         Particle_ApproachStepMagnitude(arg0, arg0->magnitudeStep, 0.5f);
-        func_82140064(arg0, M2C_FIELD(arg0, s32 *, 0x70), arg0->scratchA);
+        Particle_UpdateRotatingVelocityXZ(arg0, M2C_FIELD(arg0, f32 *, 0x70), arg0->scratchA);
     }
 }
 
@@ -184,7 +183,6 @@ void BattleAnim_ContinueBubbleBeamBubblesSlow(Particle* arg0) {
 u32 ParticleMath_RandomRange(u32 arg0);                         /* extern */
 void Particle_MarkInactive(Particle* arg0);                      /* extern */
 M2C_UNK Particle_AnimateFramesForwardLoopedThenAdvance(s8 *, M2C_UNK, M2C_UNK, M2C_UNK, s32, s32); /* extern */
-M2C_UNK func_82140228(s8 *, M2C_UNK, M2C_UNK);    /* extern */
 
 /**
  * handles the slower additional bubbles that appear when using bubble beam as opposed to bubble
@@ -207,7 +205,7 @@ void BattleAnim_RunBubbleBeamBubblesSlow(Particle* arg0) {
         }
         break;
     case 3:
-        func_82140228(arg0, 0x3E19999A, 0x3CA3D70A); // 0.15f, 0.02f
+        Particle_ApproachScale(arg0, 0.15f, 0.02f);
         if (Particle_DecrementParam0ToZero(arg0) != 0) {
             Particle_AnimateFramesForwardLoopedThenAdvance(arg0, 0, 3, 1, 1, 0);
         }
@@ -553,7 +551,6 @@ void Particle_MarkInactive(Particle* arg0);                      /* extern */
 M2C_UNK Particle_AddPosOffsetYScaled(s8 *, M2C_UNK);             /* extern */
 void Particle_AddVelocityFromRotationTemplate1(s32 arg0);                      /* extern */
 M2C_UNK Particle_ApproachStepMagnitude(s8 *, f32, f32);    /* extern */
-M2C_UNK func_82140228(s8 *, M2C_UNK, M2C_UNK);    /* extern */
 M2C_UNK Particle_ApproachPrimAlpha(s8 *, M2C_UNK, M2C_UNK);    /* extern */
 
 /**
@@ -572,7 +569,7 @@ void BattleAnim_CallbackStart58Desc0ABurstChild(Particle* particle) {
         BattleAnim_SetupHydroPumpBurstChild(particle);
         return;
     case 2:
-        func_82140228(particle, 0x3E99999A, 0x3D4CCCCD); // 0.3f, 0.05f
+        Particle_ApproachScale(particle, 0.3f, 0.05f);
         Particle_ApproachPrimAlpha(particle, 0x20, 0x10);
         Particle_ApproachStepMagnitude(particle, 0.5f, 0.05f);
         Particle_AddVelocityFromRotationTemplate1(particle);
@@ -606,7 +603,6 @@ void BattleAnim_SetupHydroPumpMetadataBurstChild(Particle* arg0) {
 }
 
 void Particle_DisableAndDetach(Particle* arg0);                      /* extern */
-M2C_UNK func_82140228(s8 *, M2C_UNK, M2C_UNK);    /* extern */
 s32 Particle_ApproachPrimAlpha(s8 *, M2C_UNK, M2C_UNK);        /* extern */
 
 /**
@@ -633,7 +629,7 @@ void BattleAnim_CallbackStart58Desc08MetadataBurstChild(Particle* particle) {
         Particle_DisableAndDetach(particle);
         break;
     }
-    func_82140228(particle, 0x3EB33333, 0x3D4CCCCD); // 0.35f, 0.05f
+    Particle_ApproachScale(particle, 0.35f, 0.05f);
 }
 
 /**
@@ -695,7 +691,6 @@ void BattleAnim_SetupWaterGunProjectileChild(Particle* arg0) {
 void Particle_MarkInactive(Particle* arg0);                      /* extern */
 M2C_UNK Particle_AddPosOffsetYScaled(s8 *, M2C_UNK);             /* extern */
 void Particle_AddVelocityFromRotationTemplate1(s32 arg0);                      /* extern */
-M2C_UNK func_82140228(s8 *, M2C_UNK, M2C_UNK);    /* extern */
 M2C_UNK Particle_ApproachPrimAlpha(s8 *, M2C_UNK, M2C_UNK);    /* extern */
 
 /**
@@ -714,7 +709,7 @@ void BattleAnim_CallbackStart6Desc0ABurstChild(Particle* particle) {
         BattleAnim_SetupWaterGunProjectileChild(particle);
         return;
     case 2:
-        func_82140228(particle, 0x3DCCCCCD, 0x3CA3D70A); // 0.1f, 0.02f
+        Particle_ApproachScale(particle, 0.1f, 0.02f);
         Particle_ApproachPrimAlpha(particle, 0x20, 0xC);
         Particle_AddVelocityFromRotationTemplate1(particle);
         Particle_AddPosOffsetYScaled(particle, 0xBF000000); // -0.5f
@@ -753,7 +748,6 @@ void BattleAnim_SetupWaterGunProjectileMetadata(Particle* arg0) {
 }
 
 void Particle_DisableAndDetach(Particle* arg0);                      /* extern */
-M2C_UNK func_82140228(s8 *, M2C_UNK, M2C_UNK);    /* extern */
 s32 Particle_ApproachPrimAlpha(s8 *, M2C_UNK, M2C_UNK);        /* extern */
 
 /**
@@ -780,7 +774,7 @@ void BattleAnim_CallbackStart6Desc08MetadataBurstChild(Particle* particle) {
         Particle_DisableAndDetach(particle);
         break;
     }
-    func_82140228(particle, 0x3DCCCCCD, 0x3CA3D70A); // 0.1f, 0.02f
+    Particle_ApproachScale(particle, 0.1f, 0.02f);
 }
 
 /**
@@ -864,7 +858,6 @@ void BattleAnim_ContinueIceBeamColdBreath(Particle* arg0) {
 
 void Particle_MarkInactive(Particle* arg0);                      /* extern */
 M2C_UNK Particle_AnimateFramesForwardLoopedThenAdvance(s8 *, M2C_UNK, M2C_UNK, M2C_UNK, s32, s32); /* extern */
-M2C_UNK func_82140228(s8 *, M2C_UNK, M2C_UNK);    /* extern */
 
 /**
  * Particle callback of the Ice Beam animation. Player sweep (all 165 moves used in battle): only
@@ -885,7 +878,7 @@ void BattleAnim_IceBeamParticleUpdateA(Particle* arg0) {
         }
         break;
     case 3:
-        func_82140228(arg0, 0x3F333333, 0x3DCCCCCD); // 0.7f, 0.1f
+        Particle_ApproachScale(arg0, 0.7f, 0.1f);
         Particle_AnimateFramesForwardLoopedThenAdvance(arg0, 0, 7, 1, 2, 0);
         break;
     case 4:
@@ -998,8 +991,6 @@ void BattleAnim_SetupPulsingBeamEmanator(Particle* arg0) {
 }
 
 void Particle_DisableAndDetach(Particle* arg0);                      /* extern */
-M2C_UNK func_821401F8(s8 *, M2C_UNK);             /* extern */
-M2C_UNK func_82140210(s8 *, M2C_UNK);             /* extern */
 
 /**
  * handles the pulsing beam emanator for Ice Beam, Psybeam, Aurora Beam, Hyper Beam, and Solar Beam
@@ -1016,15 +1007,15 @@ void BattleAnim_RunPulsingBeamEmanator(Particle* arg0) {
         break;
     case 2:
         if (Particle_ApproachScaleTargetThenAdvance(arg0) != 0) {
-            func_821401F8(arg0, 0x3E4CCCCD); // 0.2f
+            Particle_SetScaleTarget(arg0, 0.2f);
         }
         break;
     case 3:
         Particle_ApproachScaleTargetThenAdvance(arg0);
         break;
     case 4:
-        func_821401F8(arg0, 0x3F333333); // 0.7f
-        func_82140210(arg0, 0x3DCCCCCD); // 0.1f
+        Particle_SetScaleTarget(arg0, 0.7f);
+        Particle_SetScaleStep(arg0, 0.1f);
         arg0->lifecycle = 2;
         break;
     }
@@ -1536,7 +1527,6 @@ void BattleAnim_SetupStrongOutwardMovingSmallHitSpark(Particle* arg0) {
 void Particle_DisableAndDetach(Particle* arg0);                      /* extern */
 M2C_UNK Particle_AnimateFramesForwardLoopedThenAdvance(s8 *, M2C_UNK, M2C_UNK, M2C_UNK, s32, s32); /* extern */
 void Particle_AddVelocityFromRotationTemplate1(s32 arg0);                      /* extern */
-M2C_UNK func_82140228(s8 *, M2C_UNK, M2C_UNK);    /* extern */
 M2C_UNK Particle_ApproachPrimAlpha(s8 *, M2C_UNK, M2C_UNK);    /* extern */
 M2C_UNK Particle_SetParam0(s8 *, M2C_UNK);             /* extern */
 
@@ -1564,7 +1554,7 @@ void BattleAnim_CallbackSharedDesc19DelayedAnimGrowFade(Particle* particle) {
         return;
     case 3:
         Particle_AnimateFramesForwardLoopedThenAdvance(particle, 0, 7, 1, 1, 0);
-        func_82140228(particle, 0x3F000000, 0x3DCCCCCD); // 0.5f, 0.1f
+        Particle_ApproachScale(particle, 0.5f, 0.1f);
         Particle_AddVelocityFromRotationTemplate1(particle);
         if (Particle_DecrementParam0ToZero(particle) != 0) {
             Particle_ApproachPrimAlpha(particle, 0, 0x20);
@@ -1602,7 +1592,6 @@ void BattleAnim_SetupUnusedIndexedFadeVariantA(Particle* arg0) {
 void Particle_MarkInactive(Particle* arg0);                      /* extern */
 M2C_UNK Particle_AnimateFramesForwardLoopedThenAdvance(s8 *, M2C_UNK, M2C_UNK, M2C_UNK, s32, s32); /* extern */
 void Particle_AddVelocityFromRotationTemplate1(s32 arg0);                      /* extern */
-M2C_UNK func_82140228(s8 *, M2C_UNK, M2C_UNK);    /* extern */
 M2C_UNK Particle_ApproachPrimAlpha(s8 *, M2C_UNK, M2C_UNK);    /* extern */
 M2C_UNK Particle_SetParam0(s8 *, M2C_UNK);             /* extern */
 
@@ -1628,7 +1617,7 @@ void BattleAnim_CallbackUnusedIndexedFadeA(Particle* particle) {
         return;
     case 3:
         Particle_AnimateFramesForwardLoopedThenAdvance(particle, 0, 7, 1, 1, 0);
-        func_82140228(particle, 0x3ECCCCCD, 0x3DCCCCCD); // 0.4f, 0.1f
+        Particle_ApproachScale(particle, 0.4f, 0.1f);
         Particle_AddVelocityFromRotationTemplate1(particle);
         if (Particle_DecrementParam0ToZero(particle) != 0) {
             Particle_ApproachPrimAlpha(particle, 0, 0x20);
@@ -1666,7 +1655,6 @@ void BattleAnim_SetupUnusedIndexedFadeVariantB(Particle* arg0) {
 void Particle_MarkInactive(Particle* arg0);                      /* extern */
 M2C_UNK Particle_AnimateFramesForwardLoopedThenAdvance(s8 *, M2C_UNK, M2C_UNK, M2C_UNK, s32, s32); /* extern */
 void Particle_AddVelocityFromRotationTemplate1(s32 arg0);                      /* extern */
-M2C_UNK func_82140228(s8 *, M2C_UNK, M2C_UNK);    /* extern */
 
 /**
  * Particle callback (no reference found) for BattleAnim_SetupUnusedIndexedFadeVariantB: waits
@@ -1689,7 +1677,7 @@ void BattleAnim_CallbackUnusedIndexedFadeB(Particle* particle) {
         }
         return;
     case 3:
-        func_82140228(particle, 0x3F000000, 0x3CCCCCCD); // 0.5f, 0.025f
+        Particle_ApproachScale(particle, 0.5f, 0.025f);
         Particle_AnimateFramesForwardLoopedThenAdvance(particle, 2, 7, 1, 1, 0);
         Particle_AddVelocityFromRotationTemplate1(particle);
         return;
@@ -1790,9 +1778,7 @@ void BattleAnim_SetupHydroPumpColorShiftFade(Particle* arg0) {
     Particle_AdvanceLifecycle(arg0);
 }
 
-M2C_UNK func_82137AB4(s8 *, M2C_UNK, M2C_UNK);    /* extern */
 void Particle_MarkInactive(Particle* arg0);                      /* extern */
-M2C_UNK func_82140228(s8 *, M2C_UNK, s32);        /* extern */
 M2C_UNK Particle_ApproachPrimRed(s8 *, M2C_UNK, M2C_UNK);    /* extern */
 M2C_UNK Particle_ApproachPrimGreen(s8 *, M2C_UNK, M2C_UNK);    /* extern */
 M2C_UNK Particle_ApproachPrimBlue(s8 *, M2C_UNK, M2C_UNK);    /* extern */
@@ -1814,13 +1800,13 @@ void BattleAnim_RunHydroPumpColorShiftFade(s8 *arg0) {
         BattleAnim_SetupHydroPumpColorShiftFade(arg0);
         return;
     case 2:
-        func_82140228(arg0, 0x40000000, 0x3CA3D70A); // 2.0f, 0.02f
+        Particle_ApproachScale(arg0, 2.0f, 0.02f);
         Particle_ApproachEnvGreen(arg0, 0xC8, 2);
         Particle_DecrementParam0ToZeroThenAdvance(arg0);
         return;
     case 3:
-        func_82137AB4(arg0 + 0x70, 0x3C03126F, 0x3A83126F); // 0.008f, 0.001f
-        func_82140228(arg0, 0x40000000, M2C_FIELD(arg0, s32 *, 0x70)); // 2.0f
+        ParticleMath_ApproachFloat(arg0 + 0x70, 0.008f, 0.001f);
+        Particle_ApproachScale(arg0, 2.0f, M2C_FIELD(arg0, f32 *, 0x70));
         Particle_ApproachPrimRed(arg0, 0x78, 8);
         Particle_ApproachPrimBlue(arg0, 0x96, 8);
         Particle_ApproachPrimGreen(arg0, 0x96, 8);
@@ -1934,7 +1920,6 @@ void BattleAnim_SetupHydroPumpWaterGunProjectileHit(Particle* arg0) {
 void Particle_MarkInactive(Particle* arg0);                      /* extern */
 M2C_UNK Particle_AddPosOffsetYScaled(s8 *, M2C_UNK);             /* extern */
 void Particle_AddVelocityFromRotationTemplate1(s32 arg0);                      /* extern */
-M2C_UNK func_82140228(s8 *, M2C_UNK, M2C_UNK);    /* extern */
 M2C_UNK Particle_ApproachPrimAlpha(s8 *, M2C_UNK, M2C_UNK);    /* extern */
 
 /**
@@ -1951,7 +1936,7 @@ void BattleAnim_RunHydroPumpWaterGunProjectileHit(Particle* arg0) {
         BattleAnim_SetupHydroPumpWaterGunProjectileHit(arg0);
         break;
     case 2:
-        func_82140228(arg0, 0x3E99999A, 0x3CA3D70A); // 0.3f, 0.02f
+        Particle_ApproachScale(arg0, 0.3f, 0.02f);
         Particle_ApproachPrimAlpha(arg0, 0x20, 0xC);
         Particle_AddVelocityFromRotationTemplate1(arg0);
         Particle_AddPosOffsetYScaled(arg0, 0xBF800000); // -1.0f
@@ -2019,7 +2004,7 @@ void BattleAnim_InitializeBubbleHit(void) {
 void BattleAnim_InitializeWaterGunUse(void) {
     BattleAnim_CreateEffectSlotForCurrentOwner(3, BattleAnim_RunWaterGunAndHydroPumpEmitterFade, &gBattleAnimParticleDescriptors[0xE], 0, 1, 0x11, gBattleAnimCurrentAnchor, 0, 1);
     BattleAnim_CreateEffectSlotForCurrentOwner(3, BattleAnim_RunWaterGunAndHydroPumpEmitterFade, &gBattleAnimParticleDescriptors[0x19], 0, 1, 0x11, gBattleAnimCurrentAnchor, 0, 1);
-    BattleAnim_CreateEffectSlotForCurrentOwner(4, BattleAnim_RunWaterGunProjectile, &gDefaultParticleDescriptor, 0, 1, 0x11, gBattleAnimCurrentAnchor, 0, 0);
+    BattleAnim_CreateEffectSlotForCurrentOwner(4, BattleAnim_RunWaterGunProjectile, gDefaultParticleDescriptor, 0, 1, 0x11, gBattleAnimCurrentAnchor, 0, 0);
 }
 
 extern M2C_UNK D_8218E650;

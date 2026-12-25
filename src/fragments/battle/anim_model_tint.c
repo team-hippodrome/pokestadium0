@@ -380,7 +380,6 @@ void BattleAnim_SetupDescriptor25AlphaHold(Particle* particle) {
 }
 
 void Particle_DisableAndDetach(Particle* arg0);                      /* extern */
-s32 func_82140690();                                /* extern */
 
 /**
  * Particle callback for a full-screen color hold: inits it with its color and alpha, then detaches
@@ -395,7 +394,7 @@ void BattleAnim_CallbackDescriptor25AlphaHoldDetach(Particle* arg0) {
         BattleAnim_SetupDescriptor25AlphaHold((Particle*)arg0);
         return;
     case 2:
-        if (func_82140690() != 0) {
+        if (Particle_DecrementParam0ToZero(arg0) != 0) {
             Particle_DisableAndDetach(arg0);
         }
         return;

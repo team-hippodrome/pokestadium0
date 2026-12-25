@@ -2,7 +2,6 @@
 #include "battle.h"
 
 // Declared here instead of in a header: the callers of these disagree on their types.
-extern s32 D_82199DE0;
 void BattleScene_IntroStepWaitForAssets(CameraNode* arg0);
 void BattleScene_OpeningStepLandSide0Ball(CameraNode* arg0);
 void BattleScene_OpeningStepThrowSide1(CameraNode* arg0);
@@ -81,7 +80,6 @@ void BattleScene_UpdateIntroSequence(CameraNode* arg0) {
     }
 }
 
-extern s32 D_82199DE0;
 void BattleScene_ResetCameraFrameCounter(void);
 void Vec3f_SetComponentsDuplicate(Vec3f*, f32, f32, f32);
 s32 Audio_PlayCommand(u32 arg0, s32 arg1, s32 arg2);
@@ -96,11 +94,11 @@ void BattleScene_OpeningStepInitCamera(CameraNode* arg0) {
     Vec3f_SetComponentsDuplicate(&arg0->view.targetPosition, 0.0f, 425.0f, 0.0f);
     Vec3f_SetComponentsDuplicate(&arg0->view.eyePosition, -0.15f, 15.0f, 64.8f);
     BattleAnim_CalculateDistanceAngles(&arg0->view.targetPosition, &arg0->view.eyePosition, &sBattleScene.scene->orbitDistance, &sBattleScene.scene->rotationX, &sBattleScene.scene->rotationY);
-    (*(u8**)&D_82199DE0)[1] &= ~1;
-    ((u8**)&D_82199DE0)[1][1] &= ~1;
+    (*(u8**)sActivePokemon)[1] &= ~1;
+    ((u8**)sActivePokemon)[1][1] &= ~1;
     Audio_PlayCommand(4, 0, 0);
-    Announcer_SetTeamSizes(*(u8*)(*(u8**)(((u8**)&D_82199DE0)[0] + 0x860) + 2), *(u8*)(*(u8**)(((u8**)&D_82199DE0)[1] + 0x860) + 2));
-    BattleAnim_LoadModeResourceList(*(u8**)((*(u8**)&D_82199DE0) + 0x85C), 3);
+    Announcer_SetTeamSizes(*(u8*)(*(u8**)(((u8**)sActivePokemon)[0] + 0x860) + 2), *(u8*)(*(u8**)(((u8**)sActivePokemon)[1] + 0x860) + 2));
+    BattleAnim_LoadModeResourceList(*(u8**)((*(u8**)sActivePokemon) + 0x85C), 3);
     sBattleScene.scene->phaseStep++;
 }
 
@@ -111,7 +109,7 @@ void BattleScene_OpeningStepInitCamera(CameraNode* arg0) {
  * BattleScene_OpeningStepInitCamera, then the step moved to 2.
  */
 void BattleScene_OpeningStepWaitForAssets(s32 arg0) {
-    if (BattleAnim_TryRegisterAssetTables(D_82199DE0) != 0) {
+    if (BattleAnim_TryRegisterAssetTables(sActivePokemon[0]) != 0) {
         sBattleScene.scene->phaseStep = (s32) (sBattleScene.scene->phaseStep + 1);
     }
 }
@@ -154,8 +152,8 @@ void BattleScene_OpeningStepLowerCameraAndThrowSide0(CameraNode* arg0) {
         Audio_StopSoundByCategory(4, 0x3C);
     }
     sBattleScene.scene->easeRampRates.z = Math_StepToF(sBattleScene.scene->easeRampRates.z, 0.02f, 0.0007f, 0.0007f);
-    (*(u8**)&D_82199DE0)[1] &= ~1;
-    ((u8**)&D_82199DE0)[1][1] &= ~1;
+    (*(u8**)sActivePokemon)[1] &= ~1;
+    ((u8**)sActivePokemon)[1][1] &= ~1;
     BattleAnim_ApproachF(&sBattleScene.scene->orbitDistance, 1250.0f, sBattleScene.scene->easeRampRates.z / 2);
     BattleAnim_ApproachF(&arg0->view.targetPosition.y, 100.0f, sBattleScene.scene->easeRampRates.z);
     BattleAnim_ApproachF(&arg0->view.eyePosition.y, 450.0f, sBattleScene.scene->easeRampRates.z);
@@ -166,8 +164,8 @@ void BattleScene_OpeningStepLowerCameraAndThrowSide0(CameraNode* arg0) {
         Audio_PlayCommand(1, 0xFE, 0);
         Vec3f_SetComponentsDuplicate(&arg0->view.targetPosition, 0.0f, 75.0f, 0.0f);
         Vec3f_SetComponentsDuplicate(&arg0->view.eyePosition, -1.79f, 0.075f, 155.2f);
-        ActivePokemon_SetModelTransform(*(s8**)&D_82199DE0, 1, 0);
-        func_821365B0(8, *(s8**)&D_82199DE0, *(s8**)&D_82199DE0, 0xFF, 0xFF);
+        ActivePokemon_SetModelTransform(*(s8**)sActivePokemon, 1, 0);
+        func_821365B0(8, *(s8**)sActivePokemon, *(s8**)sActivePokemon, 0xFF, 0xFF);
         sBattleScene.scene->phaseStep++;
     }
 }

@@ -2,7 +2,7 @@
 /* C ported from the Stadium 1 decomp: src/fragments/particle_math/particle_math_269820.c. */
 
 #include "battle.h"
-extern ParticleDescriptor gDefaultParticleDescriptor;
+extern ParticleDescriptor gDefaultParticleDescriptor[];
 
 #include "m2c_macros.h"
 
@@ -1310,14 +1310,13 @@ void Particle_AddVelocityXZFromRotationYViaHelpers(Particle* arg0) {
     Particle_MotionOffset_AddXYFromMotionStep_09C34(arg0);
 }
 
-M2C_UNK func_8213FB14();                            /* extern */
 
 /**
  * Sets the XZ motion step from rotation.y and adds it to the motion offset.
  * @unverified Name guessed from the code.
  */
 void Particle_MoveXZAlongRotationY(Particle* particle) {
-    func_8213FB14();
+    Particle_SetMotionStepXZFromRotationY(particle);
     Particle_ApplyMotionStepXZ(particle);
 }
 
@@ -1334,14 +1333,13 @@ void Particle_AddVelocityFromRotationTemplate2(Particle* arg0) {
 }
 
 M2C_UNK Particle_ApplyMotionStep(s32);                         /* extern */
-M2C_UNK func_8213FB50();                            /* extern */
 
 /**
  * Calls func_8213FB50 and then Particle_ApplyMotionStep on the particle; the counterpart of
  * Particle_AddVelocityFromRotationTemplate2 with the full motion step.
  */
 void Particle_AddVelocityFromRotationTemplate1(s32 arg0) {
-    func_8213FB50();
+    Particle_SetMotionStepFromRotationXY(arg0);
     Particle_ApplyMotionStep(arg0);
 }
 
@@ -1359,7 +1357,6 @@ void Particle_MoveAlongRotationXZ(s32 particle) {
 }
 
 M2C_UNK Particle_ApplyMotionStep(s32);                         /* extern */
-M2C_UNK func_8213FC48();                            /* extern */
 
 /**
  * Sets the motion step from rotation.x and rotation.y (alternate form) and adds it to the motion
@@ -1369,24 +1366,22 @@ M2C_UNK func_8213FC48();                            /* extern */
  * @unverified Name guessed from the code.
  */
 void Particle_MoveAlongRotationXYAlt(Particle* particle) {
-    func_8213FC48();
+    Particle_SetMotionStepFromRotationXYAlt(particle);
     Particle_ApplyMotionStep(particle);
 }
 
 M2C_UNK Particle_ApplyMotionStep(s32);                         /* extern */
-M2C_UNK func_8213FCC8();                            /* extern */
 
 /**
  * Sets the motion step from rotation.y and rotation.z and adds it to the motion offset.
  * @unverified Name guessed from the code.
  */
 void Particle_MoveAlongRotationYZ(s32 particle) {
-    func_8213FCC8();
+    Particle_SetMotionStepFromRotationYZ((Particle*)particle);
     Particle_ApplyMotionStep(particle);
 }
 
 M2C_UNK Particle_ApplyMotionStep(s32);                         /* extern */
-M2C_UNK func_8213FE04();                            /* extern */
 
 /**
  * Sets the motion step from all three rotation angles (alternate form) and adds it to the motion
@@ -1397,24 +1392,22 @@ M2C_UNK func_8213FE04();                            /* extern */
  * @unverified Name guessed from the code.
  */
 void Particle_MoveAlongRotationXYZAlt(Particle* particle) {
-    func_8213FE04();
+    Particle_SetMotionStepFromRotationXYZAlt(particle);
     Particle_ApplyMotionStep(particle);
 }
 
 M2C_UNK Particle_ApplyMotionStep(s32);                         /* extern */
-M2C_UNK func_8213FD3C();                            /* extern */
 
 /**
  * Sets the motion step from all three rotation angles and adds it to the motion offset.
  * @unverified Name guessed from the code.
  */
 void Particle_MoveAlongRotationXYZ(s32 particle) {
-    func_8213FD3C();
+    Particle_SetMotionStepFromRotationXYZ((Particle*)particle);
     Particle_ApplyMotionStep(particle);
 }
 
 M2C_UNK Particle_ApplyMotionStep(s32);                         /* extern */
-M2C_UNK func_8213FED4();                            /* extern */
 
 /**
  * Sets the motion step from rotation.y and rotation.z (alternate form) and adds it to the motion
@@ -1422,19 +1415,18 @@ M2C_UNK func_8213FED4();                            /* extern */
  * @unverified Name guessed from the code.
  */
 void Particle_MoveAlongRotationYZAlt(s32 particle) {
-    func_8213FED4();
+    Particle_SetMotionStepFromRotationYZAlt((Particle*)particle);
     Particle_ApplyMotionStep(particle);
 }
 
 M2C_UNK Particle_ApplyMotionStep(s32);                         /* extern */
-M2C_UNK func_8213FED4();                            /* extern */
 
 /**
  * Same code as Particle_MoveAlongRotationYZAlt.
  * @unverified Name guessed from the code.
  */
 void Particle_MoveAlongRotationYZAltCopy(Particle* particle) {
-    func_8213FED4();
+    Particle_SetMotionStepFromRotationYZAlt(particle);
     Particle_ApplyMotionStep(particle);
 }
 
@@ -1476,7 +1468,6 @@ void Particle_StepBackwardAlongRotationY(Particle* arg0, f32 arg1) {
     Particle_ApplyMotionStepXZ(arg0);
 }
 
-M2C_UNK func_8213E488();                            /* extern */
 
 /**
  * Sets motionStep.y to stepMagnitude and adds it to the motion offset.
@@ -1484,7 +1475,7 @@ M2C_UNK func_8213E488();                            /* extern */
  */
 void Particle_RiseByStepMagnitude(Particle* particle) {
     particle->motionStep.y = (f32) particle->stepMagnitude;
-    func_8213E488();
+    Particle_ApplyMotionStepY(particle);
 }
 
 /**
@@ -1498,7 +1489,7 @@ s32 Particle_FallAtStepMagnitude(Particle* arg0) {
     s32 sp1C = 0;
 
     arg0->motionStep.y = -arg0->stepMagnitude;
-    func_8213E488(arg0);
+    Particle_ApplyMotionStepY(arg0);
 
     if (arg0->worldPosition.y <= 0.0f) {
         sp1C = 1;
@@ -1520,7 +1511,7 @@ s32 Particle_AccelerateFall(Particle* arg0) {
     arg0->stepMagnitude += arg0->magnitudeStep;
     arg0->motionStep.y = -arg0->stepMagnitude;
 
-    func_8213E488(arg0);
+    Particle_ApplyMotionStepY(arg0);
 
     if (arg0->worldPosition.y <= 0.0f) {
         sp1C = 1;
@@ -1953,7 +1944,6 @@ void Particle_Rotation_SubX_0A63C(Particle* arg0, s16 arg1) {
     arg0->rotation.z -= arg1;
 }
 
-M2C_UNK func_82137940(s8 *, s16, s16, s8 *);    /* extern */
 
 /**
  * Steps the particle's rotation.x toward a target (helper of the approach family).
@@ -1961,10 +1951,9 @@ M2C_UNK func_82137940(s8 *, s16, s16, s8 *);    /* extern */
  * the live particle, e.g. 0xe02 -> 0xfe02.
  */
 void Particle_ApproachRotationX(Particle* arg0) {
-    func_82137940((s8*)&arg0->rotation.x, arg0->rotationTarget.x, arg0->rotationStep.x, (s8*)arg0);
+    ParticleMath_ApproachAngle(&arg0->rotation.x, arg0->rotationTarget.x, arg0->rotationStep.x);
 }
 
-M2C_UNK func_82137940(s8 *, s16, s16, s8 *);    /* extern */
 
 /**
  * Steps the particle's rotation.y toward a target (helper of the approach family).
@@ -1972,10 +1961,9 @@ M2C_UNK func_82137940(s8 *, s16, s16, s8 *);    /* extern */
  * the live particle, e.g. 0xec64 -> 0xef64.
  */
 void Particle_ApproachRotationY(Particle* arg0) {
-    func_82137940((s8*)&arg0->rotation.y, arg0->rotationTarget.y, arg0->rotationStep.y, (s8*)arg0);
+    ParticleMath_ApproachAngle(&arg0->rotation.y, arg0->rotationTarget.y, arg0->rotationStep.y);
 }
 
-M2C_UNK func_82137940(s8 *, s16, s16, s8 *);    /* extern */
 
 /**
  * Steps the particle's rotation.z toward a target (helper of the approach family).
@@ -1984,7 +1972,7 @@ M2C_UNK func_82137940(s8 *, s16, s16, s8 *);    /* extern */
  * @unverified Name and comment guessed from the code.
  */
 void Particle_ApproachRotationZ(Particle* arg0) {
-    func_82137940((s8*)&arg0->rotation.z, arg0->rotationTarget.z, arg0->rotationStep.z, (s8*)arg0);
+    ParticleMath_ApproachAngle(&arg0->rotation.z, arg0->rotationTarget.z, arg0->rotationStep.z);
 }
 
 /**
@@ -2684,7 +2672,7 @@ s32 Particle_MotionOffset_StepArcWithTimer(Particle* arg0, f32 arg1, f32 arg2, f
         arg0->stepMagnitude = arg3 * gParticleRenderContext.scale.y;
         arg0->motionStep.y = arg1 * gParticleRenderContext.scale.y;
         arg0->rotation.y = arg4;
-        func_8213FB14(arg0);
+        Particle_SetMotionStepXZFromRotationY(arg0);
         arg0->phaseTimer = arg5;
     }
 
