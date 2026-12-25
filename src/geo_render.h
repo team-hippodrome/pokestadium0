@@ -22,7 +22,7 @@ typedef struct unk_D_800ABB00 {
 
 // Render state cache used while GeoRender_DrawModelLayers draws the layer lists.
 typedef struct GeoLayerRenderState {
-    /* 0x00 */ s32 unk_00;
+    /* 0x00 */ s32 lastMatrix; // last matrix loaded by GeoRender_DrawEntryDisplayList
     /* 0x04 */ s32 primColor; // @unverified: last gDPSetPrimColor color (GeoRender_ResetMaterialState)
     /* 0x08 */ s32 fogColor; // @unverified: last G_SETFOGCOLOR word, compared with the layer entry (GeoRender_ApplyEntryFog)
     /* 0x0C */ s32 texture; // @unverified: bound texture; 0 means none (GeoRender_DisableTexture/BindTexture)

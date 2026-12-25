@@ -352,12 +352,16 @@ typedef struct GeoType3Node {
 // Graph node type 0x5.
 typedef struct GeoOrthoNode {
     /* 0x00 */ GraphNode node;
-} GeoOrthoNode; // size = 0x18
+    /* 0x18 */ struct GeoLayerEntry* layerHead[9];
+    /* 0x3C */ struct GeoLayerEntry* layerTail[9];
+} GeoOrthoNode; // size = 0x60
 
 // Graph node type 0x6.
 typedef struct GeoPerspectiveNode {
     /* 0x00 */ GraphNode node;
-} GeoPerspectiveNode; // size = 0x18
+    /* 0x18 */ struct GeoLayerEntry* layerHead[9];
+    /* 0x3C */ struct GeoLayerEntry* layerTail[9];
+} GeoPerspectiveNode; // size = 0x60
 
 // Graph node type 0x7.
 typedef struct GeoBackgroundNode {

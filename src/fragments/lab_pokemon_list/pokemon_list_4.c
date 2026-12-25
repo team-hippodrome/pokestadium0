@@ -327,7 +327,7 @@ void LabPCList_FormatGatherPrompt(LabPCListScreen* screen) {
     screen->popup.window.frame.color = D_8910A7F4;
     screen->state = 7;
     func_80027804((s8*)screen + 0xAFFC, (s8*)screen + 0xAD54, 0xAA, 0);
-    LabPCList_BuildUsableItemList((s8*)screen + 0xAFFC, (s8*)screen + 0xA00C, (s8*)screen->unk_9E64, 3);
+    LabPCList_BuildUsableItemList((s8*)screen + 0xAFFC, (s8*)screen + 0xA00C, (s8*)screen->itemDecks, 3);
     if (M2C_FIELD(screen, s32*, 0xB004) == 0) {
         M2C_FIELD(screen->popup.menu.itemFlags, u16*, 6) |= 1;
     }
@@ -550,7 +550,7 @@ s32 LabPCList_GetChangedSaveFlags(screen) s8* screen; {
         }
     }
     for (i = 0; i < 3; i++) {
-        if (((LabPCListScreen*)screen)->unk_9E68[i].unk00 != 0 && ((LabPCListScreen*)screen)->unk_9E68[i].unk04 != 0) {
+        if (((LabPCListScreen*)screen)->itemDecks[i].unk_04 != 0 && ((LabPCListScreen*)screen)->itemDecks[i].unk_08 != 0) {
             if (i == 0 || i == 1) {
                 flags |= 2;
             } else {
