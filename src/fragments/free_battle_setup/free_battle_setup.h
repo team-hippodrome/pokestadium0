@@ -6,6 +6,20 @@
 #include "gb_save.h"
 #include "menu.h"
 
+/* A team in the entry list (FreeBattleScreen.teams): a Game Boy party, a saved deck, a preset
+ * trainer's team, the rental row, or a team being built from rentals. Holds no pointers, so the
+ * host layout is the N64 one. */
+typedef struct FreeBattleTeam {
+    /* 0x000 */ u8 flags; // 0 for GB and deck teams, 1 a named rental team being built (FreeBattle_InitNamedTeam), 2 the レンタルポケモン row, 4 a preset trainer; bit 0 is set once a built team is entered
+    /* 0x001 */ u8 source; // 0x20 a Game Boy cartridge's party, 0x10 a saved deck
+    /* 0x002 */ u8 port; // Transfer Pak port of a GB team
+    /* 0x003 */ u8 index; // deck or preset index
+    /* 0x004 */ s32 trainerId;
+    /* 0x008 */ char name[0x10];
+    /* 0x018 */ s32 slotCount; // always 6
+    /* 0x01C */ TeamMonSlot slots[6];
+} FreeBattleTeam; // size = 0x214
+
 /* One battle mode card of the battle mode window (D_8200752C rows). */
 typedef struct FreeBattleModeEntry {
     /* 0x0 */ char* label; // printed under the card's picture (FreeBattle_DrawBattleModeCard)
@@ -98,6 +112,17 @@ typedef struct FreeBattleTeamOpponentWindow {
     /* 0xC4 */ s32 unk_C4; // passed to FreeBattle_DrawControllerPanel as `active`
 } FreeBattleTeamOpponentWindow; // size = 0xC8
 
+/* A Pokémon's status window with a はい/いいえ (yes/no) question (FreeBattle_InitConfirmWindow,
+ * FreeBattle_DrawMonStatusWindow): 「レンタルしますか？」 (Rent this one?) and 「このポケモンにしますか？」. */
+typedef struct FreeBattleMonStatusWindow {
+    /* 0x00 */ Window window;
+    /* 0x2C */ LabeledButton yesButton; // label D_82009B80
+    /* 0x68 */ LabeledButton noButton; // label D_82009B88
+    /* 0xA4 */ ChoiceCursor choice;
+    /* 0xB0 */ BattleMon* mon;
+    /* 0xB4 */ char* prompt;
+} FreeBattleMonStatusWindow; // size = 0xB8
+
 /* One of the two configurations of the Pokémon grid window (D_820091EC). */
 typedef struct FreeBattleMonGridConfig {
     /* 0x0 */ char* title; // @unverified: copied to window.title
@@ -113,15 +138,60 @@ typedef struct FreeBattleMonGridWindow {
     /* 0xDC */ PokeIconRenderer* icons; // @unverified: icon set built by PokeIcon_ResetSlots/PokeIcon_SetSpeciesSlot, drawn with PokeIcon_GetImage
 } FreeBattleMonGridWindow; // size = 0xE0 (FreeBattleScreen.monGridWindow is followed by connectedControllerMask)
 
+/* A popup menu (FreeBattle_InitPopupMenu): the head of a MenuWindow, which its functions take. */
+typedef struct FreeBattlePopupMenu {
+    /* 0x00 */ Window window;
+    /* 0x2C */ Menu menu;
+    /* 0x50 */ PointerList itemList;
+} FreeBattlePopupMenu; // size = 0x5C
+
+/* The entry screen, 「エントリーポケモンのせんたく」 (Choose entry Pokémon): the team list, the team
+ * being entered and its slot grid, the rental grid and the windows opened over them
+ * (FreeBattle_InitEntrySelect, FreeBattle_UpdateEntrySelect, FreeBattle_DrawRentalScreen). */
+typedef struct FreeBattleEntryScreen {
+    /* 0x000 */ s32 unk_00;
+    /* 0x004 */ s32 state; // FreeBattle_EnterEntryScreenState: 1 team list, 2 duplicate warning, 3/7/9 status window, 4 shortage, 5 level sum, 6/8 rental grid, 10 entry confirm, 11 entered, 12 text box
+    /* 0x008 */ s32 pendingState;
+    /* 0x00C */ Window* view; // the panel of `state`
+    /* 0x010 */ char unk010[0x4];
+    /* 0x014 */ Window window; // the screen's own window (FreeBattleScreen.view in state 10)
+    /* 0x040 */ ScrollList teamList; // rows of `teams`, drawn by FreeBattle_DrawTeamRow
+    /* 0x084 */ u16 teamListFlags[32];
+    /* 0x0C4 */ PointerList* teams; // FreeBattleScreen.teamList
+    /* 0x0C8 */ FreeBattleTeam team; // the team being entered
+    /* 0x2DC */ ByteMatrix slotItems; // over team.slots
+    /* 0x2EC */ u16 slotItemFlags[6];
+    /* 0x2F8 */ GridMenu slotMenu; // the six slots; cursor = the slot (D-pad moved it 1, 2, 5, 3 in play)
+    /* 0x320 */ FreeBattleDuplicateWarning duplicateWarning;
+    /* 0x370 */ FreeBattleShortageWarning shortageWarning;
+    /* 0x428 */ FreeBattleLevelSumWarning levelSumWarning;
+    /* 0x4DC */ FreeBattleRentalConfirm entryConfirm;
+    /* 0x5CC */ FreeBattleMonStatusWindow statusWindow;
+    /* 0x684 */ ByteMatrix rentalItems; // sLv50To55Rentals (L50-55) or sLv1To30Rentals (L1-30)
+    /* 0x694 */ u16 rentalItemFlags[40];
+    /* 0x6E4 */ ScrollGrid rentalGrid;
+    /* 0x734 */ s32 teamChanged; // a rental was put into the team
+    /* 0x738 */ s32 player; // 1-4 = 1P-4P, 5 = COM: who is choosing (「1Pせんたくちゅう」)
+    /* 0x73C */ FreeBattleTeam** playerTeams; // FreeBattleScreen.playerTeams
+    /* 0x740 */ s32 ruleCategory; // 0 Free Battle, 1 L50-55, 2 L1-30
+    /* 0x744 */ Controller* controller; // the controller of `player`
+    /* 0x748 */ s32 replacing; // a slot is flagged and must be replaced from the rentals
+    /* 0x74C */ TextBox textBox;
+    /* 0x784 */ s32 teamFlags; // bit 0: rentals were added; bit 1: the level sum warning was accepted
+    /* 0x788 */ s32 stateFlags; // flags of the last FreeBattle_SetEntryScreenState
+} FreeBattleEntryScreen; // size = 0x78C
+
 /* The Free Battle setup screen: its state machine and every window it switches between
-   (FreeBattle_SetScreenState). Only the part after 0x4318 is laid out here; the entry screen
-   code in free_battle_setup_4.c still reaches 0x10-0x4318 through raw offsets. */
+   (FreeBattle_SetScreenState). Much of the code still reaches these fields through raw offsets. */
 typedef struct FreeBattleScreen {
     /* 0x0000 */ s32 state; // @unverified: FreeBattle_SetScreenState's arg1 when it opens a window
     /* 0x0004 */ s32 pendingState; // @unverified: arg1 when the window is opened on top (arg2 & 1), else 0
     /* 0x0008 */ s8* view; // @unverified: window that is shown; set to state 7 (+0x24) when another opens on top
     /* 0x000C */ s8* nextView; // @unverified: window opened on top of view (arg2 & 1)
-    /* 0x0010 */ char unk0010[0x431C];
+    /* 0x0010 */ FreeBattleTeam teams[32];
+    /* 0x4290 */ FreeBattleTeam* teamPtrs[32]; // storage of teamList
+    /* 0x4310 */ ByteMatrix teamTable; // over teams
+    /* 0x4320 */ PointerList teamList; // the entry list's rows
     /* 0x432C */ s32 playerActive[5]; // 1P-4P, COM take part; team entry skips a player whose flag is 0
     /* 0x4340 */ void* playerTeams[5]; // the team (a 0x214-byte entry at 0x10) each player entered; FreeBattle_BuildBattleRosters' arg2
     /* 0x4354 */ s32 currentPlayer; // index into playerActive of the player choosing
@@ -129,25 +199,25 @@ typedef struct FreeBattleScreen {
     /* 0x4360 */ s32 side1Players[2]; // FreeBattle_BuildBattleRosters' arg1
     /* 0x4368 */ s32 rentalsAllowed; // L50-55 or L1-30: the entry list ends with the rental Pokemon row (FreeBattle_AddRentalEntry)
     /* 0x436C */ s32 presetsAllowed; // Free Battle: the preset trainers' teams are listed (FreeBattle_AddPresetTeams)
-    /* 0x4370 */ s32 unk_4370;
-    /* 0x4374 */ s32 unk_4374;
+    /* 0x4370 */ s32 mode; // 0 Free Battle, 1 L50-55 tournament, 2 L1-30 tournament; FreeBattle_BuildBattleRosters copies it to gSessionContext.mode
+    /* 0x4374 */ s32 ruleCategory; // 0 Free Battle rules, 1 L50-55, 2 L1-30; FreeBattle_BuildBattleRosters copies it to gSessionContext.ruleCategory
     /* 0x4378 */ FreeBattleModeWindow modeWindow; // @unverified: state 1, FreeBattle_InitBattleModeWindow
     /* 0x43E4 */ MenuWindow menuWindow; // @unverified: states 2 and 3, FreeBattle_InitMenuWindow
     /* 0x4468 */ MenuWindow ruleMenuWindow; // @unverified: states 4, 7 and 8, FreeBattle_InitMenuWindow
     /* 0x44EC */ FreeBattleCupWindow cupWindow; // @unverified: state 9, FreeBattle_InitCupSelect
     /* 0x4554 */ FreeBattleOpponentWindow opponentWindow; // @unverified: state 5, FreeBattle_InitOpponentSelect
-    /* 0x45C8 */ char unk45C8[0xDC];
-    /* 0x46A4 */ char entryScreen[0x778]; // @unverified: state 10's view, set up by FreeBattle_InitEntryScreen
-    /* 0x4E1C */ char textBox[0x34]; // @unverified: state 11, BlinkingTextBox_Init
-    /* 0x4E50 */ char popupMenu[0x5C]; // @unverified: state 12, FreeBattle_InitPopupMenu
-    /* 0x4EAC */ char popupMenu2[0x5C]; // @unverified: state 13, FreeBattle_InitPopupMenu
-    /* 0x4F08 */ char popupMenuText[0x14]; // @unverified: text buffer passed with popupMenu
-    /* 0x4F1C */ char popupMenu2Text[0x14]; // @unverified: text buffer passed with popupMenu2
+    /* 0x45C8 */ FreeBattleTeamOpponentWindow tagOpponentWindow; // drawn in state 6, which is never set
+    /* 0x4690 */ FreeBattleEntryScreen entry; // state 10 (its view is entry.window), FreeBattle_InitEntryScreen
+    /* 0x4E1C */ BlinkingTextBox textBox; // @unverified: state 11, BlinkingTextBox_Init
+    /* 0x4E50 */ FreeBattlePopupMenu popupMenu; // @unverified: state 12, FreeBattle_InitPopupMenu
+    /* 0x4EAC */ FreeBattlePopupMenu popupMenu2; // @unverified: state 13, FreeBattle_InitPopupMenu
+    /* 0x4F08 */ u16 popupMenuFlags[10]; // @unverified: item flags passed with popupMenu
+    /* 0x4F1C */ u16 popupMenu2Flags[10]; // @unverified: item flags passed with popupMenu2
     /* 0x4F30 */ FreeBattleMonGridWindow monGridWindow; // @unverified: state 14, FreeBattle_InitUsableMonGrid
     /* 0x5010 */ s32 connectedControllerMask; // @unverified: Cont_GetConnectedMask (the controller-present mask controller.c builds gControllers from)
     /* 0x5014 */ s32 connectedControllerCount; // @unverified: bits set in connectedControllerMask
     /* 0x5018 */ s32 gbSaveReadyMask; // @unverified: bit i set when GbSave_GetSaveState(i) is 0
-    /* 0x501C */ s32 unk_501C;
+    /* 0x501C */ s32 modeSelection; // FreeBattle_BuildBattleRosters copies it to gSessionContext.modeSelection in mode 2
 } FreeBattleScreen; // size = 0x5020
 
 #endif // FRAGMENT_FREE_BATTLE_SETUP_H

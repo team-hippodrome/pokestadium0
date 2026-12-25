@@ -77,9 +77,9 @@ M2C_UNK FreeBattle_BuildBattleRosters(s8 *, s8 *, s8 *, s32, s32, s32); /* exter
 
 void FreeBattle_CommitEntries(s8 *arg0);
 
-extern s32 D_8200AD28;
-extern s32 D_8200AD2C;
-extern M2C_UNK D_8200AD30;
+extern s32 sFreeBattleScreen;
+extern s32 sSummaryGbPort;
+extern M2C_UNK sSummaryGbPortData;
 s32 GbSave_GetActivePort(void);
 void func_80027FF8(void*, s32);
 s32 Util_Malloc(s32);
@@ -90,26 +90,26 @@ void Cont_StartReadInputs(void);                            /* extern */
 void Cont_ReadInputs(void);                            /* extern */
 M2C_UNK FreeBattle_DrawScreen(s32);                         /* extern */
 M2C_UNK FreeBattle_UpdateScreen(s32);                         /* extern */
-extern s32 D_8200AD28;
+extern s32 sFreeBattleScreen;
 
 void FreeBattle_RunFrame(s32 arg0);
 
 M2C_UNK GbSave_DrawSummaryBar(M2C_UNK, M2C_UNK *, M2C_UNK *, s32); /* extern */
 M2C_UNK FreeBattle_DrawScreen(s32);                         /* extern */
 extern M2C_UNK D_82009E18;
-extern s32 D_8200AD28;
-extern s32 D_8200AD2C;
-extern M2C_UNK D_8200AD30;
+extern s32 sFreeBattleScreen;
+extern s32 sSummaryGbPort;
+extern M2C_UNK sSummaryGbPortData;
 
 s32 FreeBattle_DrawScreenWithSummary(s32 arg0);
 
 M2C_UNK Util_Free(s32);                         /* extern */
-extern s32 D_8200AD28;
+extern s32 sFreeBattleScreen;
 
 void FreeBattle_FreeScreen(void);
 
-extern s32 D_8200AD08[8];
-extern s32 D_8200AC40;
+extern s32 sPresetTrainerImages[8];
+extern s32 sSetupArchive;
 extern s32 D_820090DC[8];
 s32 BinArchive_GetFile(s32, s32);
 
@@ -151,14 +151,14 @@ extern u8 D_004199E0[];
 extern u8 D_0042C4A0[];
 extern u8 D_002F5940[];
 extern u8 D_003139C0[];
-extern s32 D_8200AC44;
-extern u16* D_8200AC48;
-extern s32 D_8200AC4C;
-extern s32 D_8200AC50;
-extern s32 D_8200ACFC;
-extern s32 D_8200AD00;
-extern s32 D_8200AD04;
-extern s32 D_8200AD28;
+extern s32 sSetupModelLoadContext;
+extern u16* sStatusModelPreview;
+extern s32 sStatusModelRequested;
+extern s32 sMonIconRenderer;
+extern s32 sLv50To55Rentals;
+extern s32 sLv1To30Rentals;
+extern s32 sPresetTeams;
+extern s32 sFreeBattleScreen;
 extern s32 D_82008F84;
 M2C_UNK FreeBattle_RunSetupScreen(void);
 
