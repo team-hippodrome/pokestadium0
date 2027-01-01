@@ -10,7 +10,6 @@ M2C_UNK BattleAnim_StartQueuedCategory2Effect();
 M2C_UNK BattleScene_SetCameraClipMaskBothSides(M2C_UNK);
 extern M2C_UNK D_8218B630;
 extern f32 D_FLT_82189354[][4];
-extern s32 D_82199DE4;
 // FAKE: sBattleScene.scene under a second symbol at the same address; BattleScene_MoveIntroCameraBelow
 // mixes it with sBattleScene, which is needed to match (IDO does not see the two alias).
 extern BattleScene* D_8219A5A0;
@@ -185,7 +184,7 @@ void BattleScene_InitializeSwitchActions(void) {
 M2C_UNK Announcer_SetActive();
 /**
  * Calls Announcer_SetActive on both Pokemon's records and clears their +0x10 fields, then calls
- * func_82121D8C(1, flag, side 1's record) with flag 0 in scene modes 4, 9 and 10, when
+ * BattleScene_SetCameraSubstate(1, flag, side 1's record) with flag 0 in scene modes 4, 9 and 10, when
  * either side's state byte is 16 or when scene+0x2E is 2, and 1 otherwise. Sets scene+0x44
  * from the scene mode (5 for mode 6, 9 for mode 10, else 1) and advances the phase step.
  * @unverified Name guessed from the code.
@@ -479,7 +478,7 @@ void BattleScene_UpdateDisplayedHpAndTransition(CameraNode* arg0) {
  */
 void BattleScene_StepPartyHpAndUpdateHpBar(s32 camera) {
     D_8219A560 = Battle_StepPartyHpToDisplay(sActivePokemon[0]);
-    D_8219A564 = Battle_StepPartyHpToDisplay(D_82199DE4);
+    D_8219A564 = Battle_StepPartyHpToDisplay(sActivePokemon[1]);
     BattleScene_UpdateDisplayedHpAndTransition(camera);
 }
 
@@ -641,7 +640,7 @@ void BattleScene_InitTurnPresentation(s32 arg0) {
         BattleScene_SetCameraAtAndEyeFromAngles(arg0, M2C_FIELD(&D_8218B630, f32 *, 0), M2C_FIELD(&D_8218B630, f32 *, 4), M2C_FIELD(&D_8218B630, f32 *, 8), sBattleScene.scene->distance, (s32) sBattleScene.scene->rotationX, (s32) sBattleScene.scene->rotationY);
     }
     Battle_ResetModelToIdleAnim(sActivePokemon[0]);
-    Battle_ResetModelToIdleAnim(D_82199DE4);
+    Battle_ResetModelToIdleAnim(sActivePokemon[1]);
     sBattleScene.scene->phaseStep = (s32) (sBattleScene.scene->phaseStep + 1);
 }
 

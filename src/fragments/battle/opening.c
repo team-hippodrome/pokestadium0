@@ -134,9 +134,8 @@ void BattleScene_OpeningStepOrbitCamera(CameraNode* arg0) {
 
 f32 Math_StepToF(f32, f32, f32, f32);
 void BattleAnim_ApproachF(f32*, f32, f32);
-void Audio_StopSoundByCategory(s32, s32);
+s32 Audio_StopSoundByCategory(s32, u32);
 M2C_UNK ActivePokemon_SetModelTransform(ActivePokemon*, M2C_UNK, M2C_UNK);
-M2C_UNK func_821365B0(M2C_UNK, s8*, s8*, M2C_UNK, s32);
 /**
  * Battle opening, step 3: eases the camera down to field level over 110 frames, then starts side
  * 0's Poke Ball throw (model transform 1, effect list 8).
@@ -165,7 +164,7 @@ void BattleScene_OpeningStepLowerCameraAndThrowSide0(CameraNode* arg0) {
         Vec3f_SetComponentsDuplicate(&arg0->view.targetPosition, 0.0f, 75.0f, 0.0f);
         Vec3f_SetComponentsDuplicate(&arg0->view.eyePosition, -1.79f, 0.075f, 155.2f);
         ActivePokemon_SetModelTransform(*(s8**)sActivePokemon, 1, 0);
-        func_821365B0(8, *(s8**)sActivePokemon, *(s8**)sActivePokemon, 0xFF, 0xFF);
+        BattleAnim_QueueEffectList3(8, *(s8**)sActivePokemon, *(s8**)sActivePokemon, 0xFF, 0xFF);
         sBattleScene.scene->phaseStep++;
     }
 }

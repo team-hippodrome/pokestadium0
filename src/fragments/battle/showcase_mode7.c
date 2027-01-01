@@ -32,7 +32,6 @@ void SceneMode7_UnusedNop(void);
 void SceneMode7_UnusedNop(void) {
 }
 
-M2C_UNK func_80006998(M2C_UNK);                     /* extern */
 M2C_UNK BattleCamera_PlayShot(s8 *, s32, M2C_UNK);        /* extern */
 extern s8 *D_8219A580;
 
@@ -53,7 +52,7 @@ void SceneMode7_StepInit(s32 camera) {
     M2C_FIELD(sp1C, s32 *, 8) = 0;
     BattleCamera_PlayShot(D_8219A580, camera, 3);
     BattleAnim_LoadModeResourceList((s32)((ActivePokemon*)D_8219A580)->side, 9);
-    func_80006998(0);
+    StageContext_SetClearColor(0);
     sBattleScene.scene->phaseStep = (s32) (sBattleScene.scene->phaseStep + 1);
 }
 
@@ -112,14 +111,13 @@ void SceneMode7_StepFollowCameraPath(CameraNode* camera) {
     }
 }
 
-M2C_UNK func_80006998(M2C_UNK);
 s32 StageFade_Start(s32);
 /**
  * Looks at the word at offset 8 of the state block (D_8219A580 + 0x78C, i.e.
  * ActivePokemonState::rosterIndex).  If rosterIndex + 1 is 6 or more as an
  * unsigned value (rosterIndex outside -1..4), it writes 3 to offset 0x40 and 7
  * to sBattleScene.scene->phaseStep and returns.
- * Otherwise it calls func_80006998(0) and StageFade_Start(5) and adds 1 to the
+ * Otherwise it calls StageContext_SetClearColor(0) and StageFade_Start(5) and adds 1 to the
  * word at offset 0x20, the same step counter that SceneMode7_StepWaitModelReady and
  * SceneMode7_StepStartCameraPath advance.  What the two values written in the first case mean
  * is not established from the code alone.
@@ -134,7 +132,7 @@ void SceneMode7_StepFadeOutOrFinish(CameraNode* camera) {
         sBattleScene.scene->phaseStep = 7;
         return;
     }
-    func_80006998(0);
+    StageContext_SetClearColor(0);
     StageFade_Start(5);
     sBattleScene.scene->phaseStep = (s32)(sBattleScene.scene->phaseStep + 1);
 }

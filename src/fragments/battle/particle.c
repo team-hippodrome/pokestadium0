@@ -1335,7 +1335,7 @@ void Particle_AddVelocityFromRotationTemplate2(Particle* arg0) {
 M2C_UNK Particle_ApplyMotionStep(s32);                         /* extern */
 
 /**
- * Calls func_8213FB50 and then Particle_ApplyMotionStep on the particle; the counterpart of
+ * Calls Particle_SetMotionStepFromRotationXY and then Particle_ApplyMotionStep on the particle; the counterpart of
  * Particle_AddVelocityFromRotationTemplate2 with the full motion step.
  */
 void Particle_AddVelocityFromRotationTemplate1(s32 arg0) {

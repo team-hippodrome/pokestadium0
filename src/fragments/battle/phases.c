@@ -6,7 +6,6 @@
 M2C_UNK BattleScene_BeginCameraReturnTransition();
 extern f32 D_FLT_82189354[][4];
 s32 Battle_StepPartyHpToDisplay(ActivePokemon*);
-s32 func_8210C020(M2C_UNK, s32);
 s32 BattleScene_FrameParticipantFromAboveThunk(void*, void*);
 void ActivePokemon_SetStateFlags(ActivePokemon*, s32);
 void Audio_PlayMoveSound(s32, s32, s32);
@@ -498,9 +497,14 @@ void BattleScene_PhaseSecondAction(CameraNode* arg0) {
  */
 void BattleCamera_PlayRandomUserShot3(s32 camera)
 {
-  s32 temp_v0;
-  s32 var_v1;
- temp_v0 = func_8210C020(3, camera); D_8219A568 = temp_v0; var_v1 = temp_v0; if (temp_v0 >= 4) { D_8219A568 = 0; var_v1 = 0; } switch (var_v1) { case 0: // FAKE: no-op ^ 0
+  D_8219A568 = BattleAnim_RandomRange(3);
+  if (D_8219A568 >= 4)
+  {
+    D_8219A568 = 0;
+  }
+  switch (D_8219A568)
+  {
+    case 0:
       BattleCamera_PlayShot(sActingPokemon, camera, 0);
       return;
 
@@ -526,16 +530,12 @@ void BattleCamera_PlayRandomUserShot3(s32 camera)
  */
 void BattleCamera_PlayRandomUserShot4(s32 camera)
 {
-  s32 temp_v0;
-  s32 var_v1;
- temp_v0 = func_8210C020(4, camera); D_8219A568 = temp_v0;
-  var_v1 = temp_v0;
-  if (temp_v0 >= 5)
+  D_8219A568 = BattleAnim_RandomRange(4);
+  if (D_8219A568 >= 5)
   {
     D_8219A568 = 0;
-    var_v1 = 0;
   }
-  switch (var_v1)
+  switch (D_8219A568)
   {
     case 0:
       BattleCamera_PlayShot(sActingPokemon, camera, 0);
@@ -570,15 +570,12 @@ void BattleCamera_PlayRandomUserShot4(s32 camera)
  */
 void BattleCamera_PlayRandomUserShotWith4(s32 camera)
 {
-  s32 temp_v0;
-  s32 var_v1;
-  temp_v0 = func_8210C020(4, camera); D_8219A568 = temp_v0; var_v1 = temp_v0; // IDO: these statements must share one source line
-  if (temp_v0 >= 5)
+  D_8219A568 = BattleAnim_RandomRange(4);
+  if (D_8219A568 >= 5)
   {
     D_8219A568 = 0;
-    var_v1 = 0;
   }
-  switch (var_v1)
+  switch (D_8219A568)
   {
     case 0:
       BattleCamera_PlayShot(sActingPokemon, camera, 0);
@@ -1610,20 +1607,15 @@ void BattleCamera_PlayRandomTargetFraming3(ActivePokemon* active_pokemon, Camera
 }
 
 /**
- * Picks one of four or five target framings (func_8210C020(4)) for Pokemon active_pokemon and runs it.
+ * Picks one of four or five target framings (BattleAnim_RandomRange(4)) for Pokemon active_pokemon and runs it.
  * @unverified Name guessed from the code.
  */
 void BattleCamera_PlayRandomTargetFraming4(ActivePokemon* active_pokemon, CameraNode* camera) {
-    s32 temp_v0;
-    s32 var_v1;
-
-    temp_v0 = func_8210C020(4, (s32)camera); D_8219A568 = temp_v0;
-    var_v1 = temp_v0;
-    if (temp_v0 >= 5) {
+    D_8219A568 = BattleAnim_RandomRange(4);
+    if (D_8219A568 >= 5) {
         D_8219A568 = 0;
-        var_v1 = 0;
     }
-    switch (var_v1) {
+    switch (D_8219A568) {
         case 0:
             BattleScene_CameraShotTargetHighThunk(camera, active_pokemon);
             return;

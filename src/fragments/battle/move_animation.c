@@ -297,7 +297,6 @@ s32 BattleAnim_IsAssetLoadBusy(ActivePokemon* arg0) {
     return arg0->side->backgroundLoadFlags & 0xD0;
 }
 
-M2C_UNK func_80019F20(BattleSide*);                      /* extern */
 
 /**
  * Polls the side's background asset load (PokeIcon_PollBackgroundForObject) and returns its busy
@@ -305,7 +304,7 @@ M2C_UNK func_80019F20(BattleSide*);                      /* extern */
  * @unverified Name guessed from the code.
  */
 s32 BattleAnim_PollAssetLoadBusy(ActivePokemon* active_pokemon) {
-    func_80019F20(active_pokemon->side);
+    PokeIcon_PollBackgroundForObject(active_pokemon->side);
     return active_pokemon->side->backgroundLoadFlags & 0xC0;
 }
 
@@ -397,10 +396,8 @@ void BattleAnim_RestoreDisplayModel(ActivePokemon* active_pokemon) {
 }
 
 void Dma_WriteChunks(void*, s8*, s8*, s32);
-s32 func_82107A5C();
 extern s8 D_00434C00;
 extern u32 D_80073B30[];
-extern u8* D_82189180[];
 extern u8 D_0004EDA8[][0x20];
 extern u8 D_00050228[][0x10];
 extern f32 D_82199DF0[][4];
@@ -1256,7 +1253,6 @@ void BattleScene_Row13PlaySequences14And21(ActivePokemon* active_pokemon) {
 }
 
 
-extern u8* D_82189180[];
 extern f32 D_FLT_82189354[];
 void ActivePokemon_PlayLandingSoundBySize(ActivePokemon*);
 
@@ -1537,12 +1533,11 @@ void BattleScene_EnterRow20SetCueMove(ActivePokemon* active_pokemon) {
 }
 
 extern s16 D_8219A50C;
-s32 func_82107A5C();
 void BattleAnim_PlayMoveEffectScript(ActivePokemon*, s32);
 
 /**
  * Selects the record (D_82189190[D_8219A50C] - 1) of the table chosen by
- * func_82107A5C(). When D_8219A50C == 5, and the record's byte 4 plus one equals
+ * BattleScene_GetParticipantSideIndex(). When D_8219A50C == 5, and the record's byte 4 plus one equals
  * the word at offset 0x620 of arg0 and BattleAnim_IsAssetLoadBusy(arg0) returns 0, it calls
  * BattleAnim_PlayMoveEffectScript(arg0, D_82189190[D_8219A50C]) and stores sBattleSceneStateTickSentinel into the
  * callback of the current tick slot. For every other value of
@@ -1552,7 +1547,7 @@ void BattleAnim_PlayMoveEffectScript(ActivePokemon*, s32);
 void BattleScene_TickRow20PlayCueEffectScript(ActivePokemon* active_pokemon) {
     MovePresentationCue* rec;
 
-    rec = (MovePresentationCue*)D_82189180[BattleScene_GetParticipantSideIndex(active_pokemon)] + (D_82189190[D_8219A50C] - 1);
+    rec = (MovePresentationCue*)sSideBattleCues[BattleScene_GetParticipantSideIndex(active_pokemon)] + (D_82189190[D_8219A50C] - 1);
     if (D_8219A50C == 5) {
         if (((rec->animationDuration + 1) == M2C_FIELD(active_pokemon, s32*, 0x620)) && (BattleAnim_IsAssetLoadBusy(active_pokemon) == 0)) {
             BattleAnim_PlayMoveEffectScript((ActivePokemon*)active_pokemon, D_82189190[D_8219A50C]);
@@ -2172,7 +2167,6 @@ s32 BattleScene_IsRowAnimWaitComplete(ActivePokemon* active_pokemon, s32 frame_l
     return ModelAnim_IsAnimationDone(&active_pokemon->displayObject);
 }
 
-s32 func_8210C020(s32, s8*);
 
 /**
  * Model event hook: when the Pokemon's model is idle, visible, flagged 0x20 and the scene
@@ -2182,7 +2176,7 @@ s32 func_8210C020(s32, s8*);
  */
 void BattleScene_TryQueueIdleCueEffect(s8* active_pokemon) {
     s16 id;
-    u8* cue = D_82189180[BattleScene_GetParticipantSideIndex(active_pokemon)] + 0x717;
+    u8* cue = (u8*)sSideBattleCues[BattleScene_GetParticipantSideIndex(active_pokemon)] + 0x717;
 
     if (BattleAnim_IsModelBusy(active_pokemon) != 0) {
         return;
@@ -2209,7 +2203,7 @@ void BattleScene_TryQueueIdleCueEffect(s8* active_pokemon) {
     if (cue[5] == 0) {
         return;
     }
-    if (func_8210C020(2, active_pokemon) == 1) {
+    if (BattleAnim_RandomRange(2) == 1) {
         BattleAnim_QueueEffectList3(cue[5], active_pokemon, active_pokemon, cue[2], cue[2]);
     }
 }
@@ -2400,16 +2394,14 @@ void BattleScene_CleanupOpponentAnimationFlags(ActivePokemon* active_pokemon) {
     }
 }
 
-M2C_UNK func_82107A5C();                            /* extern */
-
 /**
  * Calls BattleScene_GetParticipantSideIndex and drops the result; does nothing else.
  * Seen in play (2026-11-14) (Metronome bench, one movie per move, 1P Onix vs Pinsir on Splash, exec
  * breakpoint): ran only for Fire Blast, Leech Seed, Poison Gas, Poisonpowder, Sludge, Smog, Toxic.
  * @unverified Name guessed from the code.
  */
-void BattleScene_ResidualPhaseNop(void) {
-    func_82107A5C();
+void BattleScene_ResidualPhaseNop(ActivePokemon* active_pokemon) {
+    BattleScene_GetParticipantSideIndex(active_pokemon);
 }
 
 

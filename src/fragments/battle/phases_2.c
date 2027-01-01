@@ -11,7 +11,6 @@ extern Vec3f D_8218B630;
 s32 ActivePokemon_GetNickname(ActivePokemon*);
 s32 BattleMessage_Format(s32, s32, s32, ...);
 s32 Battle_StepPartyHpToDisplay(ActivePokemon*);
-s32 func_8001101C(s8 *, M2C_UNK *);
 void BattleCamera_PlayShot(s32, s32, s32);
 void BattleMessage_ShowForSide(s32, s32);
 void BattleScene_InitTurnPresentation(CameraNode* arg0);
@@ -641,7 +640,7 @@ void BattleScene_IntroPanCamera(CameraNode* arg0) {
 void BattleScene_OpeningStepWaitSide0Ball(s32 arg0) {
     M2C_FIELD(M2C_FIELD(sActivePokemon, s8 **, 0), u8 *, 1) = (u8) (M2C_FIELD(M2C_FIELD(sActivePokemon, s8 **, 0), u8 *, 1) & 0xFFFE);
     M2C_FIELD(M2C_FIELD(sActivePokemon, s8 **, 4), u8 *, 1) = (u8) (M2C_FIELD(M2C_FIELD(sActivePokemon, s8 **, 4), u8 *, 1) & 0xFFFE);
-    if (func_8001101C(M2C_FIELD(sActivePokemon, s8 **, 0) + 0x624, sActivePokemon) == 1) {
+    if (ModelAnim_IsAnimationDone(M2C_FIELD(sActivePokemon, s8 **, 0) + 0x624) == 1) {
         sBattleScene.scene->phaseStep = (s32) (sBattleScene.scene->phaseStep + 1);
     }
 }

@@ -214,7 +214,7 @@ void SceneMode11_StepFadeInCut(CameraNode* camera) {
  *     upper halfword of the word at offset 0x48 of the object
  *     D_8219A590 points to is 0x26, calls Audio_PlayMoveSound(0x38, 9, 0); and if
  *     BattleScene_AdvanceCameraFrameCounter(0x37) returns non-zero, sets sBattleScene.scene->winner
- *     to 3, calls func_80006998(0xFFFF),
+ *     to 3, calls StageContext_SetClearColor(0xFFFF),
  *     StageFade_StartFromTransparent(4) and Audio_FadeAndClearStoredSounds(), and sets
  *     sBattleScene.scene->phaseStep to 6;
  *   - otherwise adds 1 to sBattleScene.scene->phaseStep.
@@ -224,7 +224,6 @@ void SceneMode11_StepFadeInCut(CameraNode* camera) {
  * leaves $a0 untouched).  What these values mean is not established.
  */
 M2C_UNK StageFade_StartFromTransparent(M2C_UNK);
-M2C_UNK func_80006998(M2C_UNK);
 M2C_UNK Audio_PlayMoveSound(M2C_UNK, M2C_UNK, M2C_UNK);
 M2C_UNK Audio_FadeAndClearStoredSounds();
 s32 BattleScene_AdvanceCameraFrameCounter(M2C_UNK);
@@ -247,7 +246,7 @@ void SceneMode11_StepHoldCut(CameraNode* camera) {
         }
         if (BattleScene_AdvanceCameraFrameCounter(55) != 0) {
             sBattleScene.scene->winner = 3;
-            func_80006998(0xFFFF);
+            StageContext_SetClearColor(0xFFFF);
             StageFade_StartFromTransparent(4);
             Audio_FadeAndClearStoredSounds();
             sBattleScene.scene->phaseStep = 6;

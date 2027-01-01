@@ -257,12 +257,11 @@ s32 Trail40GridAlt_IsComplete(void) {
 
 s32 BattleAnim_GetCameraContext(void);
 void Vec3f_NormalizeComponents(f32*, f32*, f32*);
-void func_800320A8(s32, f32, f32, f32, f32, f32, f32);
 extern s32 D_821AABA0;
 /**
  * Allocates the grid's 64-byte matrix (D_821AABA0) and fills it from the camera context: the point
  * at +0xA8 is moved 140 units toward the point at +0xB4 (times 30 over the field of view at
- * +0x2C), and both points are passed to func_800320A8.
+ * +0x2C), and both points are passed to Mtx_BuildTranslatedDirectionRotation.
  * Seen in play (2026-11-13) (unattended Free Battle in which every Pokémon knows only Metronome, 70
  * turns): ran.
  * Seen in play (2026-11-14) (Metronome bench, one movie per move, 1P Onix vs Pinsir on Splash, exec
@@ -304,7 +303,7 @@ void Trail40GridAlt_Reset(void) {
     tmp2 = (140.0f * sp64) / (sp5C / 30.0f) + tmp2;
     tmp3 = (140.0f * sp60) / (sp5C / 30.0f) + tmp3;
 
-    func_800320A8(D_821AABA0, tmp1, tmp2, tmp3, tmp4, tmp5, tmp6);
+    Mtx_BuildTranslatedDirectionRotation(D_821AABA0, tmp1, tmp2, tmp3, tmp4, tmp5, tmp6);
 }
 
 /**

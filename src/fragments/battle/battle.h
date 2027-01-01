@@ -360,7 +360,7 @@ typedef struct BattleScene {
     /* 0x38 */ s32 phase; // BattleScene_UpdatePhase case: 1 command, 2 first action, 3 second action, 15 Transform, ...
     /* 0x3C */ s32 phaseSubstep;
     /* 0x40 */ s32 winner; // 0 while the battle runs, otherwise the winning side + 1 (1 when 1P knocked out COM's last Pokémon)
-    /* 0x44 */ s32 modeAfterTransition; // @unverified: BattleScene_ApplyModeAfterTransition passes it to func_82121D5C, which stores it in mode
+    /* 0x44 */ s32 modeAfterTransition; // @unverified: BattleScene_ApplyModeAfterTransition passes it to BattleScene_SetCameraModeAndStep, which stores it in mode
     /* 0x48 */ s32 moveEffectKind;
     /* 0x4C */ s32 rageFollowupPhase;
     /* 0x50 */ s32 cameraPresetId;
@@ -374,7 +374,7 @@ typedef struct BattleScene {
     /* 0x6C */ s16 shakeAngle; // camera shake phase: BattleScene_ApplyCameraShake adds 0x4000 a frame; with shakeAmplitude poked to 40 the look-at bobbed with its cosine
     /* 0x6E */ s16 orbitRotationX; // @unverified: rotationX passed to BattleScene_SetCameraEyeFromPosition, eased to 0x149E
     /* 0x70 */ char unk70[0x4];
-    /* 0x74 */ f32 orbitDistance; // @unverified: eye-to-look-at distance that func_8210BCF0 measures next to rotationX/rotationY
+    /* 0x74 */ f32 orbitDistance; // @unverified: eye-to-look-at distance that BattleAnim_CalculateDistanceAngles measures next to rotationX/rotationY
     /* 0x78 */ char unk78[0xC];
     /* 0x84 */ Vec3f easeRates; // @unverified: .y/.z used as per-frame step sizes for camera easing (scene_camera_2.c, phases.c)
     /* 0x90 */ Vec3f easeRampRates; // @unverified: .z ramps up and feeds easeRates.z or camera steps (opening.c, turn_actions.c)
@@ -387,7 +387,8 @@ typedef struct BattleScene {
 
 typedef struct unk_D_84390240 {
     /* 0x00 */ BattleScene* scene;
-    /* 0x04 */ char unk04[0x3C];
+    /* 0x04 */ s32 unk_04;
+    /* 0x08 */ char unk08[0x38];
 } unk_D_84390240; // size = 0x40
 
 typedef void (*BattleSceneStateCallback)(ActivePokemon*);
@@ -1005,7 +1006,6 @@ extern const f64 D_DBL_82196260;
 
 extern const f32 D_FLT_82196268;
 
-extern f32 D_8219A530;
 
 extern f32 D_FLT_82196274;
 
@@ -1105,7 +1105,6 @@ extern M2C_UNK D_82195BE4;
 
 extern s32 D_8218B15C[];
 
-extern s32 D_8219A5A4;
 
 extern u8* sBattleAnimAssetPointers[256];
 
@@ -1224,9 +1223,7 @@ extern BattleSceneStateRow sBattleSceneStateRowTable[];
 
 extern M2C_UNK D_8218E6A8;
 
-extern s16 D_8219A80A;
 
-extern M2C_UNK func_82153C50;
 
 extern const f32 D_FLT_82196EC8;
 
@@ -1234,68 +1231,49 @@ extern const f32 D_FLT_82196ECC;
 
 extern M2C_UNK D_8218E700;
 
-extern M2C_UNK func_82154248;
 
 
 extern M2C_UNK D_8218E7A0;
 
-extern M2C_UNK func_82152FB0;
 
-extern M2C_UNK func_821624FC;
 
-extern M2C_UNK func_82154EA4;
 
 extern M2C_UNK D_8218E720;
 
-extern M2C_UNK func_82155380;
 
 extern M2C_UNK D_8218E798;
 
 extern M2C_UNK D_8218E7D0;
 
-extern M2C_UNK func_82155724;
 
 extern M2C_UNK D_8218E650;
 
-extern M2C_UNK func_82152F44;
 
-extern M2C_UNK func_821626F4;
 
-extern M2C_UNK func_82156B0C;
 
 extern M2C_UNK D_8218E708;
 
-extern M2C_UNK func_82159F70;
 
 extern M2C_UNK D_8218E728;
 
-extern M2C_UNK func_82162C68;
 
-extern M2C_UNK func_82153040;
 
-extern M2C_UNK func_8215B904;
 
 extern M2C_UNK D_8218E5F8;
 
 extern M2C_UNK D_8218E5D8;
 
-extern M2C_UNK func_821530F4;
 
 extern M2C_UNK D_8218E7A8;
 
 extern M2C_UNK D_8218E770;
 
-extern M2C_UNK func_8215DCE8;
 
-extern M2C_UNK func_8215DFB4;
 
 extern M2C_UNK D_8218E7F8;
 
-extern M2C_UNK func_82152FE0;
 
-extern M2C_UNK func_8215ED1C;
 
-extern M2C_UNK func_8215EFF8;
 
 /*
  * BattleAnim_AcidArmorParticleUpdateB
@@ -1328,13 +1306,11 @@ extern M2C_UNK D_8218E610;
 
 extern M2C_UNK D_8218E788;
 
-extern M2C_UNK func_82162938;
 
 extern M2C_UNK D_8218E6C8;
 
 extern M2C_UNK D_8218E6D0;
 
-extern s32 D_8219A814;
 
 extern M2C_UNK D_8218E6D8;
 
@@ -1342,17 +1318,14 @@ extern M2C_UNK D_8218E790;
 
 extern M2C_UNK D_8218E7B0;
 
-extern M2C_UNK func_82163540;
 
 extern M2C_UNK D_8218E7C8;
 
 extern M2C_UNK D_8218E7D8;
 
-extern M2C_UNK func_821640A0;
 
 extern M2C_UNK D_8218E768;
 
-extern M2C_UNK func_821655C0;
 
 extern s32 D_8219A570;
 
@@ -1740,13 +1713,7 @@ s32 Battle_ClearRuntimeFlags(s8 *arg0, unsigned short arg1);
 void BattleAnim_StartCueEventTrack(ActivePokemon*, s32, s32);
 s32 BattleScene_IsModelAnimationDone(ActivePokemon*, s32);
 s32 BattleScene_IsMoveAnimationDone(ActivePokemon* arg0, s32 arg1);
-void func_821061A8(ActivePokemon*);
-s32 func_82105C8C(ActivePokemon*, s32);
 void BattleScene_PhaseStepNop(ActivePokemon*);
-void func_82107160(ActivePokemon*);
-void func_82101B54(ActivePokemon*, s32);
-void func_8210626C(ActivePokemon*);
-s32 func_821057D4(ActivePokemon*, s32);
 void BattleScene_ClearStateTickCallbacks(void);
 void BattleScene_QueueRowEffectList3(ActivePokemon* actor, s32 effect_entry);
 void BattleAnim_PlayMoveEffectScript(ActivePokemon* user, s32 move_id);
@@ -1818,11 +1785,7 @@ s32 BattleThumbnail_DispatchOwnerCameraLifecycle(s32 state, CameraNode* side1_ca
 
 // participants.c
 s16 BattleScene_GetParticipantFacingAngle(ActivePokemon* arg0);
-void func_82108A0C(ActivePokemon* active_pokemon);
-void func_821089D0(ActivePokemon*);
-void func_8210881C(ActivePokemon*);
 s16 BattleScene_GetHitCueAlternateAnchor(ActivePokemon*);
-M2C_UNK func_82107790(s8 *);                      /* extern */
 void BattleScene_InitializeParticipantModel(ActivePokemon* active_pokemon);
 void BattleScene_InitializeParticipantOwnerModel(ActivePokemon* active_pokemon);
 void BattleScene_InitializeParticipantSecondaryModels(ActivePokemon* active_pokemon, UNUSED s32* secondary_models);
@@ -1886,9 +1849,6 @@ void BattleScene_ShowSecondaryModelsAtMainTransform(ActivePokemon* pokemon);
 void BattleScene_UpdateSecondaryModelOrbit(ActivePokemon* pokemon);
 void BattleScene_ShowSecondaryModelsAtMainPose(ActivePokemon* active_pokemon);
 s32 BattleAnim_StepMinimizeAfterimages(ActivePokemon* arg0);
-M2C_UNK func_821099CC(s8 *);                      /* extern */
-M2C_UNK func_82109764(s8 *);                      /* extern */
-M2C_UNK func_8210942C(s32);                         /* extern */
 
 // model_transforms_2.c
 void BattleScene_UpdateSecondaryModelTrailPosition(ActivePokemon* pokemon, s16 new_position);
@@ -1902,13 +1862,9 @@ void BattleAnim_PokeBallThrowContinue(ActivePokemon* owner, ActivePokemon* anima
 void BattleAnim_PokeBallThrow(s32 arg0, ActivePokemon* arg1);
 void BattleAnim_PokeBallLandStart(UNUSED ActivePokemon* owner, ActivePokemon* animated_pokemon);
 void BattleAnim_PokeBallLandContinue(ActivePokemon* owner, ActivePokemon* animated_pokemon);
-M2C_UNK func_82109E60();                         /* extern */
-M2C_UNK func_82109EF8(s32, s8 *);                 /* extern */
 void BattleAnim_PokeBallLand(s32 arg0, ActivePokemon* arg1);
 void BattleAnim_FlyStart(UNUSED ActivePokemon* owner, ActivePokemon* animated_pokemon);
 void BattleAnim_FlyContinue(ActivePokemon* owner, ActivePokemon* animated_pokemon);
-M2C_UNK func_82109FFC(s32);                         /* extern */
-M2C_UNK func_8210A084(s32, s8 *);                 /* extern */
 void BattleAnim_Fly(s32 arg0, ActivePokemon* arg1);
 void BattleAnim_WaterfallStart(UNUSED ActivePokemon* owner, ActivePokemon* animated_pokemon);
 void BattleAnim_WaterfallContinue(ActivePokemon* owner, ActivePokemon* animated_pokemon);
@@ -1917,11 +1873,8 @@ void BattleAnim_InitSwayTransform(UNUSED ActivePokemon* owner, ActivePokemon* an
 void BattleAnim_StepSwayTransformUntilGrounded(ActivePokemon* owner, ActivePokemon* animated_pokemon);
 void BattleAnim_RunSwayTransform(s32 arg0, ActivePokemon* arg1);
 void BattleAnim_SubmissionStart(s32 arg0, ActivePokemon* arg1);
-M2C_UNK func_82109AF4(s8 *, s16);                 /* extern */
-s32 func_8210A430(s32, s16, s16);                   /* extern */
 void BattleAnim_SubmissionContinue(s32 arg0, ActivePokemon* arg1);
 void BattleAnim_SubmissionEnd(ActivePokemon* owner, ActivePokemon* animated_pokemon);
-void func_8210A584(UNUSED ActivePokemon* owner, UNUSED ActivePokemon* animated_pokemon);
 void BattleAnim_Submission(ActivePokemon* owner, ActivePokemon* animated_pokemon);
 void BattleAnim_DigStart(s32 arg0, ActivePokemon* arg1);
 void BattleAnim_DigContinue(s32 arg0, ActivePokemon* arg1);
@@ -1930,8 +1883,6 @@ void BattleAnim_Dig(ActivePokemon* owner, ActivePokemon* animated_pokemon);
 void BattleAnim_AgilityStart(s32 arg0, ActivePokemon* arg1);
 void BattleAnim_AgilityContinue(ActivePokemon* owner, ActivePokemon* animated_pokemon);
 void BattleAnim_AgilityEnd(ActivePokemon* owner, ActivePokemon* animated_pokemon);
-void func_8210A9B4(ActivePokemon* owner, ActivePokemon* animated_pokemon);
-void func_8210AAA4(UNUSED ActivePokemon* owner, UNUSED ActivePokemon* animated_pokemon);
 void BattleAnim_Agility(ActivePokemon* owner, ActivePokemon* animated_pokemon);
 void BattleAnim_DoubleTeamStart(s32 arg0, ActivePokemon* arg1);
 void BattleAnim_DoubleTeamContinue(UNUSED ActivePokemon* owner, ActivePokemon* animated_pokemon);
@@ -1939,30 +1890,21 @@ void BattleAnim_DoubleTeam(ActivePokemon* owner, ActivePokemon* animated_pokemon
 void BattleAnim_ResetOwnerFacingAndExitStatusIdle(ActivePokemon* arg0);
 void BattleAnim_SeismicTossStart(s32 arg0, ActivePokemon* arg1);
 void BattleAnim_SeismicTossContinue(UNUSED ActivePokemon* owner, ActivePokemon* animated_pokemon);
-void func_8210AE34(ActivePokemon* owner, ActivePokemon* animated_pokemon);
 void BattleAnim_SeismicToss(ActivePokemon* owner, ActivePokemon* animated_pokemon);
-M2C_UNK func_82109C88(s8 *);                      /* extern */
 void BattleAnim_MinimizeStart(DisplayObject* arg0, ActivePokemon* arg1);
 void BattleAnim_MinimizeContinue(s32 arg0, s32 arg1);
 void BattleAnim_Minimize(ActivePokemon* owner, ActivePokemon* animated_pokemon);
 void BattleAnim_WithdrawStart(s32 arg0, ActivePokemon* arg1);
-void func_8210B164(ActivePokemon* owner, ActivePokemon* animated_pokemon);
 void BattleAnim_Withdraw(ActivePokemon* owner, ActivePokemon* animated_pokemon);
 void BattleAnim_MeditateStart(UNUSED ActivePokemon* owner, ActivePokemon* animated_pokemon);
 void BattleAnim_MeditateContinue(ActivePokemon* owner, ActivePokemon* animated_pokemon);
 void BattleAnim_MeditateEnd(ActivePokemon* owner, ActivePokemon* animated_pokemon);
-void func_8210B2C4(ActivePokemon* owner, ActivePokemon* animated_pokemon);
-void func_8210B3F0(UNUSED ActivePokemon* owner, UNUSED ActivePokemon* animated_pokemon);
-void func_8210B280(UNUSED ActivePokemon* owner, ActivePokemon* animated_pokemon);
 void BattleAnim_Meditate(ActivePokemon* owner, ActivePokemon* animated_pokemon);
 void BattleAnim_SquishHitReactionStart(ActivePokemon* owner, ActivePokemon* animated_pokemon);
 void BattleAnim_SquishHitReactionContinue(ActivePokemon* owner, ActivePokemon* animated_pokemon);
-M2C_UNK func_8210B58C(s32);                         /* extern */
-M2C_UNK func_8210B5C8(s32, s8 *);                 /* extern */
 void BattleAnim_SquishHitReaction(s32 arg0, ActivePokemon* arg1);
 void BattleAnim_BindHitReactionStart(ActivePokemon* owner, ActivePokemon* animated_pokemon);
 void BattleAnim_BindHitReactionContinue(ActivePokemon* owner, ActivePokemon* animated_pokemon);
-M2C_UNK func_8210B824(s32, s8 *);                 /* extern */
 void BattleAnim_BindHitReaction(s32 arg0, ActivePokemon* arg1);
 void BattleAnim_SurfStart(s32 arg0, ActivePokemon* arg1);
 void BattleAnim_SurfContinue(ActivePokemon* owner, ActivePokemon* animated_pokemon);
@@ -2108,7 +2050,6 @@ void BattleEffect_RunMoveEffect(void);
 void BattleEffect_ExecuteMoveEffect(void);
 
 // gradient_rect.c
-M2C_UNK func_82116CF4(s32, s32, M2C_UNK, M2C_UNK, s8 *, s8 *); /* extern */
 void BattleHud_DrawSmallDigits(s8* arg0, s16 arg1, s16 arg2);
 void BattleHud_DrawTranslucentShadowRect(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4);
 void Battle_DrawGradientRectWrapper(s32 arg0, s32 arg1, s32 arg2, s32 arg3, Color_RGB8* arg4, Color_RGB8* arg5);
@@ -2212,18 +2153,10 @@ void BattleScene_CameraShotTargetHigh(CameraNode* arg0, ActivePokemon* arg1);
 void BattleScene_FrameParticipantFromAbove(CameraNode* arg0, ActivePokemon* arg1);
 void BattleScene_FrameParticipantFromBelow(CameraNode* arg0, ActivePokemon* arg1);
 void BattleScene_FrameParticipantFrontAlt(CameraNode* arg0, ActivePokemon* arg1);
-void func_82122684(s32, s16, s16, f32, f32);
-M2C_UNK func_821218AC(s32, s32, f32, s32, f32, s32, s32); /* extern */
 void BattleCamera_CaptureModelOrbit(ActivePokemon* arg0, CameraNode* arg1);
-void func_821229AC(CameraNode* arg0, ActivePokemon* arg1);
-s32 func_821217DC(s32);
-s32 func_82121798(s32);
-s32 func_82121820(M2C_UNK);                         /* extern */
 s32 BattleScene_FrameReactingParticipant(CameraNode*, ActivePokemon*);
-void func_82121EB0(ActivePokemon*);
 void BattleScene_EaseCameraTargetUnlessTransformed(CameraNode*, ActivePokemon*);
 void BattleScene_EaseCameraTargetToParticipant(CameraNode*, ActivePokemon*);
-void func_821233EC(CameraNode*, ActivePokemon*);
 
 // scene_camera_2.c
 void BattleScene_SetCameraPresetCloseThunk(CameraNode* arg0, ActivePokemon* arg1);
@@ -2241,7 +2174,6 @@ s32 BattleScene_ReloadModelForFlag2000(ActivePokemon* arg0);
 s32 BattleScene_AdvanceOwnerAnimation98(ActivePokemon* arg0);
 s32 BattleScene_ReloadModelForFlag1000(ActivePokemon* arg0);
 s32 BattleScene_AdvanceBothOwnerAnimations(void);
-s32 func_82124B30(ActivePokemon*);
 
 // turn_actions.c
 void BattleScene_StartSecondAction(void);
@@ -2268,13 +2200,7 @@ void BattleScene_ResetCameraFovTo30(s8 *arg0);
 void BattleScene_EndActingSideAction(void);
 s32 BattleScene_HandleFaintStatusCompletion(void);
 void BattleScene_CompleteActionPhase(void);
-void func_82125838(void);
 void BattleScene_ResolveDisplayedHpCompletion(CameraNode* arg0);
-void func_82125570(void);
-void func_82125594(CameraNode* arg0, s32 arg1);
-M2C_UNK func_821259E8();
-M2C_UNK func_82125990();
-s32 func_82125930(M2C_UNK);
 void BattleScene_UpdateDisplayedHpAndTransition(CameraNode* arg0);
 s32 BattleScene_TryEnterEffectPhaseBeforeLaunch(void);
 s32 BattleScene_TryEnterEffectPhaseBeforeImpact(void);
@@ -2288,8 +2214,6 @@ void BattleScene_CommandCameraResetStep(CameraNode* arg0);
 void BattleScene_CommandCameraPullBackStep(CameraNode* arg0);
 void BattleScene_PhaseCommand(CameraNode* arg0);
 void ActivePokemon_StartInfoBoxBlink(ActivePokemon* arg0);
-M2C_UNK func_82125580();
-void func_82125FD0(void);
 
 // action_steps.c
 void BattleScene_HitCountStepShowMessage(s32 arg0);
@@ -2307,7 +2231,6 @@ void BattleScene_ImpactCameraAbove(CameraNode* arg0);
 void BattleScene_ImpactCameraBelow(s32 arg0);
 void BattleScene_ImpactCameraOrbit(CameraNode* arg0);
 void BattleScene_ImpactCameraWideOrbit(s32 arg0);
-void func_82129C1C(CameraNode*);
 void BattleScene_ImpactCameraRandom3(CameraNode* arg0);
 void BattleScene_ImpactCameraRandom4(CameraNode* arg0);
 void BattleScene_ActionStepIntro(CameraNode*, s32);
@@ -2361,7 +2284,6 @@ void BattleScene_PhaseHaze(CameraNode* arg0);
 void BattleScene_PhaseDigUnder(CameraNode* arg0);
 void BattleScene_PhaseChargeUp(CameraNode* arg0);
 void BattleScene_PhaseRecoilDamage(CameraNode* arg0);
-void func_82130494(CameraNode* arg0);
 
 // phases_2.c
 void BattleScene_PhaseResidualDamageWithoutMove(CameraNode* arg0);
@@ -2378,7 +2300,6 @@ void BattleScene_OpeningStepWaitSide0SendOut(CameraNode* arg0);
 void BattleScene_SendOutSide1(CameraNode* arg0);
 void BattleScene_OpeningStepWaitSide1SendOut(CameraNode* arg0);
 void BattleScene_IntroStepSpinOverheadCamera(CameraNode* arg0);
-void func_82131EC4(CameraNode* arg0);
 
 // opening.c
 void BattleScene_OpeningStepNop(UNUSED s32 arg0);
@@ -2433,13 +2354,7 @@ void ParticipantModels_UnusedNopC(void);
 void ParticipantModels_UnusedNopD(void);
 
 // anim_effect_queue.c
-void func_82136708(s32, ActivePokemon*);
 void BattleAnim_QueueEffectList(u8 arg0, s32 arg1);
-s32 func_8213646C();                                /* extern */
-s32 func_82136E2C(DisplayObject* arg0);
-s32 func_82136AC0(s8 *);                          /* extern */
-M2C_UNK func_82136D58(s32, M2C_UNK);                /* extern */
-void func_821365E8(s32, ActivePokemon*);
 u8 BattleAnim_GetCurrentEffectList(void);
 void BattleAnim_SetQueuedResourceListId(u8 arg0);
 u8 BattleAnim_GetQueuedResourceListId(void);
@@ -2482,7 +2397,6 @@ void BattleAnim_Reset(void);
 
 // particle_math.c
 u32 ParticleMath_RandomRange(u32 arg0);                         /* extern */
-M2C_UNK func_82137AB4(s8 *, M2C_UNK, M2C_UNK);    /* extern */
 void ParticleMath_BitwiseOr(s32* arg0, s32 arg1);
 void ParticleMath_BitwiseAndNot(s32* arg0, s32 arg1);
 void ParticleMath_BitwiseXor(s32* arg0, s32 arg1);
@@ -2562,23 +2476,6 @@ void ParticleGfx_PushTransformMatrixWithHalfTurnXY(Vec3f arg0, Vec3s arg3, f32 a
 void ParticleGfx_PushDirectionMatrix(Vec3f arg0, Vec3f arg3, f32 arg6);
 
 // particle_pool.c
-M2C_UNK func_8213B31C(M2C_UNK);                     /* extern */
-M2C_UNK func_8213B644(M2C_UNK, M2C_UNK, M2C_UNK);   /* extern */
-M2C_UNK func_8213B560(M2C_UNK, M2C_UNK *, M2C_UNK *, M2C_UNK, s32, s32, s32, s32, s32); /* extern */
-M2C_UNK func_8213B464(M2C_UNK);                     /* extern */
-M2C_UNK func_8213B6AC(M2C_UNK, M2C_UNK, M2C_UNK, M2C_UNK, s32); /* extern */
-M2C_UNK func_8213BC7C(M2C_UNK, M2C_UNK, M2C_UNK, M2C_UNK, s32, s32); /* extern */
-M2C_UNK func_8213B8EC(M2C_UNK, M2C_UNK, M2C_UNK, M2C_UNK, s32); /* extern */
-M2C_UNK func_8213B458(M2C_UNK);                     /* extern */
-M2C_UNK func_8213BE70(M2C_UNK, M2C_UNK, M2C_UNK, M2C_UNK, s32, s32); /* extern */
-M2C_UNK func_8213BC00(M2C_UNK, M2C_UNK, M2C_UNK, M2C_UNK, s32); /* extern */
-M2C_UNK func_8213B720(M2C_UNK, M2C_UNK, M2C_UNK, M2C_UNK); /* extern */
-M2C_UNK func_8213C1BC(M2C_UNK);                     /* extern */
-M2C_UNK func_8213B878(M2C_UNK, M2C_UNK, M2C_UNK, M2C_UNK); /* extern */
-M2C_UNK func_82139E5C(s8 *, M2C_UNK *, M2C_UNK *, M2C_UNK); /* extern */
-M2C_UNK func_8213BD78(M2C_UNK, M2C_UNK, M2C_UNK, M2C_UNK, s32); /* extern */
-M2C_UNK func_8213C0D8(M2C_UNK, M2C_UNK, M2C_UNK, M2C_UNK); /* extern */
-M2C_UNK func_8213B794(M2C_UNK, M2C_UNK, M2C_UNK, M2C_UNK, s32); /* extern */
 void BattleAnim_InitParticleSystem(void);
 BattleAnimEffectSlot* BattleAnim_AllocEffectSlot(void);
 void BattleAnim_FreeEffectSlot(BattleAnimEffectSlot* arg0);
@@ -2652,8 +2549,6 @@ void Particle_UpdateFrameCountersAlias(void);
 
 // particle_fields.c
 s16 Particle_GetSpawnIndex();                                /* extern */
-s32 func_8213C494(s8 *);                          /* extern */
-void func_8213C4B8(void);
 void BattleAnim_SetEffectState(s32 arg0);
 void BattleAnim_ClearEffectState(void);
 s16 Particle_GetParam1(Particle* arg0);
@@ -2670,8 +2565,6 @@ void Particle_SetPrimAlphaIfNotSentinel(Particle* arg0, u8 arg1);
 void Particle_DisableAndDetach(Particle* arg0);                      /* extern */
 s32 Particle_IsRunning(Particle* arg0);                          /* extern */
 void Particle_MarkInactive(Particle* arg0);                      /* extern */
-s32 func_8213C4D0(M2C_UNK);                         /* extern */
-s32 func_8213CA04(s8 *, M2C_UNK);                 /* extern */
 void BattleAnim_DestroyParticle(Particle* arg0);
 s32 BattleAnim_IsCurrentOwnerSpecies(s32 arg0);
 void BattleAnim_GetOwnerBonePosition(ActivePokemon* arg0, s16 arg1, Vec3f* arg2);
@@ -2695,31 +2588,9 @@ void Particle_AdvanceLifecycle(Particle* arg0);
 s32 Particle_TickDelayTimer(Particle* arg0, s16 arg1);
 
 // particle.c
-M2C_UNK func_82140228(s8 *, M2C_UNK, M2C_UNK);    /* extern */
-M2C_UNK func_82140548(s8 *, M2C_UNK, M2C_UNK);    /* extern */
-M2C_UNK func_821406B4(s8 *);                      /* extern */
-M2C_UNK func_8213CB3C(s8 *);                      /* extern */
-M2C_UNK func_8213E6BC(s8 *);                      /* extern */
-M2C_UNK func_821402B8(s8 *);                      /* extern */
-M2C_UNK func_8213CA80(s8 *, M2C_UNK);             /* extern */
 void Particle_AddVelocityFromRotationTemplate1(s32 arg0);                      /* extern */
-void func_8213D644(s8*, f32);
-s32 func_8213CB7C(s8 *);                          /* extern */
 void Particle_SetPrimAlpha(s8 *arg0, char arg1);             /* extern */
-M2C_UNK func_8213EF88(s8 *, M2C_UNK, M2C_UNK);    /* extern */
 void Particle_SetPosition(Particle* arg0, f32 arg1, f32 arg2, f32 arg3);
-M2C_UNK func_8213DDB8(s8 *, M2C_UNK, M2C_UNK, M2C_UNK); /* extern */
-s32 func_8213E7A0(s8 *);                          /* extern */
-M2C_UNK func_8213D238(s8 *);                      /* extern */
-s32 func_8213D294(s8 *, M2C_UNK);                 /* extern */
-M2C_UNK func_8213E71C(s8 *, M2C_UNK);             /* extern */
-M2C_UNK func_8213E7F4(s8 *);                      /* extern */
-M2C_UNK func_8213F6DC(s8 *, M2C_UNK, M2C_UNK);    /* extern */
-M2C_UNK func_8213F940(s8 *, M2C_UNK, M2C_UNK);    /* extern */
-s32 func_8213E334(Particle* arg0, f32 arg1);
-void func_8213E4B0(Particle* arg0);
-void func_8213E11C(Particle* arg0, f32 arg1);
-M2C_UNK func_8213E14C(s32, M2C_UNK);                /* extern */
 s16 BattleAnim_GetParticleAngleYToTertiaryOwner(Particle* arg0);
 s32 Particle_TickDelayAndAdvanceLifecycle(Particle* arg0, s16 arg1);
 void Particle_SetFlags(Particle* arg0, s32 arg1);
@@ -2906,7 +2777,6 @@ void BattleAnim_DrawAssetA9I4XYScaledQuad(Particle* arg0, UNUSED CameraNode* arg
 void ParticleEffect_Noop(UNUSED s32 arg0, UNUSED s32 arg1);
 
 // particle_palette.c
-M2C_UNK func_821437E0(s8 *, M2C_UNK, M2C_UNK);    /* extern */
 void BattleAnim_SetupBackgroundRecolor(Particle* arg0);
 void BattleAnim_SetupTargetHueChange(Particle* arg0);
 void BattleAnim_SetupUserHueChange(Particle* arg0);
@@ -3147,12 +3017,10 @@ void BattleAnim_CallbackInitModelAnimMode2(Particle* arg0);
 void BattleAnim_SetupMove86EndDescriptor24(Particle* arg0);
 void BattleAnim_RunThunderWaveHitEffect(Particle* arg0);
 void BattleAnim_SetupMove86StartDescriptor24(Particle* arg0);
-M2C_UNK func_82153D00(s8 *);                      /* extern */
 void BattleAnim_CallbackMove86StartDescriptor24(Particle* arg0);
 void BattleAnim_InitializeThunderWaveHit(void);
 void BattleAnim_SleepMovePhaseFadeOut(Particle* arg0);
 void BattleAnim_StartEffect1Sleep(void);
-M2C_UNK func_82152730(s8 *, M2C_UNK);             /* extern */
 void BattleAnim_SelectParticleModelFrames(Particle* arg0, s32 arg1);
 
 // anim_particle_models_2.c
@@ -3334,50 +3202,36 @@ void BattleAnim_RunGasAttack(Particle* arg0);
 void BattleAnim_InitializeHazePoisonGasSmokescreenUse(void);
 void BattleAnim_InitializeSmogUse(void);
 void BattleAnim_InitializeMistUse(void);
-M2C_UNK func_8215558C(s8 *);                      /* extern */
 void BattleAnim_LeechSeedParticleUpdate(Particle* arg0);
 void BattleAnim_CallbackStartEffect8ModelBurstEmitter(Particle* arg0);
 void BattleAnim_InitEffect31Model(Particle* arg0);
-M2C_UNK func_82155878(s8 *);                      /* extern */
 void BattleAnim_CallbackMove73End31SpawnDesc42(Particle* arg0);
 void BattleAnim_InitializeLeechSeedUse(void);
-M2C_UNK func_82155CC0(s8 *);                      /* extern */
 void BattleAnim_BlizzardParticleUpdate(s8 *arg0);
-M2C_UNK func_82155DB8(s8 *);                      /* extern */
 void BattleAnim_RunBlizzard(Particle* arg0);
 void BattleAnim_InitializeBlizzardUse(void);
 void BattleAnim_InitializeBlizzardHit(void);
 void BattleAnim_InitMove146Model(Particle* arg0);
-void func_82156654(Particle* arg0);
 void BattleAnim_CallbackEndEffect21ModelAnimWait(Particle* arg0);
 void BattleAnim_InitializeDrainingMoveHit(void);
 void BattleAnim_InitializeFlyUse(void);
-void func_82156E54(Particle* arg0);
-M2C_UNK func_82156F70(s8 *);                      /* extern */
 void BattleAnim_RunFallingRock(Particle* arg0);
-void func_82157354(Particle* arg0);
 void BattleAnim_InitializeSoftBoiledUse(void);
-M2C_UNK func_82157DA0(s8 *);                      /* extern */
 void BattleAnim_CallbackStartEffect10Model60AlphaFadeIn(s8 *arg0);
 void BattleAnim_RunBoomUseEffect1(Particle* arg0);
 void BattleAnim_CallbackStart50And82Pulse_InitParticle(Particle* arg0);
 void BattleAnim_RunBoomUseEffect2(Particle* arg0);
 void BattleAnim_SetupBoomUseEffect3(Particle* arg0);
-M2C_UNK func_82158344(s8 *);                      /* extern */
 void BattleAnim_RunBoomUseEffect3(Particle* arg0);
-M2C_UNK func_8215856C(s8 *);                      /* extern */
 void BattleAnim_RunBoomUseEffect4(Particle* arg0);
 void BattleAnim_CallbackStart50And82ModelScalePalFade(Particle* arg0);
 void BattleAnim_RunBoomUseEffect6(Particle* arg0);
 void BattleAnim_RunBoomHitEffect1(Particle* arg0);
 void BattleAnim_SetupBoomHitEffect2(Particle* arg0);
-M2C_UNK func_82158CE0(s8 *);                      /* extern */
 void BattleAnim_RunBoomHitEffect2(Particle* arg0);
-M2C_UNK func_82158F20(s8 *);                      /* extern */
 void BattleAnim_RunBoomHitEffect3(Particle* arg0);
 void BattleAnim_InitializeBoomUse(void);
 void BattleAnim_InitializeBoomHit(void);
-M2C_UNK func_821597D0(s8 *);                      /* extern */
 void BattleAnim_CallbackStart71And74And111ColorCycle(s8 *arg0);
 void BattleAnim_InitializeGuillotineHit(void);
 void BattleAnim_CallbackStartEffect69ModelPhaseWait(Particle* arg0);
@@ -3398,9 +3252,7 @@ void BattleAnim_InitializeDreamEaterUse(void);
 void BattleAnim_CreateDrainingMoveOverlay(void);
 void BattleAnim_InitializeNightShadeUse(void);
 void BattleAnim_InitializeNightShadeHit(void);
-M2C_UNK func_8215C8FC(s8 *);                      /* extern */
 void BattleAnim_CallbackStart21And93ModelAlphaAnchor(Particle* arg0);
-M2C_UNK func_8215CA14();                            /* extern */
 void BattleAnim_ConfuseRayParticleUpdate(Particle* arg0);
 void BattleAnim_EndEffect51GlobalTintFade(void);
 void BattleAnim_InitializeConfuseRayUse(void);
@@ -3410,9 +3262,7 @@ void BattleAnim_InitializeWaterfallHit(void);
 void BattleAnim_InitializeSurfUseSpray(void);
 void BattleAnim_InitializeSurfHit(void);
 void BattleAnim_InitializeCrabhammerUse(void);
-M2C_UNK func_8215D724(s8 *);                      /* extern */
 void BattleAnim_CallbackStart101End65Desc4ABurstChild(Particle* arg0);
-M2C_UNK func_8215DA5C(s8 *);                      /* extern */
 void BattleAnim_CallbackMove140End65EmitDesc4A(Particle* arg0);
 void BattleAnim_InitializePsywaveHit(void);
 void BattleAnim_RunConfusionPsychicHitEffect(Particle* arg0);
@@ -3432,9 +3282,7 @@ void BattleAnim_InitializeFuryAttackPeckUse(void);
 void BattleAnim_InitializeHornAttackUse(void);
 void BattleAnim_CallbackEnd79DefaultDescPaletteFade(Particle* arg0);
 void BattleAnim_InitializeSonicBoomUse(void);
-M2C_UNK func_8215F2B8(s8 *);                      /* extern */
 void BattleAnim_CallbackStart127And128Desc39ScaleFade(Particle* arg0);
-M2C_UNK func_8215E510();                            /* extern */
 
 // anim_contact_effects.c
 void BattleAnim_SetupSlashingMoveUse(Particle* arg0);
@@ -3472,45 +3320,33 @@ void BattleAnim_RunSparkleHit(Particle* arg0);
 void BattleAnim_RunDefaultHitSpark(Particle* arg0);
 void BattleAnim_RunHeavyHitSparksAndSmoke(Particle* arg0);
 s32 BattleAnim_RunPointyMoveHitSpark(Particle* arg0);
-M2C_UNK func_8215F930(s8 *);                      /* extern */
 void BattleAnim_CallbackSharedDescriptor29ScaleAnimFade(Particle* arg0);
 void BattleAnim_SetupSlashingMoveFullScreenFlash(Particle* arg0);
 void BattleAnim_RunSlashingMoveFullScreenFlash(Particle* arg0);
 void BattleAnim_SetupSlashMoveWhiteFlashOverlay(Particle* arg0);
 void BattleAnim_RunSlashMoveWhiteFlashOverlay(Particle* arg0);
 void BattleAnim_SlashGrowFade_InitParticle(Particle* arg0);
-M2C_UNK func_8216031C(s8 *);                      /* extern */
 void BattleAnim_SlashGrowFade(Particle* arg0);
-M2C_UNK func_82160494(s8 *);                      /* extern */
 void BattleAnim_HeavyHitBurstChild(Particle* arg0);
 void BattleAnim_SetupSmallSand(s8 *arg0);
 void BattleAnim_RunSmallSand(Particle* arg0);
 void BattleAnim_SetupLargeSand(s8 *arg0);
 void BattleAnim_RunLargeSand(Particle* arg0);
 void BattleAnim_SetupSandAttackUseEffect(Particle* arg0);
-M2C_UNK func_821609F0(s8 *);                      /* extern */
 void BattleAnim_SandAttackParticleUpdate(Particle* arg0);
 void BattleAnim_InitSpreadingParticle(s8 *arg0);
 void BattleAnim_CallbackSpreadingParticle(Particle* arg0);
-M2C_UNK func_82160DC4(s8 *);                      /* extern */
 void BattleAnim_RunSandAttackHitEffect(Particle* arg0);
-M2C_UNK func_82161190(s8 *);                      /* extern */
-M2C_UNK func_82161358(s8 *);                      /* extern */
 void BattleAnim_CallbackOrphanDesc34ColorFadeDetach(Particle* arg0);
-M2C_UNK func_821615F8(s8 *);                      /* extern */
 void BattleAnim_CallbackAccelerateFadeParticle(Particle* arg0);
-M2C_UNK func_8216177C(s8 *);                      /* extern */
 void BattleAnim_RunPointyMoveHitSparkChild(Particle* arg0);
 void BattleAnim_SwiftBurstChild_InitParticle(Particle* arg0);
 void BattleAnim_SetupSharedScalePulseFallSetup(Particle* arg0);
 void BattleAnim_RunBlizzardHitEffect(Particle* arg0);
 void BattleAnim_RunThunderPunchHitEffect(Particle* arg0);
 void BattleAnim_RunFirePunchUseEffect1(Particle* arg0);
-M2C_UNK func_821635E4(s8 *);                      /* extern */
 void BattleAnim_FirePunchParticleUpdate(Particle* arg0);
-M2C_UNK func_82163884(s8 *);                      /* extern */
 void BattleAnim_CallbackStart73Desc15ColorImpulseFade(Particle* arg0);
-M2C_UNK func_82163C28(s8 *);                      /* extern */
 void BattleAnim_AcidArmorParticleUpdateB(Particle* arg0);
 void BattleAnim_AcidArmorParticleUpdateA(s8 *arg0);
 
@@ -3524,10 +3360,8 @@ void BattleAnim_SetupQiChargeChild(Particle* arg0);
 void BattleAnim_SolarbeamMimicBurstEmitter(Particle* arg0);
 void BattleAnim_RunAcidArmorUseEffect2(Particle* arg0);
 void BattleAnim_InitSharedVerticalFadeParticle(Particle* arg0);
-M2C_UNK func_82164B9C(s8 *);                      /* extern */
 void BattleAnim_RunSplashOfWater(Particle* arg0);
 void BattleAnim_RunBarrageUseEffect2(Particle* arg0);
-M2C_UNK func_82165100(s8 *);                      /* extern */
 void BattleAnim_CallbackDescriptor50BurstChild(Particle* arg0);
 void BattleAnim_CallbackDesc50BurstEmitter_InitParticle(Particle* arg0);
 void BattleAnim_CallbackDescriptor50BurstEmitter(Particle* arg0);
@@ -3535,7 +3369,6 @@ void BattleAnim_CallbackVerticalFadeBurstChild(Particle* arg0);
 void BattleAnim_RunSolarBeamUseEffect(Particle* arg0);
 void BattleAnim_RunQiChargeChild(Particle* arg0);
 void BattleAnim_SetupQiCharge(Particle* arg0);
-void func_82165854(Particle* arg0);
 void BattleAnim_CallbackDesc26BurstChild_InitParticle(Particle* arg0);
 
 // anim_contact_effects_3.c
@@ -3545,9 +3378,6 @@ void BattleAnim_CallbackDescriptor26BurstEmitter(Particle* arg0);
 void BattleAnim_SetupUnusedGrowingSparkVariant(Particle* arg0);
 
 // anim_hit_sparks.c
-M2C_UNK func_82166B34();                            /* extern */
-M2C_UNK func_82168504();                            /* extern */
-M2C_UNK func_82168844(M2C_UNK);                     /* extern */
 void BattleAnim_RunStrongContactMoveHitSpark(void);
 void BattleAnim_InitializeUniqueSharedHitSpark(void);
 void BattleAnim_InitializeLowKickHit(void);
@@ -4030,7 +3860,7 @@ s32 BattleScene_HandlePlayerMoveSelectionLocked(s8 *active_pokemon, M2C_UNK unus
 void Battle_DrawSpectatorModeBackgroundPanel(); // the caller passes three unused arguments
 void BattleScene_PhaseSendOut(CameraNode* arg0);
 void BattleScene_StartPresentationForMode(CameraNode* arg0, UNUSED s32 arg1, UNUSED s32 arg2);
-s32 BattleAnim_DispatchPresentation(u32 arg0, s32 arg1);
+s32 BattleAnim_DispatchPresentation(u32 arg0, CameraNode* camera);
 void BattleAnim_GetOwnerSizeRatio(ActivePokemon* active_pokemon);
 s32 BattleCamera_StepPathLateEase(CameraNode* camera, ActivePokemon* active_pokemon);
 void BattleCamera_StepFeaturedPokemonPath(Particle* camera);

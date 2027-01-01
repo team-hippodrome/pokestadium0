@@ -63,12 +63,10 @@ void BattleScene_SelectActiveController(ActivePokemon* arg0) {
     ptr->controller = &gControllers[arg0->side->teamMember[arg0->state.menuTeamMemberIndex]->controllerPort];
 }
 
-s32 func_82107A5C(void);
-void func_8210C738(ActivePokemon* arg0, ActivePokemonState* arg1, Controller* arg2);
 
 /**
  * While the command menu option is 3, waits for L on the Pokemon's controller (unless the
- * other side's state byte is 16): then runs func_8210C738 for command 2, resets the option
+ * other side's state byte is 16): then runs BattleScene_SelectActiveController for command 2, resets the option
  * and returns 0. Until then adds 0x38E to the action timer and returns 1.
  * @unverified Name guessed from the code.
  */
@@ -81,7 +79,7 @@ s32 BattleMenu_WaitForLAfterCommit(ActivePokemon* active_pokemon) {
     if (state->selectedCommandOption == 3) {
         if ((controller->buttonPressed & 0x20) && (other->faintState != 0x10)) {
             if (state->selectedCommand == 2) {
-                func_8210C738(active_pokemon, other, controller);
+                BattleScene_SelectActiveController(active_pokemon);
             }
             state->selectedCommandOption = 0;
             BattleAnim_PlaySoundEffect3();
@@ -281,7 +279,7 @@ void ActivePokemon_ClearCaption();
  *
  * What the fields and the callees mean is not established (rec[6] and rec[8]
  * look like button/state bit masks but that is a guess from the masks only).
- * Matching notes: func_82134D40 must be declared `void` (the result is unused;
+ * Matching notes: BattleAnim_PlaySoundEffect1 must be declared `void` (the result is unused;
  * an `M2C_UNK` return changes register allocation), and the unused `pad` local,
  * declared after `temp_v1`, moves the spill slot of `temp_v0` to sp+0x18.
  */
@@ -1162,8 +1160,8 @@ extern s32 D_82199F18[];
  * Ditto and Jynx): ran for both sides on the demo's first turn, returning 0 for side 0 and 1 for
  * side 1. It did not run in the 165-move or Metronome Free Battle sweeps.
  */
-void BattleDemo_PlayScriptedInput() {
-    s32 i = func_82107A5C();
+void BattleDemo_PlayScriptedInput(ActivePokemon* active_pokemon) {
+    s32 i = BattleScene_GetParticipantSideIndex(active_pokemon);
     Controller* c = &D_82199EC8[i];
 
     c->buttonPressed = 0;
@@ -1178,7 +1176,7 @@ void BattleDemo_PlayScriptedInput() {
     }
 }
 
-void BattleDemo_PlayScriptedInput();
+void BattleDemo_PlayScriptedInput(ActivePokemon*);
 /**
  * Runs the scripted input, then locks move selection when a volatile or trapping
  * state forces the move.
@@ -1191,7 +1189,7 @@ void Battle_PrepareTurnInput(ActivePokemon* arg0, ActivePokemon* arg1) {
     BattleMonRuntime* temp_v0 = &arg0->state.runtime;
     BattleMonRuntime* temp_v1 = &arg1->state.runtime;
 
-    BattleDemo_PlayScriptedInput(arg0, arg1);
+    BattleDemo_PlayScriptedInput(arg0);
     if (!(temp_v0->volatileStatusFlags & 0x60)) {
         temp_v0->immobilizedReason &= ~8;
         temp_v1->immobilizedReason &= ~8;
@@ -1291,7 +1289,7 @@ void Battle_InitParticipantRuntime(ActivePokemon* arg0, s32 arg1, s32 arg2) {
  *
  * Resets the battle-scene state for both sides:
  *   - runs Battle_InitParticipantRuntime on the active-Pokemon pointers stored at sActivePokemon
- *     and D_82199DE4, passing (0, 1) for the first and (1, 0) for the second
+ *     and sActivePokemon[1], passing (0, 1) for the first and (1, 0) for the second
  *     (Battle_InitParticipantRuntime ignores those two arguments);
  *   - calls Battle_ResetTransientRuntimeState(0, 1) and Battle_ResetTransientRuntimeState(1, 0);
  *   - clears the first two words of D_82199F10 and of D_82199F18;
@@ -1303,7 +1301,6 @@ void Battle_InitParticipantRuntime(ActivePokemon* arg0, s32 arg1, s32 arg2) {
  * sActivePokemon is declared as s8 elsewhere in this file, so the pointer it holds
  * is read through a cast.
  */
-extern ActivePokemon* D_82199DE4;
 extern s32 D_82199F10[];
 extern s32 D_82199F18[];
 extern s16 D_8219A4F0[];
@@ -1317,7 +1314,7 @@ void Battle_ResetTransientRuntimeState(s32 arg0, s32 arg1);
  */
 void Battle_InitBothParticipants(void) {
     Battle_InitParticipantRuntime(*(ActivePokemon**)&sActivePokemon, 0, 1);
-    Battle_InitParticipantRuntime(D_82199DE4, 1, 0);
+    Battle_InitParticipantRuntime(sActivePokemon[1], 1, 0);
     Battle_ResetTransientRuntimeState(0, 1);
     Battle_ResetTransientRuntimeState(1, 0);
     D_82199F10[0] = 0;

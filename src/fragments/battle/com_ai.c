@@ -78,15 +78,14 @@ s32 BattleAi_RandomPercent(void) {
     return (u8)((D_821CF2B0 ^ D_821CF2B4) % 100);
 }
 
-s32 func_80053A80();                                /* extern */
 
 /**
- * Advances BattleAi_RandomPercent 0..31 times, using bits 4..8 of func_80053A80.
+ * Advances BattleAi_RandomPercent 0..31 times, using bits 4..8 of osGetCount.
  */
 void BattleAi_StirRandom(void) {
     u32 var_s0;
 
-    var_s0 = (u32) (func_80053A80() & 0x1F0) >> 4;
+    var_s0 = (u32) (osGetCount() & 0x1F0) >> 4;
     if (var_s0 != 0) {
         do {
             BattleAi_RandomPercent();

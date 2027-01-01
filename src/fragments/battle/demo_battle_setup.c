@@ -1,7 +1,10 @@
 #include "moves.h"
 /* Stadium Zero fragment012_17ED00. */
 
+// FAKE: DemoBattle_Update only matches when StageFade_Start returns void, so the header's s32 prototype is set aside here.
+#define StageFade_Start StageFade_Start_s32
 #include "battle.h"
+#undef StageFade_Start
 #include "m2c_macros.h"
 
 /**
@@ -64,8 +67,6 @@ void DemoBattle_Setup(void) {
 }
 
 void Battle_ClearAllMessageQueues(void);
-extern s8 D_82199FCC;
-extern s8 D_82199FCD;
 /**
  * Sets up the demo move for the selected side: both sides get 900 HP, the move state is
  * reset, and the move picks the demo effect (String Shot, Harden/Minimize/Splash, Sing and
@@ -88,8 +89,8 @@ void DemoBattle_SetupDemoMove(void) {
     self += 0x7C6;
     DemoBattle_CopyHpToFirstMember(((s8**)&sActivePokemon)[(idx == 0) * 0]); // FAKE: keeps idx == 0 live
     DemoBattle_CopyHpToFirstMember(((s8**)&sActivePokemon)[1]);
-    D_82199FCC = 1;
-    D_82199FCD = 1;
+    sConfused = 1;
+    sStatCanBeChangedFurther = 1;
     sBattleScene.scene->hitReactionKind = 0;
     sBattleScene.scene->moveEffectKind = 0;
     M2C_FIELD(self, u16*, 0x12) = 0xFFFF;
@@ -225,9 +226,7 @@ typedef struct Step82133B6C {
     /* 0x0C */ char unk0C[2];
 } Step82133B6C; // size = 0xE
 extern Step82133B6C D_8218B5D0[];
-extern s8* D_82199DE4;
-void func_80005B98(s32); // StageFade_Start; declared void here because the s32 prototype changes register allocation
-void func_80006998(s32);
+void StageFade_Start(s32); // FAKE: really returns s32, see the top of the file
 f32 Math_StepToF(f32, f32, f32, f32);
 void GeoCamera_SetViewport(void*, s16, s16, s16, s16);
 void Battle_LoadOwnerModelForSwitchIn(ActivePokemon* active_pokemon);
@@ -299,8 +298,8 @@ void DemoBattle_Update(void) {
                 }
             }
             if (D_82199ED0[0][0] & 0x4000) {
-                func_80006998(0);
-                func_80005B98(0x14);
+                StageContext_SetClearColor(0);
+                StageFade_Start(0x14);
                 D_8219A4F0.timer = 0;
                 D_8219A4F0.flags &= ~8;
                 D_8219A4F0.flags |= 0x10;
@@ -334,7 +333,7 @@ void DemoBattle_Update(void) {
                     ((ActivePokemon*)((s8**)&sActivePokemon)[1])->side->modelFlags &= ~0x90;
                     Battle_LoadOwnerModelForSwitchIn(((s8**)&sActivePokemon)[1]);
                     D_8219A4F0.flags &= ~4;
-                    func_80005B98(0x18);
+                    StageFade_Start(0x18);
                     D_82199F10[0] = 0;
                     D_82199F18[0] = 0;
                     D_8219A4F0.flags = D_82199F18[1] = D_82199F10[1] = 0;
@@ -345,7 +344,7 @@ void DemoBattle_Update(void) {
                     BattleScene_SetCameraModeAndStep(9, 0x32);
                     sBattleScene.scene->bRollShotIndex = 0;
                     DemoBattle_ClearStatus(((ActivePokemon**)&sActivePokemon)[0]);
-                    DemoBattle_ClearStatus((ActivePokemon*)D_82199DE4);
+                    DemoBattle_ClearStatus(sActivePokemon[1]);
                 }
             }
             if (D_82199ED0[0][0] & 0x8000) {
