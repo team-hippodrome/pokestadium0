@@ -199,7 +199,6 @@ void Tournament_SaveContinueData(void) {
     Save_CommitTypedRecord(0x15, 0);
 }
 
-M2C_UNK func_80058410();
 extern SaveContinueSession gContinueSession;
 
 /**
@@ -213,7 +212,7 @@ void Session_RestoreContinueSession(void) {
     gSessionContext.ruleCategory = (u8) gContinueSession.mode;
     gSessionContext.modeSelection = (u8) gContinueSession.modeSelection;
     gSessionContext.roundOrDemoId = (u8) gContinueSession.round;
-    func_80058410(gContinueSession.opponentHistory, gSessionContext.opponentHistory, 8, &gContinueSession);
+    bcopy(gContinueSession.opponentHistory, gSessionContext.opponentHistory, 8);
 }
 
 typedef struct { u8 b[3]; } Unk3Bytes;
@@ -251,7 +250,7 @@ void Session_InitContinueTrainer(s32 is_gb_team)
   st->rosterInfo[0].unk_000 = 0;
   st->rosterInfo[0].numberOfPokemonCanBePicked = st->trainerSlots[0].numberOfPokemonBrought;
   st->rosterInfo[0].trainerIndex = 0;
-  func_80058410(st->trainerSlots[0].pokemonPicked, st->rosterInfo[0].battleMon, 0x1E0);
+  bcopy(st->trainerSlots[0].pokemonPicked, st->rosterInfo[0].battleMon, 0x1E0);
   *((Unk11Bytes *) st->rosterInfo[0].title) = *((Unk11Bytes *) (&D_8007B7C4));
   HAL_Strcpy(st->rosterInfo[0].fullName, st->trainerSlots[0].trainerName);
   BattleSide_InitSingleTrainer(&st->battleSides[0], &st->trainerSlots[0]);
@@ -259,7 +258,6 @@ void Session_InitContinueTrainer(s32 is_gb_team)
 
 s8 Save_ReadContinueData(M2C_UNK *, s8 *, M2C_UNK *);       /* extern */
 void Session_InitContinueTrainer(s32);                          /* extern */
-s32 func_80057910(s8 *, M2C_UNK *, M2C_UNK);        /* extern */
 
 /**
  * Loads the continue record. A rental team is always accepted; a GB team only if the cartridge's
@@ -286,7 +284,7 @@ s32 Tournament_LoadContinueData(void) {
             gSessionContext.teamGbPort = 0xFF;
             Session_LoadPortSnapshot(-1);
             ret = 1;
-        } else if ((gActiveGbPort >= 0) && (gActiveGbPort < 4) && (GbSave_CopyPortSnapshot(gActiveGbPort, &gSessionGbSnapshot) != 0) && (func_80057910(buf, &gSessionGbSnapshot, 0x162) == 0)) {
+        } else if ((gActiveGbPort >= 0) && (gActiveGbPort < 4) && (GbSave_CopyPortSnapshot(gActiveGbPort, &gSessionGbSnapshot) != 0) && (bcmp(buf, &gSessionGbSnapshot, 0x162) == 0)) {
             Session_InitContinueTrainer(buf[0]);
             gSessionContext.sessionFlags = (u8) (gSessionContext.sessionFlags | 1);
             gSessionContext.teamGbPort = (s8) gActiveGbPort;
@@ -414,8 +412,6 @@ s32 Font_Init(s32 load_size, s32 side);            /* extern */
 s32 GbSave_PollCartRemoval(s32);                             /* extern */
 void Save_DrawGbReportErrorScreen(s32);
 void Save_DrawReportingScreen(void);
-extern M2C_UNK D_002E0BE0;
-extern M2C_UNK D_002E2B90;
 extern M2C_UNK D_01000000;
 
 /**
@@ -431,7 +427,7 @@ void Save_RunGbReportErrorScreen(s32 arg0) {
     var_s0 = 2;
     MainPool_PushState(0x47424552);
     Font_Init(0x18, 0);
-    Asset_LoadToSegment((u32) ((s32) &D_01000000 & 0x0F000000) >> 0x18, &D_002E0BE0, &D_002E2B90, 0);
+    Asset_LoadToSegment((u32) ((s32) &D_01000000 & 0x0F000000) >> 0x18, &common_menu1_ui_ROM_START, &common_menu1_ui_ROM_END, 0);
     StageLoader_UpdateSegments();
     do {
         temp_v0 = GbSave_PollCartRemoval(arg0);
@@ -473,7 +469,6 @@ void State_Boot(void) {
 }
 
 extern M2C_UNK D_81200000;
-extern M2C_UNK D_0015E220;
 extern s32 D_800AF988;
 
 /**
@@ -482,7 +477,7 @@ extern s32 D_800AF988;
  * Seen in play (2026-11-14): runs while ポケモンスタジアム (Pokémon Stadium) / PUSH START is on screen, after the opening.
  */
 void State_TitleScreen(void) {
-    gNextGameState = Fragment_LoadAndCall(((u32) ((s32) &D_81200000 & 0x0FF00000) >> 0x14) - 0x10, &D_0015E220, &D_0015F390, 0, 0);
+    gNextGameState = Fragment_LoadAndCall(((u32) ((s32) &D_81200000 & 0x0FF00000) >> 0x14) - 0x10, &fragment31_relocs_ROM_END, &D_0015F390, 0, 0);
     gSessionContext.modeSelection = 0;
     gSessionContext.transitionFlags = 0;
     switch (gNextGameState) {

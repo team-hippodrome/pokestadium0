@@ -258,6 +258,5 @@ void Game_ShutdownAndLoadFragment(s32 arg0, s32 arg1);
 void Game_ResetStorageDevice(void);
 void ImageGrid_Clear(void);
 void BezierPath_InitEased(s8* arg0, s32 arg1);
-M2C_UNK func_80025BE4(s32);                         /* extern */
 
 #endif // GAME_STATE_H

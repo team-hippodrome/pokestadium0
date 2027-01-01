@@ -83,7 +83,6 @@ void Save_WriteFooter(u8* arg0, s32 arg1, s32 arg2) {
     }
 }
 
-M2C_UNK func_80058410(s32, s32, s32);
 M2C_UNK Sram_TransferChunked(s32, M2C_UNK, M2C_UNK, M2C_UNK);
 extern s32 gSaveBuffer;
 #define gSaveSram (*(SaveSram**)&gSaveBuffer)
@@ -94,7 +93,7 @@ extern s32 gSaveBuffer;
 void Save_CopyRecordAndWrite(s32 arg0, s32 arg1, s32 arg2) {
     s32 sp1C = arg1 - gSaveBuffer;
 
-    func_80058410(arg0, arg1, arg2);
+    bcopy(arg0, arg1, arg2);
     Sram_TransferChunked(arg1, sp1C, arg2, 1);
 }
 
@@ -117,7 +116,7 @@ void Save_CommitRecord(arg0, arg1)
         offset = arg0 - gSaveBuffer;
         *(s16*)arg0 = flags & 0xFFFD;
         Save_WriteFooter((u8*)arg0, arg1, 1);
-        func_80058410(arg0, arg0 + arg1, arg1);
+        bcopy(arg0, arg0 + arg1, arg1);
         Sram_TransferChunked(arg0, offset, arg1 * 2, 1);
     }
 }
@@ -139,33 +138,28 @@ void Save_InvalidateRecord(arg0, arg1)
     if (*(s16*)arg0 & 2) {
         offset = arg0 - gSaveBuffer;
         Save_WriteFooter((u8*)arg0, arg1, 0);
-        func_80058410(arg0, arg0 + arg1, arg1);
+        bcopy(arg0, arg0 + arg1, arg1);
         Sram_TransferChunked(arg0, offset, arg1 * 2, 1);
     }
 }
 
-M2C_UNK func_80058410(s32, s32, s32);               /**
+/**
  * Copies a save record's backup copy (at arg0 + arg1) back over the primary copy, undoing unsaved edits.
  * @unverified Read from the code.
  */
 void Save_RevertRecordFromBackup(s32 arg0, s32 arg1) {
-    func_80058410(arg0 + arg1, arg0, arg1);
+    bcopy(arg0 + arg1, arg0, arg1);
 }
 
 
-M2C_UNK func_8004FD20();                            /**
+/**
  * Zeroes a save record (bzero with the caller's a0/a1 still in place) and marks it dirty.
  * The size argument passed by Save_ClearTypedRecord is used only through that register.
  * Seen in play (2026-11-12, docs/annotation/n64-save-format.md): つづきのデータをけす (Erase continue data) wrote the continue record back as zeroes with a valid footer.
  */
-void Save_ClearRecord(arg0)
-    s16* arg0;
-{
-  if (1) // FAKE: if (1) wrapper
-  {
-    func_8004FD20();
+void Save_ClearRecord(s16* arg0, s32 arg1) {
+    bzero(arg0, arg1);
     *arg0 |= 2;
-  }
 }
 
 /**
@@ -242,7 +236,7 @@ void Save_OnBufferFreed(s32 arg0, s32 arg1) {
 }
 
 void Save_LoadTypedRecordWithRepair(s32, s32);
-M2C_UNK func_8004FD20(s32, M2C_UNK);                /**
+/**
  * Loads the 32 KiB SRAM image into a new 'BU64' block once (gSaveBufferLoaded) and validates or repairs every record.
  * Returns whether the image is loaded.
  * Seen in play (2026-11-12, docs/annotation/n64-save-format.md): the image sits at gSaveBuffer while menus are open; a blank SRAM is formatted on first boot.
@@ -257,7 +251,7 @@ s32 Save_LoadSram(void)
     if (temp_v0 != 0)
     {
       gSaveBufferLoaded = 1;
-      func_8004FD20(temp_v0, 0x8000);
+      bzero(temp_v0, 0x8000);
       Sram_TransferChunked(gSaveBuffer, 0, 0x8000, 0);
       for (i = 0; i < 16; i++)
       {
@@ -284,7 +278,6 @@ s32 Save_GetBuffer(void) {
     return gSaveBuffer;
 }
 
-M2C_UNK func_80058410(s32, s32, M2C_UNK);           /* extern */
 
 /**
  * Unpacks a 0x2D-byte Game Boy save record (box struct, nickname at +0x21, OT name at +0x27) into the BattleMon at arg0.
@@ -298,8 +291,8 @@ void BattleMon_FromGbSaveRecord(s32 arg0, s32 arg1) {
     Pokemon_RecalcStats(arg0);
     temp_a0 = (s32)((SaveMonRecord*)arg1)->otName;
     sp24 = temp_a0;
-    func_80058410(temp_a0, (s32)((BattleMon*)arg0)->gbOtNameHead, 3);
-    func_80058410((s32)&((SaveMonRecord*)arg1)->otName[3], (s32)((BattleMon*)arg0)->gbOtNameTail, 3);
+    bcopy(temp_a0, (s32)((BattleMon*)arg0)->gbOtNameHead, 3);
+    bcopy((s32)&((SaveMonRecord*)arg1)->otName[3], (s32)((BattleMon*)arg0)->gbOtNameTail, 3);
     Text_UntranscodeName((s32)((BattleMon*)arg0)->nickname, (s32)((SaveMonRecord*)arg1)->nickname);
     Text_UntranscodeName((s32)((BattleMon*)arg0)->otName, sp24);
 }
@@ -312,8 +305,8 @@ void BattleMon_ToGbSaveRecord(BattleMon* arg0, SaveMonRecord* arg1) {
     arg0->boxLevel = arg0->level;
     Pokemon_ToGbRecord(arg0, &arg1->mon);
     Text_TranscodeName((char*)arg1->nickname, (char*)arg0->nickname);
-    func_80058410((s32)arg0->gbOtNameHead, (s32)arg1->otName, 3);
-    func_80058410((s32)arg0->gbOtNameTail, (s32)&arg1->otName[3], 3);
+    bcopy((s32)arg0->gbOtNameHead, (s32)arg1->otName, 3);
+    bcopy((s32)arg0->gbOtNameTail, (s32)&arg1->otName[3], 3);
 }
 
 /**
