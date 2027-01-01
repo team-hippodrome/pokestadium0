@@ -94,7 +94,6 @@ extern u32 D_8118568C;
 extern s32 D_8118557C;
 void AudioLoad_InitSampleDmaBuffers(s32);
 void AudioSeq_ResetSequencePlayer(s32);
-s32 func_80058100(s32);
 void AudioLoad_LoadPermanentSamples(void);
 void AudioPlayback_InitNoteFreeList(void);
 void AudioPlayback_NoteInitAll(void);
@@ -1552,9 +1551,6 @@ typedef struct IoMesg8110DBA0 {
     /* 0x0C */ u32 devAddr;
     /* 0x10 */ u32 size;
 } IoMesg8110DBA0;
-s32 func_800593D0(void);
-s32 func_80051E60(void);
-void func_80056530(s32, IoMesg8110DBA0*, s32);
 /**
  * Starts a PI DMA for audio data that replies to the message queue `mq`; refuses (-1) while the audio
  * reset timer D_811859D4 is above 16 (OoT's resetTimer).
@@ -1571,10 +1567,10 @@ s32 AudioLoad_Dma(IoMesg8110DBA0* mb, s32 pri, s32 direction, u32 dev_addr, void
     }
     switch (kind) {
         case 2:
-            handle = func_800593D0();
+            handle = osCartRomInit();
             break;
         case 3:
-            handle = func_80051E60();
+            handle = osDriveRomInit();
             break;
         default:
             return 0;
@@ -1588,6 +1584,6 @@ s32 AudioLoad_Dma(IoMesg8110DBA0* mb, s32 pri, s32 direction, u32 dev_addr, void
     mb->devAddr = dev_addr;
     mb->size = size;
     M2C_FIELD(handle, s32*, 0x14) = 2;
-    func_80056530(handle, mb, direction);
+    osEPiStartDma(handle, mb, direction);
     return 0;
 }

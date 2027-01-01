@@ -9,7 +9,7 @@ s32 Deck_Open(s32, s32, s32, s32);
 s32 Deck_ReadEntries(void*, s32, s32);
 void Deck_CloseAndFlush(s32);
 void Pokemon_PrepareBattleMon(u8*);
-extern u8 D_80065D00[];
+extern u8 gSpeciesData[];
 
 s32 FreeBattle_ReadTeam(s32 arg0, s32 arg1, s32 arg2, TeamMonSlot* entry);
 
@@ -38,7 +38,6 @@ typedef struct Entry8006A9D4 {
 extern Entry8006A9D4 D_8006A9D4[];
 extern u8 D_800734A8[];
 extern char D_82009B90[];
-u32 func_800566BC(const char*);
 
 void FreeBattle_DrawMoveName(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 
@@ -50,19 +49,16 @@ M2C_UNK Audio_PlaySystemSound(M2C_UNK);
 
 s32 FreeBattle_UpdateRentalConfirmChoice(s8* arg0);
 
-typedef struct Color82001CCC {
-    u8 c[4];
-} Color82001CCC;
 extern Gfx D_80060270[];
-void func_80029028(s32, s32, s32, s32, Color82001CCC);
-void FreeBattle_DrawRowBorders(s32 arg0, s32 arg1, Color82001CCC arg2);
+void Trade_DrawSolidFillRect(s32, s32, s32, s32, Color_RGBA8);
+void FreeBattle_DrawRowBorders(s32 arg0, s32 arg1, Color_RGBA8 arg2);
 
 M2C_UNK FreeBattle_EnterEntryScreenState();                            /* extern */
 
 void FreeBattle_SetEntryScreenState(s8 *arg0, s32 arg1, s32 arg2);
 
-extern Color82001CCC D_82008F5C;
-extern Color82001CCC D_82008F58;
+extern Color_RGBA8 D_82008F5C;
+extern Color_RGBA8 D_82008F58;
 void FreeBattle_DrawTeamWindowPanels(s8* arg0);
 
 void FreeBattle_DrawRentalTeamPanels(s8* arg0);
@@ -81,7 +77,6 @@ extern s32 sFreeBattleScreen;
 extern s32 sSummaryGbPort;
 extern M2C_UNK sSummaryGbPortData;
 s32 GbSave_GetActivePort(void);
-void func_80027FF8(void*, s32);
 s32 Util_Malloc(s32);
 void FreeBattle_InitBattleModeScreen(s32);
 void FreeBattle_CreateScreen(void);
@@ -117,8 +112,6 @@ void FreeBattle_LoadArchiveFiles(void);
 
 s32 Font_Init(s32 load_size, s32 side);
 s8 *PokeIcon_AllocFramebuffers(s32 arg0);
-u16* func_80018F2C(s32, s32, s32, s32, s32, s32, s32, s32);
-s32 func_80017FDC(s32, s32, s32, s32);
 s32 BinArchive_Open(u8*, u8*, s32, s32);
 void PokeIcon_OpenModelArchives(void);
 void Fragment_Load(s32, u8*, u8*);
@@ -126,19 +119,17 @@ void Asset_LoadToSegment(s32, u8*, u8*, s32);
 s32 Memmap_GetSegmentVaddr(u8*);
 void FreeBattle_RestoreMenuState(s32);
 s32 StageFade_Start(s32);
-void func_80006828(s32, void*);
 void Audio_PlayMusicIfChanged(s32);
-void func_80006998(s32);
 void Audio_StopMusic(s32);
 void StageLoader_WaitForRetrace(void);
 void StageLoader_UpdateSegments(void);
 s32 FreeBattle_UpdateFade(s32);
-extern u8 D_81000000[];
-extern u8 D_0015B1A0[];
-extern u8 D_0015E220[];
+extern u8 fragment31_TEXT_START[];
+extern u8 fragment31_ROM_START[];
+extern u8 fragment31_relocs_ROM_END[];
 extern u8 D_01000000[];
-extern u8 D_002E0BE0[];
-extern u8 D_002E2B90[];
+extern u8 common_menu1_ui_ROM_START[];
+extern u8 common_menu1_ui_ROM_END[];
 extern u8 D_0A000000[];
 extern u8 D_0A000C80[];
 extern u8 D_0A0016D0[];
@@ -164,7 +155,6 @@ M2C_UNK FreeBattle_RunSetupScreen(void);
 
 M2C_UNK MainPool_PushState(M2C_UNK);                     /* extern */
 M2C_UNK MainPool_PopState(M2C_UNK);                     /* extern */
-M2C_UNK func_80025BA0(s32, M2C_UNK *, M2C_UNK *, M2C_UNK, s32); /* extern */
 M2C_UNK FreeBattle_RunSetupScreen();                            /* extern */
 M2C_UNK FreeBattle_SetupGbCartVersus();                            /* extern */
 extern s8 D_00235D70;
@@ -219,7 +209,6 @@ void FreeBattle_DrawMenuRow(s32 x, s32 y, char* text, s32 index, s32 flags, s32*
  * the frame size.
  */
 void Window_SetRect(void* arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4);
-M2C_UNK func_80027804(void*, s32, s32, s32);         /* extern */
 M2C_UNK Menu_Init(void*, void*, void*, void (*)(s32, s32, char *, s32, s32, s32 *), s32, s32); /* extern */
 /**
  * Sets up a titled menu window with item and description tables.
@@ -231,20 +220,19 @@ void FreeBattle_InitMenuWindow(MenuWindow* window, s32 x, s32 y, s32 width, s32 
     window->window.animTimer = 0;
     window->window.frame.style = 0x801;
     window->window.title = title;
-    func_80027804(&window->itemList, items, item_count, item_count);
+    PointerList_Initialize(&window->itemList, items, item_count, item_count);
     Menu_Init(&window->menu, &window->itemList, window->itemFlags, FreeBattle_DrawMenuRow, width - 12, 0x20);
     window->menu.options = (s32) (window->menu.options | 0x10000);
     window->descriptions = descriptions;
     window->descriptionLines = description_lines;
 }
 
-s32 func_8002AE6C();
 void Menu_DrawItems(void*, s32, s32, s32, s8 *);
 extern Color_RGBA8 D_82009104;
 extern Color_RGBA8 D_82009108;
 
 /**
- * Draws the window while func_8002AE6C() is zero: the list panel (rows * 32 + 8 high), the
+ * Draws the window while Window_UpdateAndDrawFrame is zero: the list panel (rows * 32 + 8 high), the
  * description box (descriptionLines * 0x1C high), the menu rows via Menu_DrawItems (flags
  * flags | 0xFFED, row width passed by pointer in sp38) and descriptions[menu.cursor] in the
  * color from D_800734A8.
@@ -256,11 +244,11 @@ void FreeBattle_DrawMenuWindow(MenuWindow* window, s32 flags) {
     s32 sp38;
     s32 temp_s1;
 
-    if (func_8002AE6C() == 0) {
+    if (Window_UpdateAndDrawFrame(&window->window) == 0) {
         temp_s1 = (window->menu.items->count << 5) + 8;
         Ui_DrawTexturedDivider(window->window.frame.x, window->window.frame.y + temp_s1 + 5, window->window.frame.width, &D_8007356C);
         gSPDisplayList(gDisplayListHead++, D_80060270);
-        func_80029028(window->window.frame.x + 6, window->window.frame.y + 6, window->window.frame.width - 12, temp_s1, *(Color82001CCC*)&D_82009100);
+        Trade_DrawSolidFillRect(window->window.frame.x + 6, window->window.frame.y + 6, window->window.frame.width - 12, temp_s1, *(Color_RGBA8*)&D_82009100);
         Ui_FillRectPrimEnvColor(window->window.frame.x + 6, window->window.frame.y + temp_s1 + 12, window->window.frame.width - 12, window->descriptionLines * 28, D_82009104, D_82009108);
         sp38 = window->window.frame.width - 12;
         Menu_DrawItems(&window->menu, window->window.frame.x + 6, window->window.frame.y + 10, flags | 0xFFED, (s8*)&sp38);
@@ -273,13 +261,12 @@ void FreeBattle_DrawMenuWindow(MenuWindow* window, s32 flags) {
     }
 }
 
-extern s32 D_800603C0;
 
 /**
  * FreeBattle_UpdateMenuWindow
  *
  * Returns 0 immediately unless the word at window + 0x28 is 1 or 2. Otherwise,
- * if Menu_UpdateCursor(window + 0x2C, window) returns 0, it reads Ui_GetSelectionDirection(D_800603C0):
+ * if Menu_UpdateCursor(window + 0x2C, window) returns 0, it reads Ui_GetSelectionDirection(gPlayer1Controller):
  * -1 calls Audio_PlaySystemSound(3) and returns -1; 1 calls Audio_PlaySystemSound(2) and
  * returns the word at window + 0x34 plus 1; any other value returns 0.
  * (FreeBattle_UpdatePopupMenu is the same pattern without the mode check.)
@@ -294,7 +281,7 @@ s32 FreeBattle_UpdateMenuWindow(MenuWindow* window) {
         return 0;
     }
     if (Menu_UpdateCursor(&window->menu, window) == 0) {
-        tmp = Ui_GetSelectionDirection(D_800603C0);
+        tmp = Ui_GetSelectionDirection(gPlayer1Controller);
         if (tmp == -1) {
             Audio_PlaySystemSound(3);
             result = -1;
@@ -338,12 +325,12 @@ void FreeBattle_InitPopupMenu(MenuWindow* window, s32 x, s32 y, List820061F0 *it
     s32 h;
 
     for (i = 0; i < items->count; i++) {
-        w = func_800566BC(items->items[i]) >> 1;
+        w = strlen(items->items[i]) >> 1;
         if (max < w) {
             max = w;
         }
     }
-    func_80027804(&window->itemList, (s32)items->items, items->count, items->count);
+    PointerList_Initialize(&window->itemList, (s32)items->items, items->count, items->count);
     h = max * 24 + 24;
     Menu_Init(&window->menu, &window->itemList, item_flags, (void (*)(s32, s32, char *, s32, s32, s32 *))FreeBattle_DrawPopupRow, h, 36);
     window->menu.options |= 0x10000;
@@ -356,7 +343,6 @@ void FreeBattle_InitPopupMenu(MenuWindow* window, s32 x, s32 y, List820061F0 *it
     window->window.frame.color = color;
 }
 
-s32 func_8002AE6C();                                /* extern */
 void Menu_DrawItems(void*, s32, s32, s32, s8 *);  /* extern */
 // FAKE: permuter output (the new_var temp and the no-op test).
 /**
@@ -366,7 +352,7 @@ void Menu_DrawItems(void*, s32, s32, s32, s8 *);  /* extern */
 void FreeBattle_DrawPopupMenu(MenuWindow* window, s32 flags)
 {
   Menu *new_var; // FAKE: permuter temp
-  if (func_8002AE6C() == 0)
+  if (Window_UpdateAndDrawFrame(&window->window) == 0)
   {
     if (window && window)
     {
@@ -377,7 +363,6 @@ void FreeBattle_DrawPopupMenu(MenuWindow* window, s32 flags)
 
 s32 Ui_GetSelectionDirection(s32);
 M2C_UNK Audio_PlaySystemSound(M2C_UNK);
-extern s32 D_800603C0;
 /**
  * Moves a popup menu's cursor. Returns -1 on cancel, the 1-based row on confirm.
  * Seen in play: runs while the rules list is open; D-Down moves the highlight down the rules.
@@ -387,7 +372,7 @@ s32 FreeBattle_UpdatePopupMenu(MenuWindow* window) {
     s32 dir;
 
     if (Menu_UpdateCursor(&window->menu) == 0) {
-        dir = Ui_GetSelectionDirection(D_800603C0);
+        dir = Ui_GetSelectionDirection(gPlayer1Controller);
         if (dir == -1) {
             Audio_PlaySystemSound(3);
             sp1C = -1;
@@ -499,7 +484,7 @@ void FreeBattle_InitOpponentSelect(FreeBattleOpponentWindow* window, s32 x, s32 
     window->window.frame.style = 0x801;
     window->window.title = (char*)&D_82009F70;
     sp2C = (s8*)&window->itemList;
-    func_80027804(sp2C, (s32)&D_8200917C, 4, 4);
+    PointerList_Initialize(sp2C, (s32)&D_8200917C, 4, 4);
     sp28 = (s8*)&window->menu;
     Menu_Init(sp28, sp2C, window->itemFlags, (void (*)(s32, s32, char *, s32, s32, s32 *))FreeBattle_DrawOpponentOption, 76, 28);
     window->menu.options = (s32) (window->menu.options | 0x10000);
@@ -527,8 +512,8 @@ extern u8 D_8200910C[];
 extern char D_82009F84[];
 
 /**
- * Draws the window while func_8002AE6C() is zero: a frame via Ui_DrawTexturedDivider (at y + 0x92),
- * a filled bar via func_80029028 (color D_82009100, height 0x70), the picture D_8200910C via
+ * Draws the window while Window_UpdateAndDrawFrame is zero: a frame via Ui_DrawTexturedDivider (at y + 0x92),
+ * a filled bar via Trade_DrawSolidFillRect (color D_82009100, height 0x70), the picture D_8200910C via
  * Ui_DrawImageInStrips, the text D_82009F84 in the color from D_800734A8, the menu via
  * Menu_DrawItems, and finally FreeBattle_DrawControllerPanel with controllerMask, unk_70, 1 and a
  * value chosen from menu.cursor (0 -> 2, 1 -> 4, 2 -> 8, otherwise 0).
@@ -541,10 +526,10 @@ void FreeBattle_DrawOpponentSelect(FreeBattleOpponentWindow* window) {
     s32 sp2C;
 
     sp2C = 0;
-    if (func_8002AE6C() == 0) {
+    if (Window_UpdateAndDrawFrame(&window->window) == 0) {
         Ui_DrawTexturedDivider(window->window.frame.x, window->window.frame.y + 146, window->window.frame.width, &D_8007356C);
         gSPDisplayList(gDisplayListHead++, D_80060270);
-        func_80029028(window->window.frame.x + 6, window->window.frame.y + 153, window->window.frame.width - 12, 112, *(Color82001CCC*)&D_82009100);
+        Trade_DrawSolidFillRect(window->window.frame.x + 6, window->window.frame.y + 153, window->window.frame.width - 12, 112, *(Color_RGBA8*)&D_82009100);
         Ui_DrawImageInStrips(D_8200910C, window->window.frame.x + 169, window->window.frame.y + 193);
         Font_BeginTranslucentTextRendering();
         Gfx_SetEnvColor(D_800734A8[0], D_800734A8[1], D_800734A8[2], D_800734A8[3]);
@@ -571,7 +556,7 @@ void FreeBattle_DrawOpponentSelect(FreeBattleOpponentWindow* window) {
  * Variant of FreeBattle_UpdateBattleModeWindow whose sub-object is at window + 0x38. Returns 0
  * immediately unless the word at window + 0x28 is 1 or 2. Otherwise, if
  * Menu_UpdateCursorSkipDisabled(window + 0x38, window) returns 0, it reads
- * Ui_GetSelectionDirection(D_800603C0): -1 calls Audio_PlaySystemSound(3) and returns -1; 1 calls
+ * Ui_GetSelectionDirection(gPlayer1Controller): -1 calls Audio_PlaySystemSound(3) and returns -1; 1 calls
  * Audio_PlaySystemSound(2), returns 1 and maps the word at window + 0x40 (0..3) to the
  * value 2..5 stored in the word at window + 0x64. Any other value returns 0.
  * Seen in play: runs while 「あいてをせんたく」 is open.
@@ -585,7 +570,7 @@ s32 FreeBattle_UpdateOpponentSelect(FreeBattleOpponentWindow* window) {
         return 0;
     }
     if (Menu_UpdateCursorSkipDisabled(&window->menu, window) == 0) {
-        tmp = Ui_GetSelectionDirection(D_800603C0);
+        tmp = Ui_GetSelectionDirection(gPlayer1Controller);
         if (tmp == -1) {
             Audio_PlaySystemSound(3);
             result = -1;
@@ -698,12 +683,12 @@ void FreeBattle_InitTagOpponentSelect(FreeBattleTeamOpponentWindow* window, s32 
     window->window.frame.style = 0x801;
     window->window.title = &D_82009FCC;
     sp2C = &window->sideItemList;
-    func_80027804(sp2C, (s32)&D_82009190, 4, 4);
+    PointerList_Initialize(sp2C, (s32)&D_82009190, 4, 4);
     sp28 = &window->sideMenu;
     Menu_Init(sp28, sp2C, &window->sideItemFlags, (void (*)(s32, s32, char *, s32, s32, s32 *))FreeBattle_DrawTagOpponentOption, 116, 28);
     sp2C = &window->opponentItemList;
     window->sideMenu.options = (s32) (window->sideMenu.options | 0x10000);
-    func_80027804(sp2C, (s32)&D_820091A0, 7, 7);
+    PointerList_Initialize(sp2C, (s32)&D_820091A0, 7, 7);
     Menu_Init(&window->opponentMenu, sp2C, &window->opponentItemFlags, (void (*)(s32, s32, char *, s32, s32, s32 *))FreeBattle_DrawTagOpponentOption, 116, 28);
     window->opponentMenu.options = (s32) (window->opponentMenu.options | 0x10000);
     window->controllerMask = controller_mask;
@@ -739,10 +724,10 @@ void FreeBattle_DrawTagOpponentSelect(FreeBattleTeamOpponentWindow* window) {
     s32 mark_a = 0;
     s32 mark_b = 0;
 
-    if (func_8002AE6C(&window->window) == 0) {
+    if (Window_UpdateAndDrawFrame(&window->window) == 0) {
         Ui_DrawTexturedDivider(window->window.frame.x, window->window.frame.y + 146, window->window.frame.width, &D_8007356C);
         gSPDisplayList(gDisplayListHead++, D_80060270);
-        func_80029028(window->window.frame.x + 6, window->window.frame.y + 153, window->window.frame.width - 12, 196, *(Color82001CCC*)&D_82009100);
+        Trade_DrawSolidFillRect(window->window.frame.x + 6, window->window.frame.y + 153, window->window.frame.width - 12, 196, *(Color_RGBA8*)&D_82009100);
         Ui_DrawImageInStrips(D_8200910C, window->window.frame.x + 169, window->window.frame.y + 249);
         if (window->focus != 0) {
             if (window->focus == 1) {
@@ -816,7 +801,7 @@ s32 FreeBattle_UpdateTagOpponentSelect(FreeBattleTeamOpponentWindow* window) {
     switch (window->focus) {
         case 1:
             if (Menu_UpdateCursorSkipDisabled((u8*)&window->sideMenu, window) == 0) {
-                res = Ui_GetSelectionDirection(D_800603C0);
+                res = Ui_GetSelectionDirection(gPlayer1Controller);
                 if (res == -1) {
                     Audio_PlaySystemSound(3);
                     result = -1;
@@ -864,7 +849,7 @@ s32 FreeBattle_UpdateTagOpponentSelect(FreeBattleTeamOpponentWindow* window) {
             break;
         case 0:
         if (Menu_UpdateCursorSkipDisabled((u8*)&window->opponentMenu, window) == 0) {
-            res = Ui_GetSelectionDirection(D_800603C0);
+            res = Ui_GetSelectionDirection(gPlayer1Controller);
             if (res == -1) {
                 Audio_PlaySystemSound(3);
                 window->focus = 1;
@@ -973,8 +958,8 @@ M2C_UNK GridMenu_DrawInlineItems(s8*, s32, s32, s32, s32);
 
 /**
  * Draws the FreeBattleModeWindow window (window.frame.x at +0, y at +4, width at +8)
- * while func_8002AE6C() is zero: a box via Ui_DrawTexturedFrameDecal (D_800735C4), the frame via
- * Ui_DrawTexturedDivider, a filled bar via func_80029028 (color D_82009100, height 0xDC), a second
+ * while Window_UpdateAndDrawFrame is zero: a box via Ui_DrawTexturedFrameDecal (D_800735C4), the frame via
+ * Ui_DrawTexturedDivider, a filled bar via Trade_DrawSolidFillRect (color D_82009100, height 0xDC), a second
  * panel via Ui_FillRectPrimEnvColor (colors D_820091BC / D_820091C0), the sub-object at +0x2C via
  * GridMenu_DrawInlineItems, and the text pointer stored at index [+0x34] of the table of 12-byte
  * records pointed to by the word at +0x68 (the pointer is the second word of a record),
@@ -985,11 +970,11 @@ M2C_UNK GridMenu_DrawInlineItems(s8*, s32, s32, s32, s32);
  * every frame.
  */
 void FreeBattle_DrawBattleModeWindow(FreeBattleModeWindow* window) {
-    if (func_8002AE6C() == 0) {
+    if (Window_UpdateAndDrawFrame(&window->window) == 0) {
         Ui_DrawTexturedFrameDecal(window->window.frame.x + 14, window->window.frame.y + 14, 372, 204, D_800735C4);
         Ui_DrawTexturedDivider(window->window.frame.x, window->window.frame.y + 225, window->window.frame.width, &D_8007356C);
         gSPDisplayList(gDisplayListHead++, D_80060270);
-        func_80029028(window->window.frame.x + 6, window->window.frame.y + 6, window->window.frame.width - 12, 220, *(Color82001CCC*)&D_82009100);
+        Trade_DrawSolidFillRect(window->window.frame.x + 6, window->window.frame.y + 6, window->window.frame.width - 12, 220, *(Color_RGBA8*)&D_82009100);
         Ui_FillRectPrimEnvColor(window->window.frame.x + 6, window->window.frame.y + 232, window->window.frame.width - 12, 0x40, D_820091BC, D_820091C0);
         GridMenu_DrawInlineItems(&window->menu, window->window.frame.x + 0x10, window->window.frame.y + 0x10, 0xFFEF, 0);
         Font_BeginTranslucentTextRendering();
@@ -1001,13 +986,12 @@ void FreeBattle_DrawBattleModeWindow(FreeBattleModeWindow* window) {
     }
 }
 
-extern s32 D_800603C0;
 
 /**
  * FreeBattle_UpdateBattleModeWindow
  *
  * Returns 0 immediately unless the word at window + 0x28 is 1 or 2. Otherwise,
- * if GridMenu_UpdateCursor(window + 0x2C, window) returns 0, it reads Ui_GetSelectionDirection(D_800603C0):
+ * if GridMenu_UpdateCursor(window + 0x2C, window) returns 0, it reads Ui_GetSelectionDirection(gPlayer1Controller):
  * -1 calls Audio_PlaySystemSound(3) and returns -1; 1 calls Audio_PlaySystemSound(2) and
  * returns the word at window + 0x34 plus 1; any other value returns 0.
  * (FreeBattle_UpdatePopupMenu is the same pattern without the mode check.)
@@ -1023,7 +1007,7 @@ s32 FreeBattle_UpdateBattleModeWindow(FreeBattleModeWindow* window) {
         return 0;
     }
     if (GridMenu_UpdateCursor(&window->menu, window) == 0) {
-        tmp = Ui_GetSelectionDirection(D_800603C0);
+        tmp = Ui_GetSelectionDirection(gPlayer1Controller);
         if (tmp == -1) {
             Audio_PlaySystemSound(3);
             result = -1;
@@ -1041,7 +1025,7 @@ typedef struct {
 } IconPanel;
 
 extern Gfx D_80060290[];
-extern Gfx D_80060398[];
+extern Gfx gUiRestoreTextureDL[];
 void Ui_SetTextColorForFlags(s32);
 void Gfx_DrawTextureRgba16(s32, s32, s32, s32, u8*, s32, s32);
 
@@ -1062,7 +1046,7 @@ void FreeBattle_DrawCupRow(s32 x, s32 y, IconPanel* cup, s32 index, s32 flags) {
     if (flags & 0x100) {
         gSPDisplayList(gDisplayListHead++, D_80060290);
         Gfx_DrawTextureRgba16(x + 300, y + 6, 24, 24, cup->icon, 24, 0x200000);
-        gSPDisplayList(gDisplayListHead++, D_80060398);
+        gSPDisplayList(gDisplayListHead++, gUiRestoreTextureDL);
     }
     sp28 = y + 6;
     Font_BeginTranslucentTextRendering();
@@ -1108,7 +1092,6 @@ void FreeBattle_InitCupSelect(FreeBattleCupWindow* window, s32 x, s32 y, s32 cup
     }
 }
 
-s32 func_8002AE6C();                                /* extern */
 M2C_UNK Menu_DrawInlineItems(s8 *, s32, s32, s32, s32);  /* extern */
 
 /**
@@ -1116,7 +1099,7 @@ M2C_UNK Menu_DrawInlineItems(s8 *, s32, s32, s32, s32);  /* extern */
  * Seen in play: draws the 「カップせんたく」 window; only モンスターボールカップ is open on a new save.
  */
 void FreeBattle_DrawCupSelect(FreeBattleCupWindow* window, s32 flags) {
-    if (func_8002AE6C() == 0) {
+    if (Window_UpdateAndDrawFrame(&window->window) == 0) {
         Menu_DrawInlineItems(&window->menu, window->window.frame.x + 6, window->window.frame.y + 0xC, flags | 0xFFED, 0);
     }
 }
@@ -1124,7 +1107,7 @@ void FreeBattle_DrawCupSelect(FreeBattleCupWindow* window, s32 flags) {
 /**
  * Variant of FreeBattle_UpdateBattleModeWindow with an extra check. Returns 0 immediately unless the
  * word at window + 0x28 is 1 or 2. Otherwise, if Menu_UpdateCursorSkipDisabled(window + 0x2C, window)
- * returns 0, it reads Ui_GetSelectionDirection(D_800603C0): -1 calls Audio_PlaySystemSound(3) and
+ * returns 0, it reads Ui_GetSelectionDirection(gPlayer1Controller): -1 calls Audio_PlaySystemSound(3) and
  * returns -1; 1 looks at bit 0 of the u16 at index window->unk_34 of the array
  * pointed to by the word at window + 0x30. If that bit is clear it calls
  * Audio_PlaySystemSound(2) and returns unk_34 + 1; if it is set it calls
@@ -1140,7 +1123,7 @@ s32 FreeBattle_UpdateCupSelect(FreeBattleCupWindow* window) {
         return 0;
     }
     if (Menu_UpdateCursorSkipDisabled((u8*)&window->menu, window) == 0) {
-        tmp = Ui_GetSelectionDirection(D_800603C0);
+        tmp = Ui_GetSelectionDirection(gPlayer1Controller);
         if (tmp == -1) {
             Audio_PlaySystemSound(3);
             result = -1;
@@ -1202,10 +1185,9 @@ void FreeBattle_InitUsableMonGrid(FreeBattleMonGridWindow* window, s32 x, s32 y,
     }
 }
 
-extern Color82001CCC D_82009204[];
+extern Color_RGBA8 D_82009204[];
 extern Gfx D_80073408[];
 extern Gfx D_80073438[];
-void func_800189C0(s32, s32);
 void BgStage_DrawFrame(void);
 s32 PokeIcon_GetImage(s8 *arg0, s32 arg1);
 
@@ -1221,12 +1203,12 @@ void FreeBattle_DrawUsableMonGrid(FreeBattleMonGridWindow* window, s32 flags) {
     s32 y0 = window->window.frame.y + 6;
     s8* entry;
 
-    if (func_8002AE6C() == 0) {
+    if (Window_UpdateAndDrawFrame(&window->window) == 0) {
         for (i = 0; i < 42; i++) {
             gSPDisplayList(gDisplayListHead++, D_80060270);
-            func_80029028((i % 7) * 79 + x0, (i / 7) * 60 + y0, 79, 60, D_82009204[i & 1]);
+            Trade_DrawSolidFillRect((i % 7) * 79 + x0, (i / 7) * 60 + y0, 79, 60, D_82009204[i & 1]);
         }
-        func_800189C0(window->icons, 0);
+        PokeIcon_ProcessAllSlots(window->icons, 0);
         BgStage_DrawFrame();
         entry = window->mons.rows;
         for (i = 0; i < window->mons.count; i++) {
@@ -1245,7 +1227,6 @@ void FreeBattle_DrawUsableMonGrid(FreeBattleMonGridWindow* window, s32 flags) {
     }
 }
 
-extern s32 D_800603C0;
 
 /**
  * Input of the usable Pokémon grid: A or B closes it (returns -1); otherwise 0.
@@ -1259,7 +1240,7 @@ s32 FreeBattle_UpdateUsableMonGrid(FreeBattleMonGridWindow* window) {
     if ((tmp != 1) && (tmp != 2)) {
         return 0;
     }
-    tmp = Ui_GetSelectionDirection(D_800603C0);
+    tmp = Ui_GetSelectionDirection(gPlayer1Controller);
     if ((tmp == -1) || (tmp == 1)) {
         Audio_PlaySystemSound(3);
         result = -1;
@@ -1303,7 +1284,7 @@ extern char D_8200A0B0[];
  * えらんでください」 (two of the same Pokémon; pick one to send out).
  */
 void FreeBattle_DrawDuplicateWarning(FreeBattleDuplicateWarning* window) {
-    if (func_8002AE6C() == 0) {
+    if (Window_UpdateAndDrawFrame(&window->window) == 0) {
         Font_BeginTranslucentTextRendering();
         Gfx_SetEnvColor(D_800734A8[0], D_800734A8[1], D_800734A8[2], D_800734A8[3]);
         Font_SetActive(8, 0);
@@ -1327,7 +1308,7 @@ extern char D_8200A11C[];
  * 0x28, sets the word at 0x14 to 0x2801 and the pointer at 0x20 to D_8200A104.
  * Calls Window_InitLabeled on the sub-objects at window + 0x2C and window + 0x68, sets
  * the words at 0x58, 0x60, 0xAC and 0xA8 to 0xA, 0xC, 2 and 0, stores
- * D_800603C0 and then controller in the word at 0xA4 (calling Input_SetRepeatController with
+ * gPlayer1Controller and then controller in the word at 0xA4 (calling Input_SetRepeatController with
  * each), and finally stores controller at 0xB4 and count at 0xB0.
  * What the object is and what the constants mean is not established.
  * Seen in play (2026-11-13) in the L1～30 tournament (モンスターボールカップ) entry, A on the GB party of three
@@ -1345,8 +1326,8 @@ void FreeBattle_InitShortageWarning(FreeBattleShortageWarning* window, s32 x, s3
     Window_InitLabeled(&window->noButton, window->window.frame.x + 190, window->window.frame.y + 110, 72, D_82009218, D_8200A11C);
     window->choice.count = 2;
     window->choice.cursor = 0;
-    window->choice.controller = D_800603C0;
-    Input_SetRepeatController(D_800603C0);
+    window->choice.controller = gPlayer1Controller;
+    Input_SetRepeatController(gPlayer1Controller);
     window->choice.controller = controller;
     Input_SetRepeatController(controller);
     window->controller = controller;
@@ -1369,11 +1350,11 @@ extern char D_8200A124[];
  * screen every frame while it was up.
  */
 void FreeBattle_DrawShortageWarning(FreeBattleShortageWarning* window) {
-    if (func_8002AE6C() == 0) {
+    if (Window_UpdateAndDrawFrame(&window->window) == 0) {
         Ui_DrawTexturedDivider(window->window.frame.x, window->window.frame.y + 97, window->window.frame.width, &D_8007356C);
         Ui_FillRectPrimEnvColor(window->window.frame.x + 6, window->window.frame.y + 6, 296, 92, D_8200921C, D_82009220);
         gSPDisplayList(gDisplayListHead++, D_80060270);
-        func_80029028(window->window.frame.x + 6, window->window.frame.y + 104, window->window.frame.width - 12, 36, *(Color82001CCC*)&D_82009100);
+        Trade_DrawSolidFillRect(window->window.frame.x + 6, window->window.frame.y + 104, window->window.frame.width - 12, 36, *(Color_RGBA8*)&D_82009100);
         Font_BeginTranslucentTextRendering();
         Gfx_SetEnvColor(D_800734A8[0], D_800734A8[1], D_800734A8[2], D_800734A8[3]);
         Font_SetActive(8, 0);
@@ -1432,7 +1413,7 @@ void Window_InitLabeled(s8*, s32, s32, s32, Color_RGBA8, char*);
  * (string D_8200A188) and window + 0x68 (string D_8200A190), both with width
  * 0x48 and color D_82009228 and positions derived from the words at 0 and 4.
  * Then sets the words at 0x58, 0x60, 0xAC and 0xA8 to 0xA, 0xC, 2 and 0, and
- * stores D_800603C0 and then controller in the word at 0xA4, calling Input_SetRepeatController
+ * stores gPlayer1Controller and then controller in the word at 0xA4, calling Input_SetRepeatController
  * with each value in turn. Finally stores controller at 0xB0.
  * What the object is and what the constants mean is not established.
  * Seen in play (2026-11-14): opened the 155 level-sum warning in L50～55 Battle (はい / いいえ under
@@ -1450,8 +1431,8 @@ void FreeBattle_InitLevelSumWarning(FreeBattleLevelSumWarning* window, s32 x, s3
     Window_InitLabeled(&window->noButton, window->window.frame.x + 190, window->window.frame.y + 110, 72, D_82009228, D_8200A190);
     window->choice.count = 2;
     window->choice.cursor = 0;
-    window->choice.controller = D_800603C0;
-    Input_SetRepeatController(D_800603C0);
+    window->choice.controller = gPlayer1Controller;
+    Input_SetRepeatController(gPlayer1Controller);
     window->choice.controller = controller;
     Input_SetRepeatController(controller);
     window->controller = controller;
@@ -1465,9 +1446,9 @@ extern char D_8200A198[];
  * Draws the FreeBattleLevelSumWarning window ( the same kind of object that
  * FreeBattle_InitLevelSumWarning / FreeBattle_InitRentalConfirm initialize: x at +0, y at +4, width at +8, a
  * selection index at +0xA8 and two sub-objects at +0x2C and +0x68). Does nothing
- * while func_8002AE6C() is non-zero. Otherwise it draws the frame with
+ * while Window_UpdateAndDrawFrame is non-zero. Otherwise it draws the frame with
  * Ui_DrawTexturedDivider and Ui_FillRectPrimEnvColor, emits D_80060270 and fills a bar with
- * func_80029028 (color D_82009100), then prints the string D_8200A198 with the
+ * Trade_DrawSolidFillRect (color D_82009100), then prints the string D_8200A198 with the
  * font color from D_800734A8 via Font_Printf, and finally calls Window_DrawLabeled
  * on the two sub-objects with 2 for the one whose index (0 for +0x2C, 1 for +0x68)
  * equals the selection at +0xA8 and 0 for the other.
@@ -1475,11 +1456,11 @@ extern char D_8200A198[];
  * Seen in play (2026-11-14): drew the 155 level-sum warning with its はい / いいえ buttons.
  */
 void FreeBattle_DrawLevelSumWarning(FreeBattleLevelSumWarning* window) {
-    if (func_8002AE6C() == 0) {
+    if (Window_UpdateAndDrawFrame(&window->window) == 0) {
         Ui_DrawTexturedDivider(window->window.frame.x, window->window.frame.y + 97, window->window.frame.width, &D_8007356C);
         Ui_FillRectPrimEnvColor(window->window.frame.x + 6, window->window.frame.y + 6, 296, 92, D_8200922C, D_82009230);
         gSPDisplayList(gDisplayListHead++, D_80060270);
-        func_80029028(window->window.frame.x + 6, window->window.frame.y + 104, window->window.frame.width - 12, 36, *(Color82001CCC*)&D_82009100);
+        Trade_DrawSolidFillRect(window->window.frame.x + 6, window->window.frame.y + 104, window->window.frame.width - 12, 36, *(Color_RGBA8*)&D_82009100);
         Font_BeginTranslucentTextRendering();
         Gfx_SetEnvColor(D_800734A8[0], D_800734A8[1], D_800734A8[2], D_800734A8[3]);
         Font_SetActive(8, 0);
@@ -1536,7 +1517,7 @@ extern char D_8200A1FC[];
  * (D_8200A1FC, width 0x5C; the other two use width 0x48), all with color D_82009234 and
  * positions derived from the words at 0 and 4; the words at 0x58 and 0x60 are set to 0xA
  * and 0xC between the first two calls. Then clears the word at 0xE4, stores hasThirdButton at 0xEC
- * and 3 (hasThirdButton != 0) or 2 (hasThirdButton == 0) at 0xE8, and stores D_800603C0 and then controller in the
+ * and 3 (hasThirdButton != 0) or 2 (hasThirdButton == 0) at 0xE8, and stores gPlayer1Controller and then controller in the
  * word at 0xE0 (calling Input_SetRepeatController with each).
  * What the object is and what the constants mean is not established.
  * Seen in play: A on a team opens 「このデータでエントリーします。 はい いいえ」 and runs this.
@@ -1559,8 +1540,8 @@ void FreeBattle_InitRentalConfirm(FreeBattleRentalConfirm* window, s32 x, s32 y,
     } else {
         window->choice.count = 2;
     }
-    window->choice.controller = D_800603C0;
-    Input_SetRepeatController(D_800603C0);
+    window->choice.controller = gPlayer1Controller;
+    Input_SetRepeatController(gPlayer1Controller);
     window->choice.controller = controller;
     Input_SetRepeatController(controller);
 }
@@ -1580,11 +1561,11 @@ extern char D_8200A208[];
  * Seen in play: draws 「このデータでエントリーします。」 with はい / いいえ.
  */
 void FreeBattle_DrawEntryConfirm(FreeBattleRentalConfirm* window) {
-    if (func_8002AE6C() == 0) {
+    if (Window_UpdateAndDrawFrame(&window->window) == 0) {
         Ui_DrawTexturedDivider(window->window.frame.x, window->window.frame.y + 53, window->window.frame.width, &D_8007356C);
         Ui_FillRectPrimEnvColor(window->window.frame.x + 6, window->window.frame.y + 6, window->window.frame.width - 12, 48, D_82009238, D_8200923C);
         gSPDisplayList(gDisplayListHead++, D_80060270);
-        func_80029028(window->window.frame.x + 6, window->window.frame.y + 60, window->window.frame.width - 12, 36, *(Color82001CCC*)&D_82009100);
+        Trade_DrawSolidFillRect(window->window.frame.x + 6, window->window.frame.y + 60, window->window.frame.width - 12, 36, *(Color_RGBA8*)&D_82009100);
         Font_BeginTranslucentTextRendering();
         Gfx_SetEnvColor(D_800734A8[0], D_800734A8[1], D_800734A8[2], D_800734A8[3]);
         Font_SetActive(0x10, 0);

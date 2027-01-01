@@ -90,7 +90,7 @@ extern u8 D_81135378[];
 extern u8 D_8113556C[];
 extern u8 D_8111F470[];
 extern u8 D_8111E678[];
-void func_800093E0(void*, void*);
+void Yay0_Decompress(void*, void*);
 void GbPak_QueueNextBankLoad(GbPakChannel*);
 void Cont_StartReadInputs(void);
 void Cont_ReadInputs(void);
@@ -137,8 +137,8 @@ s32 GbEmu_UpdateFrame(void) {
         // GbEmu_LoadCartridge). Once it gets there, put the real header bytes back.
         if (D_811565A4 != 0 && GB_RUN->gbPc == 0x100) {
             if (--D_811565A4 == 0) {
-                func_800093E0(D_8112AF3C, D_811645F0);
-                func_800093E0(D_81130024, D_811725F0);
+                Yay0_Decompress(D_8112AF3C, D_811645F0);
+                Yay0_Decompress(D_81130024, D_811725F0);
                 for (j = 0; j < 258; j++) {
                     GB_RUN->rom[j] = D_811565A8[j];
                 }

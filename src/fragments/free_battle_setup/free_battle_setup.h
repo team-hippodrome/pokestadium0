@@ -20,7 +20,7 @@ typedef struct FreeBattleTeam {
     /* 0x01C */ TeamMonSlot slots[6];
 } FreeBattleTeam; // size = 0x214
 
-/* One battle mode card of the battle mode window (D_8200752C rows). */
+/* One battle mode card of the battle mode window (FreeBattle_DrawBattleModeWindow rows). */
 typedef struct FreeBattleModeEntry {
     /* 0x0 */ char* label; // printed under the card's picture (FreeBattle_DrawBattleModeCard)
     /* 0x4 */ char* text; // description printed under the cards for the cursor card; swapping the two entries' texts showed the トーナメント (Tournament) text under フリーバトル (Free Battle)

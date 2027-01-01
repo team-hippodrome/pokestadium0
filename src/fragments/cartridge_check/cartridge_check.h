@@ -25,7 +25,6 @@ extern s32 D_88403358;
 
 extern CameraNode* D_80060488;
 
-extern M2C_UNK D_800AA150;
 
 extern s32 D_88403370;
 
@@ -82,9 +81,7 @@ extern u8 D_01000000[];
 
 extern u8 D_04000000[];
 
-extern u8 D_002E0BE0[];
 
-extern u8 D_002E2B90[];
 
 extern u8 D_00400F70[];
 

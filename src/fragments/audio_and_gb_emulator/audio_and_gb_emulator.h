@@ -449,7 +449,7 @@ typedef struct GbPakChannel {
     /* 0x74 */ u8* blockState;
     /* 0x78 */ u8* verifyBuf;
     /* 0x7C */ u8* blockDirty;
-    /* 0x80 */ s32 size;
+    /* 0x80 */ u32 size;
     /* 0x84 */ s32 sum;
     /* 0x88 */ char unk88[0x4];
     /* 0x8C */ s32 addr;

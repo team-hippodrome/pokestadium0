@@ -47,7 +47,6 @@ void LabPCList_SaveDirtyItemDecks(s32 screen) {
 }
 
 extern s32 D_8910A7F8[3];
-void func_80027410(void*, void*, s32, s32, s32);
 void LabPCList_InitSourceBoxes(void*, void*, void*, s32);
 
 /**
@@ -61,27 +60,26 @@ void LabPCList_InitSources(LabPCListScreen* screen) {
     screen->sources[0].unk_08 = GbSave_GetActivePort();
     screen->sources[0].unk_0C = 0;
     screen->sources[0].unk_20 = 6;
-    func_80027410(&screen->sources[0].boxes, (s8*)screen + 0x90, 0x20, 1, 0);
+    TableView_Initialize(&screen->sources[0].boxes, (s8*)screen + 0x90, 0x20, 1, 0);
     LabPCList_InitSourceBoxes(&screen->sources[0], (s8*)screen + 0x8200, (s8*)screen + 0x430, 6);
     screen->sources[1].unk_04 = 0x21;
     screen->sources[1].unk_08 = screen->sources[0].unk_08;
     screen->sources[1].unk_0C = 1;
     screen->sources[1].unk_20 = 0x1E;
-    func_80027410(&screen->sources[1].boxes, (s8*)screen + 0xB0, 0x20, 8, 0);
+    TableView_Initialize(&screen->sources[1].boxes, (s8*)screen + 0xB0, 0x20, 8, 0);
     LabPCList_InitSourceBoxes(&screen->sources[1], (s8*)screen + 0x8218, (s8*)screen + 0x640, 0x1E);
     screen->sources[2].unk_04 = 0x11;
     screen->sources[2].unk_08 = 0;
     screen->sources[2].unk_0C = 2;
     screen->sources[2].unk_20 = 0x1E;
-    func_80027410(&screen->sources[2].boxes, (s8*)screen + 0x1B0, 0x20, 4, 0);
+    TableView_Initialize(&screen->sources[2].boxes, (s8*)screen + 0x1B0, 0x20, 4, 0);
     LabPCList_InitSourceBoxes(&screen->sources[2], (s8*)screen + 0x85D8, (s8*)screen + 0x58C0, 0x1E);
     for (i = 0; i < 3; i++) {
         screen->sources[i].unk_00 = D_8910A7F8[i];
     }
-    func_80027410((s8*)screen + 0x420, screen->sources, 0x24, 3, 3);
+    TableView_Initialize((s8*)screen + 0x420, screen->sources, 0x24, 3, 3);
 }
 
-void func_8000B2F4(s32);
 /**
  * Sets the header cursor's range for the current detail page (1/3: six columns, 2/3: the move block, 3/3: six stat columns).
  * Seen in play (2026-11-14) in いちらん: ran on entry and on every C-Left/C-Right page turn (ページおくり1/3 -> 2/3 -> 3/3).
@@ -107,7 +105,7 @@ void LabPCList_ResetHeaderCursor(LabPCListScreen* screen) {
     }
     screen->headerCursor.count = count + 2;
     screen->headerCursor.controller = gPlayer1Controller;
-    func_8000B2F4(gPlayer1Controller);
+    Input_SetRepeatController(gPlayer1Controller);
 }
 
 /**
@@ -124,7 +122,6 @@ void LabPCList_ResetFilterState(LabPCListScreen* state) {
 }
 
 void Window_SetRect(s8 *, s32, s32, s32, s32);
-void func_80027804(s8*, s8*, s32, s32);
 void LabPCList_LoadAllBoxes(s8*);
 void ScrollList_Init(s8*, s8*, s8*, s32, void*, s32, s32);
 void LabPCList_DrawMonRow();
@@ -155,8 +152,8 @@ void LabPCList_InitListWindow(LabPCListScreen* screen, s32 x, s32 y, s32 msg_box
     screen->headerFrame.color2 = *(Color_RGBA8*)D_8910A848;
     Window_SetRect((s8*)&screen->listFrame, x + 6, y + 58, 552, 302);
     screen->listFrame.style = 1;
-    func_80027804((s8*)&screen->rows, (s8*)screen->rowBuffer, 0x1D2, 0);
-    func_80027804((s8*)&screen->filteredRows, (s8*)screen->filteredRowBuffer, 0x1D2, 0);
+    PointerList_Initialize((s8*)&screen->rows, (s8*)screen->rowBuffer, 0x1D2, 0);
+    PointerList_Initialize((s8*)&screen->filteredRows, (s8*)screen->filteredRowBuffer, 0x1D2, 0);
     LabPCList_LoadAllBoxes((s8*)&screen->sourceMatrix);
     screen->activeFilters = 0;
     screen->columnWidths = D_8910A804;

@@ -1186,7 +1186,7 @@ extern BinArchive* D_84803780;
 extern char** D_84803794;
 extern s8* D_82302BC8;
 extern s32 D_82302BCC;
-extern u8 D_81000000[];
+extern u8 fragment31_TEXT_START[];
 extern u8 D_01000000[];
 extern u8 D_02000000[];
 extern u8 D_03000000[];
@@ -1195,16 +1195,15 @@ extern u8 D_03001110[];
 extern u8 D_03001C70[];
 extern u8 D_03000B60[];
 extern u8 D_030016C0[];
-extern u8 D_0015B1A0[];
-extern u8 D_0015E220[];
-extern u8 D_002E0BE0[];
-extern u8 D_002E2B90[];
+extern u8 fragment31_ROM_START[];
+extern u8 fragment31_relocs_ROM_END[];
+extern u8 common_menu1_ui_ROM_START[];
+extern u8 common_menu1_ui_ROM_END[];
 extern u8 D_002F0A50[];
 extern u8 D_002F3BD0[];
 extern u8 D_003D64A0[];
 extern u8 D_003DCB60[];
 s8 *PokeIcon_AllocFramebuffers(s32 arg0);
-s32 func_80017FDC(s8*, s32, s32, s32);
 s32 Font_Init(s32 load_size, s32 side);
 void PokeIcon_OpenModelArchives(void);
 
@@ -1221,12 +1220,12 @@ s32 BattleMenu_RunOrderSelectScreen(s32 arg0, s32 session) {
     Gfx_InitDisplayListBuffers(0x10000, 0);
     sp24 = StageContext_Allocate(1, 1, 2, 0, 2, 1);
     D_82302BC8 = PokeIcon_AllocFramebuffers(1);
-    D_82302BCC = func_80017FDC(D_82302BC8, 24, 40, 40);
+    D_82302BCC = PokeIcon_CreateRenderList(D_82302BC8, 24, 40, 40);
     Font_Init(0x3C, 0);
     PokeIcon_OpenModelArchives();
 
-    Fragment_Load(((((u32)D_81000000) & 0x0FF00000) >> 0x14) - 0x10, D_0015B1A0, D_0015E220);
-    Asset_LoadToSegment(((u32)D_01000000 & 0x0F000000) >> 0x18, D_002E0BE0, D_002E2B90, 0);
+    Fragment_Load(((((u32)fragment31_TEXT_START) & 0x0FF00000) >> 0x14) - 0x10, fragment31_ROM_START, fragment31_relocs_ROM_END);
+    Asset_LoadToSegment(((u32)D_01000000 & 0x0F000000) >> 0x18, common_menu1_ui_ROM_START, common_menu1_ui_ROM_END, 0);
     Asset_LoadToSegment(((u32)D_02000000 & 0x0F000000) >> 0x18, D_002F0A50, D_002F3BD0, 0);
     Asset_LoadToSegment(((u32)D_03000000 & 0x0F000000) >> 0x18, D_003D64A0, D_003DCB60, 0);
 

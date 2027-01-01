@@ -10,14 +10,11 @@ M2C_UNK Ui_DrawRoundedFrame(s32, s32, s32, s32, Color_RGBA8);
 M2C_UNK LabPCList_InitDeckCategories(s32, s32, s32, s32);
 
 extern s32 D_8910A7F8[3];
-void func_80027410(void*, void*, s32, s32, s32);
 void LabPCList_InitSourceBoxes(void*, void*, void*, s32);
 
 extern Controller* gPlayer1Controller;
-void func_8000B2F4(s32);
 
 void Window_SetRect(s8 *, s32, s32, s32, s32);
-void func_80027804(s8*, s8*, s32, s32);
 void LabPCList_LoadAllBoxes(s8*);
 void ScrollList_Init(s8*, s8*, s8*, s32, void*, s32, s32);
 void LabPCList_DrawMonRow();
@@ -45,7 +42,7 @@ extern char D_8910DBE0[];
 extern char D_8910DBE4[];
 extern char D_8910DBE8[];
 extern char D_8910DBEC[];
-void func_80029028(s32, s32, s32, s32, Color_RGBA8);
+void Trade_DrawSolidFillRect(s32, s32, s32, s32, Color_RGBA8);
 void Ui_FillRectHighlighted(s32, s32, s32, s32, Color_RGBA8);
 void Ui_DrawNumberZeroPadded(s32, s32, s32, s32);
 void Font_SetColorForFlags(s32);
@@ -96,8 +93,8 @@ void LabPCList_DrawListScreen(LabPCListScreen* screen) {
     sel = (screen->focus == 1) ? (((screen->state != 0) ? 0x10 : 0) | 2) : 0;
     LabPCList_DrawDetailColumns(screen, screen->listFrame.x, screen->listFrame.y, sel);
     gSPDisplayList(gDisplayListHead++, D_80060270);
-    func_80029028(screen->listFrame.x, screen->listFrame.y + 20, screen->listFrame.width, 2, D_8910A88C);
-    func_80029028(screen->listFrame.x + 118, screen->listFrame.y, 2, screen->listFrame.height, D_8910A88C);
+    Trade_DrawSolidFillRect(screen->listFrame.x, screen->listFrame.y + 20, screen->listFrame.width, 2, D_8910A88C);
+    Trade_DrawSolidFillRect(screen->listFrame.x + 118, screen->listFrame.y, 2, screen->listFrame.height, D_8910A88C);
     if (screen->state == 0) {
         switch (screen->focus) {
             case 0:
@@ -206,7 +203,6 @@ s32 LabPCList_ToggleFilterFlag(unk_func_89101D80* arg0, s32 flag) {
 
 extern s32 D_8910D990[];
 void ScrollList_SetItems(ScrollList*, PointerList*, u16*);
-void func_80027D94(void*, PointerList*, void*, void*);
 int LabPCList_FilterByLevelRange();
 s32 LabPCList_FilterByAnyType();
 s32 LabPCList_FilterByAnyMove();
@@ -222,27 +218,27 @@ M2C_UNK LabPCList_ApplyFiltersAndSort(LabPCListScreen* screen) {
     ScrollList_SetItems(&screen->list, &screen->rows, screen->rowFlags);
     if (screen->activeFilters != 0) {
         if (screen->activeFilters & 1) {
-            func_80027D94(screen->list.items, &screen->filteredRows, LabPCList_FilterByLevelRange, &screen->levelFilterMin);
+            PointerList_Filter(screen->list.items, &screen->filteredRows, LabPCList_FilterByLevelRange, &screen->levelFilterMin);
             ScrollList_SetItems(&screen->list, &screen->filteredRows, screen->rowFlags);
         }
         if (screen->activeFilters & 2) {
-            func_80027D94(screen->list.items, &screen->filteredRows, LabPCList_FilterByAnyType, &screen->typeFilterCount);
+            PointerList_Filter(screen->list.items, &screen->filteredRows, LabPCList_FilterByAnyType, &screen->typeFilterCount);
             ScrollList_SetItems(&screen->list, &screen->filteredRows, screen->rowFlags);
         }
         if (screen->activeFilters & 4) {
-            func_80027D94(screen->list.items, &screen->filteredRows, LabPCList_FilterByAnyMove, &screen->moveFilterMoves);
+            PointerList_Filter(screen->list.items, &screen->filteredRows, LabPCList_FilterByAnyMove, &screen->moveFilterMoves);
             ScrollList_SetItems(&screen->list, &screen->filteredRows, screen->rowFlags);
         }
         if (screen->activeFilters & 8) {
-            func_80027D94(screen->list.items, &screen->filteredRows, LabPCList_FilterBySpeciesId, &screen->unk_9E58);
+            PointerList_Filter(screen->list.items, &screen->filteredRows, LabPCList_FilterBySpeciesId, &screen->unk_9E58);
             ScrollList_SetItems(&screen->list, &screen->filteredRows, screen->rowFlags);
         }
         if (screen->activeFilters & 0x10) {
-            func_80027D94(screen->list.items, &screen->filteredRows, LabPCList_FilterByExactTypePair, &screen->sameTypeFilterCount);
+            PointerList_Filter(screen->list.items, &screen->filteredRows, LabPCList_FilterByExactTypePair, &screen->sameTypeFilterCount);
             ScrollList_SetItems(&screen->list, &screen->filteredRows, screen->rowFlags);
         }
         if (screen->activeFilters & 0x20) {
-            func_80027D94(screen->list.items, &screen->filteredRows, LabPCList_FilterByBattleEligible, NULL);
+            PointerList_Filter(screen->list.items, &screen->filteredRows, LabPCList_FilterByBattleEligible, NULL);
             ScrollList_SetItems(&screen->list, &screen->filteredRows, screen->rowFlags);
         }
     }
@@ -297,8 +293,7 @@ void LabPCList_OpenColumnMenu(LabPCListScreen* screen) {
 }
 
 typedef struct Str891020F8 { char s[13]; } Str891020F8;
-void func_8000A460(s8*, s8*);
-u32 func_800566BC(s8*);
+void HAL_Strcpy(s8*, s8*);
 void LabPCList_InitPopupMenu(LabPopupMenu*, void*, s8*, s32, s32);
 void LabPCList_PlacePopup(LabPopupMenu*);
 void LabPCList_BuildUsableItemList(s8*, s8*, s8*, s32);
@@ -314,10 +309,10 @@ extern s8 D_8910E312[];
  * first row, 「フシギダネをあつめる」.
  */
 void LabPCList_FormatGatherPrompt(LabPCListScreen* screen) {
-    func_8000A460(D_8910E2D0, *(s8**)D_80064C44[M2C_FIELD(((PointerList*)screen->list.items)->items[screen->list.cursor], u8*, 8)]);
-    func_8000A460(D_8910E2D0 + func_800566BC(D_8910E2D0), D_8910A890[(screen->activeFilters & 8) ? 1 : 0]);
+    HAL_Strcpy(D_8910E2D0, *(s8**)D_80064C44[M2C_FIELD(((PointerList*)screen->list.items)->items[screen->list.cursor], u8*, 8)]);
+    HAL_Strcpy(D_8910E2D0 + strlen(D_8910E2D0), D_8910A890[(screen->activeFilters & 8) ? 1 : 0]);
     *(Str891020F8*)D_8910E312 = *(Str891020F8*)D_8910DC50;
-    func_8000A460(D_8910E2D0 + (func_800566BC(D_8910E312) + 0x42), D_8910A890[(screen->activeFilters & 0x10) ? 1 : 0]);
+    HAL_Strcpy(D_8910E2D0 + (strlen(D_8910E312) + 0x42), D_8910A890[(screen->activeFilters & 0x10) ? 1 : 0]);
     LabPCList_InitPopupMenu(&screen->popup, D_8910A898, (s8*)screen->popupItemFlags, 4, 0);
     Window_SetRect((s8*)&screen->popup.anchorX, screen->listFrame.x + 38,
                   screen->listFrame.y + screen->list.cursorY - screen->list.scrollY + 22, 0, 20);
@@ -326,7 +321,7 @@ void LabPCList_FormatGatherPrompt(LabPCListScreen* screen) {
     LabPCList_PlacePopup(&screen->popup);
     screen->popup.window.frame.color = D_8910A7F4;
     screen->state = 7;
-    func_80027804((s8*)screen + 0xAFFC, (s8*)screen + 0xAD54, 0xAA, 0);
+    PointerList_Initialize((s8*)screen + 0xAFFC, (s8*)screen + 0xAD54, 0xAA, 0);
     LabPCList_BuildUsableItemList((s8*)screen + 0xAFFC, (s8*)screen + 0xA00C, (s8*)screen->itemDecks, 3);
     if (M2C_FIELD(screen, s32*, 0xB004) == 0) {
         M2C_FIELD(screen->popup.menu.itemFlags, u16*, 6) |= 1;
@@ -372,8 +367,7 @@ s32 LabPCList_UpdateListCursor(LabPCListScreen* screen) {
     return ret;
 }
 
-void func_8000A460(s8 *, s8 *);
-u32 func_800566BC(s8*);
+void HAL_Strcpy(s8 *, s8 *);
 void LabPCList_InitPopupMenu(LabPopupMenu*, void *, s8 *, s32, s32);
 void LabPCList_PlacePopup(LabPopupMenu*);
 void Window_SetRect(s8 *, s32, s32, s32, s32);
@@ -388,8 +382,8 @@ extern s8 D_8910E358[];
  * ポケモンばんごうでならべる, バトルようのポケモンをあつめる, すべてのせんたくをやめる, いちらんするポケモンをえらぶ.
  */
 void LabPCList_InitSortMenu(LabPCListScreen *screen) {
-    func_8000A460(D_8910E358, D_8910A8B0);
-    func_8000A460(D_8910E358 + func_800566BC(D_8910E358), D_8910A8A8[(screen->activeFilters & 0x20) ? 1 : 0]);
+    HAL_Strcpy(D_8910E358, D_8910A8B0);
+    HAL_Strcpy(D_8910E358 + strlen(D_8910E358), D_8910A8A8[(screen->activeFilters & 0x20) ? 1 : 0]);
     LabPCList_InitPopupMenu(&screen->popup, D_8910A8C8, (s8*)&screen->popupItemFlags, 5, 0);
     Window_SetRect((s8*)&screen->popup.anchorX, screen->listFrame.x + 38, screen->listFrame.y, 0, 22);
     screen->popup.limitX = screen->listFrame.x + screen->listFrame.width;
@@ -401,7 +395,7 @@ void LabPCList_InitSortMenu(LabPCListScreen *screen) {
     }
 }
 
-s32 func_8002B390(s32*);
+s32 Ui_HandleHorizontalSelectionInput(s32*);
 
 /**
  * Handles input while the cursor is on the header buttons.
@@ -412,7 +406,7 @@ s32 LabPCList_UpdateHeaderCursor(LabPCListScreen* screen) {
     s32 ret = 0;
     s32 button;
 
-    button = func_8002B390(&screen->headerCursor.controller);
+    button = Ui_HandleHorizontalSelectionInput(&screen->headerCursor.controller);
     if (button != 0) {
         if ((button == 0x400) && (screen->headerCursor.cursor == 1)) {
             Audio_PlaySystemSound(1);
@@ -561,10 +555,10 @@ s32 LabPCList_GetChangedSaveFlags(screen) s8* screen; {
     return flags;
 }
 
-s32 func_8002207C(s32);                             /* extern */
-M2C_UNK func_80022118(s32);                         /* extern */
-M2C_UNK func_80022188(s32);                         /* extern */
-M2C_UNK func_800230C4(s32);                         /* extern */
+s32 GbSave_RebuildAndWriteSave(s32);                             /* extern */
+M2C_UNK GbSave_ValidateBeforeWrite(s32);                         /* extern */
+M2C_UNK GbSave_RequirePakPresent(s32);                         /* extern */
+M2C_UNK GbSave_RebuildHeldSpecies(s32);                         /* extern */
 M2C_UNK Save_CommitPokemonRecords();                            /* extern */
 M2C_UNK GbSave_RunReportErrorLoop(s32);                         /* extern */
 void LabPCList_DrawListScreen(LabPCListScreen*);
@@ -584,19 +578,19 @@ void LabPCList_SaveChanges(s32 screen) {
     temp_v0 = LabPCList_GetChangedSaveFlags();
     sp1C = temp_v0;
     if (temp_v0 & 3) {
-        func_80022118(D_8910E37C);
+        GbSave_ValidateBeforeWrite(D_8910E37C);
     }
     LabPCList_SaveDirtyBoxes(screen + 0x420);
     LabPCList_SaveDirtyItemDecks(screen);
     if (sp1C & 3) {
         if (sp1C & 1) {
-            func_800230C4(D_8910E37C);
+            GbSave_RebuildHeldSpecies(D_8910E37C);
         }
-        if (func_8002207C(D_8910E37C) == 0) {
+        if (GbSave_RebuildAndWriteSave(D_8910E37C) == 0) {
             GbSave_RunReportErrorLoop(D_8910E37C);
             LabPCList_DrawListScreen((s8*)screen);
         }
-        func_80022188(D_8910E37C);
+        GbSave_RequirePakPresent(D_8910E37C);
     }
     if (sp1C & 0x30) {
         Save_CommitPokemonRecords();

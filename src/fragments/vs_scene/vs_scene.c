@@ -145,16 +145,15 @@ void VsScene_StoreNodeCallback(s32 phase, s8 *node)
 
 void Cont_StartReadInputs(void);                            /* extern */
 void Cont_ReadInputs(void);                            /* extern */
-M2C_UNK func_8001B5F0();                            /* extern */
 
 /**
- * Makes the per-frame calls the scene runs before drawing (Cont_StartReadInputs, Cont_ReadInputs, func_8001B5F0).
+ * Makes the per-frame calls the scene runs before drawing (Cont_StartReadInputs, Cont_ReadInputs, Input_ResetRepeatState).
  * Seen in play (2026-11-13) ran every frame of the VS screen.
  */
 s32 VsScene_BeginFrame(void) {
     Cont_StartReadInputs();
     Cont_ReadInputs();
-    func_8001B5F0();
+    Input_ResetRepeatState();
     return 0;
 }
 
@@ -848,7 +847,6 @@ s32 VsScene_AnyMonDamaged(void) {
 }
 
 M2C_UNK BgStage_AdvanceFrame();                            /* extern */
-s32 func_80018E24(s32);                             /* extern */
 s32 Audio_PlayCommand(u32 arg0, s32 arg1, s32 arg2);   /* extern */
 M2C_UNK VsScene_DrawFrame(M2C_UNK);                     /* extern */
 void VsScene_DrawHpBars(s32);
@@ -879,11 +877,11 @@ void VsScene_PlayResultsBoard(void) {
         BgStage_AdvanceFrame();
         var_s0 -= 4;
     } while (var_s0 >= 0);
-    if (func_80018E24(D_82203264) == 0) {
+    if (PokeIcon_AreSlotsIdle(D_82203264) == 0) {
         do {
             VsScene_DrawFrame(0);
             BgStage_AdvanceFrame();
-        } while (func_80018E24(D_82203264) == 0);
+        } while (PokeIcon_AreSlotsIdle(D_82203264) == 0);
     }
     var_s0_2 = 1;
     if ((D_822036A4->mode == 0) && (D_822036A4->ruleCategory == 0)) {
@@ -903,7 +901,6 @@ void VsScene_PlayResultsBoard(void) {
     BgStage_RunUntilCondition(30, VsScene_DrawFrame);
 }
 
-M2C_UNK func_8001107C(M2C_UNK *, M2C_UNK, M2C_UNK *); /* extern */
 s32 Audio_PlayCommand(u32 arg0, s32 arg1, s32 arg2);   /* extern */
 extern M2C_UNK D_8F6256E0;
 
@@ -921,7 +918,7 @@ void VsScene_PlayWinLose(void) {
         Audio_PlayCommand(0x3D, 4, 0);
     }
     D_82203268.node.renderFlags |= 0x20;
-    func_8001107C(&D_82203268, 0, &D_8F6256E0);
+    ModelAnim_BindEventTrack(&D_82203268, 0, &D_8F6256E0);
     BgStage_RunUntilCondition(150, &VsScene_DrawFrame);
 }
 
@@ -1244,7 +1241,7 @@ void VsScene_LoadGeoLayout(s32 round) {
 extern StageContext* D_82203204;
 extern ModelLoadContext* D_82203260;
 extern u8 D_01000000[];
-extern u8 D_81000000[];
+extern u8 fragment31_TEXT_START[];
 extern u8 D_8EB00000[];
 extern u8 D_8EC00000[];
 extern u8 D_8ED00000[];
@@ -1256,10 +1253,10 @@ extern u8 D_8F600000[];
 extern u8 D_8F900000[];
 extern u8 D_8FA00000[];
 extern u8 D_8FB00000[];
-extern u8 D_0015B1A0[];
-extern u8 D_0015E220[];
-extern u8 D_002E0BE0[];
-extern u8 D_002E2B90[];
+extern u8 fragment31_ROM_START[];
+extern u8 fragment31_relocs_ROM_END[];
+extern u8 common_menu1_ui_ROM_START[];
+extern u8 common_menu1_ui_ROM_END[];
 extern u8 D_002F5940[];
 extern u8 D_003139C0[];
 extern u8 D_00317EF0[];
@@ -1323,8 +1320,8 @@ s32 VsScene_Run(s32 kind, SessionContext* session) {
     D_82203208 = GfxImage_Allocate(0, 2, 320, 240, 1);
     GfxImage_AttachDepthBuffer(D_82203208, D_82203204->renderTargets[0]->depth_p);
     Font_Init(0x2A, 0);
-    Asset_LoadToSegment(((u32)D_01000000 & 0x0F000000) >> 0x18, D_002E0BE0, D_002E2B90, 0);
-    Fragment_Load(DEMO_FRAGMENT_ID(D_81000000), D_0015B1A0, D_0015E220);
+    Asset_LoadToSegment(((u32)D_01000000 & 0x0F000000) >> 0x18, common_menu1_ui_ROM_START, common_menu1_ui_ROM_END, 0);
+    Fragment_Load(DEMO_FRAGMENT_ID(fragment31_TEXT_START), fragment31_ROM_START, fragment31_relocs_ROM_END);
     Fragment_Load(DEMO_FRAGMENT_ID(D_8F200000), D_003553C0, D_0035C390);
     Fragment_Load(DEMO_FRAGMENT_ID(D_8F500000), D_0035C390, D_0035E790);
     Fragment_Load(DEMO_FRAGMENT_ID(D_8F600000), D_0035E790, D_00369F50);

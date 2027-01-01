@@ -13,14 +13,13 @@ M2C_UNK Menu_Init(s8 *, s32, s8 *, M2C_UNK *, s32, s32);
 M2C_UNK Ui_DrawTexturedDivider(s32, s32, s32, M2C_UNK *);
 extern Entry80066AA0 D_80066AA0[];
 extern M2C_UNK D_800734A8;
-extern s8 *D_800603C0;
 extern s8 D_8007356C;
 s32 Window_DrawAnimatedFrame();
 s32 Pokemon_GetTypeIndex(s32, s32);
-s32 func_8001FA30(u8);
+s32 LabPC_StatusToIconIndex(u8);
 void Ui_FillRectHighlighted(s32, s32, s32, s32, Color_RGBA8);
 void Font_Printf(s32 x, s32 y, const char* fmt, ...);
-void func_80029028(s32, s32, s32, s32, Color_RGBA8);
+void Trade_DrawSolidFillRect(s32, s32, s32, s32, Color_RGBA8);
 
 extern Entry80066AA0 D_80066AA0[];
 extern Entry80066AA0 D_80066AA8;
@@ -48,7 +47,7 @@ void MonSummary_DrawStatusCondition(s32 x, s32 y, BattleMon* mon) {
     if (mon->hp == 0) {
         e = &D_80066AA8;
     } else {
-        e = &D_80066AA0[func_8001FA30(mon->statusCondition)];
+        e = &D_80066AA0[LabPC_StatusToIconIndex(mon->statusCondition)];
     }
     Gfx_SetEnvColor(e->r, e->g, e->b, 0xFF);
     Font_Printf(x, y, e->str);
@@ -135,7 +134,6 @@ extern Color_RGBA8 D_8A203354;
 extern char* D_8A203358;
 extern char* D_8A20335C;
 void Ui_FillRectPrimEnvColor(s32 x, s32 y, s32 w, s32 h, Color_RGBA8 prim, Color_RGBA8 env);
-void func_800189C0(s8*, s32);
 void BgStage_DrawFrame(void);
 /**
  * Draws the てもち list window: footer bar, row backgrounds, the rows and the icons. `mode` is
@@ -161,9 +159,9 @@ void PartyScreen_DrawList(PartyListWindow* window, s32 mode) {
         y = window->window.frame.y + 6;
         for (i = 0; i < 6; i++) {
             gSPDisplayList(gDisplayListHead++, D_80060270);
-            func_80029028(x, y + 1, window->menu.cellWidth, window->menu.cellHeight, D_8A203304);
-            func_80029028(x, y, window->menu.cellWidth, 1, D_8A20334C);
-            func_80029028(x, (y + window->menu.cellHeight) - 1, window->menu.cellWidth, 1, D_8A20334C);
+            Trade_DrawSolidFillRect(x, y + 1, window->menu.cellWidth, window->menu.cellHeight, D_8A203304);
+            Trade_DrawSolidFillRect(x, y, window->menu.cellWidth, 1, D_8A20334C);
+            Trade_DrawSolidFillRect(x, (y + window->menu.cellHeight) - 1, window->menu.cellWidth, 1, D_8A20334C);
             y += window->menu.cellHeight;
         }
 
@@ -180,7 +178,7 @@ void PartyScreen_DrawList(PartyListWindow* window, s32 mode) {
     }
 
     if ((window->window.state == 1) || (window->window.state == 2)) {
-        func_800189C0(sPartyIconList, 0);
+        PokeIcon_ProcessAllSlots(sPartyIconList, 0);
         BgStage_DrawFrame();
         x = window->window.frame.x + 6;
         y = window->window.frame.y + 6;
@@ -190,7 +188,7 @@ void PartyScreen_DrawList(PartyListWindow* window, s32 mode) {
                 Ui_FillRectHighlighted(x + 20, y + 5, 40, 40, D_8A203304);
             } else {
                 gSPDisplayList(gDisplayListHead++, D_80060270);
-                func_80029028(x + 20, y + 5, 40, 40, D_8A203304);
+                Trade_DrawSolidFillRect(x + 20, y + 5, 40, 40, D_8A203304);
             }
             PartyScreen_DrawIcon(x + 20, y + 5, i);
             y += window->menu.cellHeight;
@@ -215,7 +213,6 @@ void PartyScreen_DrawActionMenuRow(s32 x, s32 y, char* label, s32 index, s32 fla
 
 extern u8 D_8A203364[];
 s32 BattleMon_CountMoves(u8* arg0);
-void func_80027804(s8*, void*, s32, s32);
 /**
  * Sets up the action menu window (180x132) for `mon`: つよさをみる / ならびかえ / やめる.
  * つよさをみる is disabled (item flag bit 0) for an invalid species or a Pokémon with no moves.
@@ -234,7 +231,7 @@ void PartyScreen_InitActionMenu(PartyActionMenuWindow* window, s32 x, s32 y, u8*
   window->window.frame.style = 0;
   window->window.frame.color = D_8A203304;
   sp2C = (s8*)&window->items;
-  func_80027804(sp2C, D_8A203364, 3, 3);
+  PointerList_Initialize(sp2C, D_8A203364, 3, 3);
   Menu_Init((s8*)&window->menu, sp2C, (s8*)window->itemFlags, (M2C_UNK *) PartyScreen_DrawActionMenuRow, 168, 36);
   if ((!window) && (!window)) // FAKE: empty if on a repeated test
   {
@@ -257,10 +254,9 @@ void PartyScreen_DrawActionMenu(PartyActionMenuWindow* window) {
     }
 }
 
-extern s8 *D_800603C0;
 M2C_UNK Audio_PlaySystemSound(M2C_UNK);
 s32 Menu_UpdateCursor(s8*);
-s32 func_8002BC14(s32);
+s32 Ui_GetSelectionDirection(s32);
 /**
  * Action menu input: moves the cursor and returns the picked row + 1, -1 for B, else 0.
  * A disabled row (item flag bit 0) plays sound 8 and returns 0.
@@ -272,7 +268,7 @@ s32 PartyScreen_UpdateActionMenu(PartyActionMenuWindow* window) {
     s32 idx;
 
     if (Menu_UpdateCursor((s8*)&window->menu) == 0) {
-        dir = func_8002BC14((s32)D_800603C0);
+        dir = Ui_GetSelectionDirection((s32)gPlayer1Controller);
         if (dir == -1) {
             sp1C = -1;
         } else if (dir == 1) {
@@ -301,7 +297,7 @@ extern char D_8A21D8F8[];
  */
 void MonSummary_DrawStats(s32 x, s32 y, BattleMon* mon) {
     gSPDisplayList(gDisplayListHead++, D_80060270);
-    func_80029028(x, y, 244, 134, D_8A203304);
+    Trade_DrawSolidFillRect(x, y, 244, 134, D_8A203304);
     Font_BeginTranslucentTextRendering();
     Font_SetActive(0x10, 0);
     Gfx_SetEnvColor(0xFF, 0xC8, 0xC8, 0xFF); // #FFC8C8FF
@@ -328,7 +324,7 @@ extern char D_8A21D914[];
  */
 void MonSummary_DrawHeader(s32 x, s32 y, BattleMon* mon) {
     gSPDisplayList(gDisplayListHead++, D_80060270);
-    func_80029028(x, y, 290, 144, D_8A203304);
+    Trade_DrawSolidFillRect(x, y, 290, 144, D_8A203304);
     Font_BeginTranslucentTextRendering();
     Gfx_SetEnvColor(0xFF, 0xFF, 0xFF, 0xFF); // #FFFFFFFF
     Font_EnableTwoCycleTexturing();
@@ -454,7 +450,6 @@ extern char D_8A21D990[];
 void Ui_DrawImageInStrips(s32, s32, s32);
 
 s32 BattleMon_GetMoveIndex(u8*, s32);
-u32 func_800566BC(const char*);
 /**
  * Draws the moves page's move list: each move name in its type color with PP cur/max,
  * laid out by the C button that picks it, and a frame on `selected_slot`. Max PP adds
@@ -498,7 +493,7 @@ void MonSummary_DrawMoveList(s32 base_x, s32 base_y, s32 mon, s32 selected_slot)
         Font_SetActive(8, 0);
         x = D_8A203384[i].nameX + base_x;
         if (D_8A203384[i].center) {
-            x = x - (func_800566BC(str) >> 1) * 0x14 + 0x8C;
+            x = x - (strlen(str) >> 1) * 0x14 + 0x8C;
         }
         Font_Printf(x, D_8A203384[i].nameY + base_y, str);
         Font_EndTexturedTextRendering();
@@ -525,7 +520,7 @@ void MonSummary_DrawMoveList(s32 base_x, s32 base_y, s32 mon, s32 selected_slot)
  */
 void MonSummary_DrawMovesHeader(s32 x, s32 y, BattleMon* mon) {
     gSPDisplayList(gDisplayListHead++, D_80060270);
-    func_80029028(x, y, 290, 78, D_8A203304);
+    Trade_DrawSolidFillRect(x, y, 290, 78, D_8A203304);
     Font_BeginTranslucentTextRendering();
     Gfx_SetEnvColor(0xFF, 0xFF, 0xFF, 0xFF); // #FFFFFFFF
     Font_EnableTwoCycleTexturing();

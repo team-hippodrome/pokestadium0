@@ -6,7 +6,7 @@
 void GbEmu_PauseEmulation(void);
 void GbEmu_Delay(OSTime);
 void osViSetXScale(f32);
-void func_80008014(s32, s32, s32);
+void CrashScreen_SetDrawInfo(s32, s32, s32);
 extern s8* D_81154C30[];
 extern s32 D_81154C3C;
 /**
@@ -22,7 +22,7 @@ void GbEmu_PauseAndBlankScreen(void) {
     GbEmu_Delay(20);
     osViSetXScale(1.0f);
     osViSwapBuffer(*(s32*)(D_81154C30[D_81154C3C] + 8));
-    func_80008014(*(s32*)(D_81154C30[D_81154C3C] + 8), 0x140, 0x10);
+    CrashScreen_SetDrawInfo(*(s32*)(D_81154C30[D_81154C3C] + 8), 0x140, 0x10);
     bzero(*(s32*)(D_81154C30[D_81154C3C] + 8), 0x25800);
 }
 
@@ -280,7 +280,6 @@ typedef struct GbPlayerTask {
 extern u8 D_000DA9B0[];
 extern u8 D_0015A9B0[];
 extern u8 D_80077F40[];
-extern u8 D_800AAFE0[];
 extern u8 D_8111E308;
 extern s16 D_8111E30C;
 extern s16 D_8111E310;
@@ -299,14 +298,10 @@ extern u8 D_81154C4D;
 extern u8 D_81154C4E;
 extern s8 D_81154C4F;
 extern u8 D_811565F0[];
-s8* func_800051F0(s32, s32, s32, s32, s32);
-s32 func_800023C4(s32, s32, u32);
-void func_80003824(s32, u8*, u8*, s32);
-void func_800093E0(u8*, u8*);
-s32 func_80025BD8(void);
-void func_800535A0(u8*);
-void func_80058FB0(s32);
-void GbPak_StartIoThread(s32, s32, u8*);
+s32 MainPool_Alloc(s32, s32, u32);
+void Dma_WriteChunks(s32, u8*, u8*, s32);
+s32 GbSave_GetActivePort(void);
+void GbPak_StartIoThread(s32, s32, OSMesgQueue*);
 s32 GbEmu_LoadCartridge(s32, s32, s32, s32, s8*);
 void AudioLoad_Init(void);
 void GbApu_Reset(s32);
@@ -320,9 +315,9 @@ void GbApu_Reset(s32);
  */
 void GbEmu_Init(s8* params) {
 
-    D_81154C30[0] = func_800051F0(0, 2, 0x140, 0xF0, 1);
-    D_81154C30[1] = func_800051F0(0, 2, 0x140, 0xF0, 1);
-    D_81154C38 = func_800023C4((u32) D_0015A9B0 - (u32) D_000DA9B0 + 0x158000, 0, (u32) D_000DA9B0);
+    D_81154C30[0] = GfxImage_Allocate(0, 2, 0x140, 0xF0, 1);
+    D_81154C30[1] = GfxImage_Allocate(0, 2, 0x140, 0xF0, 1);
+    D_81154C38 = MainPool_Alloc((u32) D_0015A9B0 - (u32) D_000DA9B0 + 0x158000, 0, (u32) D_000DA9B0);
     if (D_81154C38 == 0) {
         D_81154C4E = 1;
         D_81154C48 = 3;
@@ -330,24 +325,24 @@ void GbEmu_Init(s8* params) {
     }
     D_81154C3C = 0;
     AudioLoad_Init();
-    func_80003824(D_81154C38, D_000DA9B0, D_0015A9B0, 0);
+    Dma_WriteChunks(D_81154C38, D_000DA9B0, D_0015A9B0, 0);
     GbApu_Reset(D_81154C38);
     D_81154C38 = (D_81154C38 + (u32) D_0015A9B0) - (u32) D_000DA9B0;
     GbApu_ResetChannels();
     osCreateMesgQueue(D_81154B24, (u8*)D_81154B20, 1);
     osCreateMesgQueue(D_81154B8C, D_81154B88, 1);
-    func_800535A0(D_80077F40);
-    func_80058FB0(0x2A);
-    func_80058FB0(0x80);
+    osViSetMode(D_80077F40);
+    osViSetSpecialFeatures(0x2A);
+    osViSetSpecialFeatures(0x80);
     GbEmu_PauseAndBlankScreen();
-    func_800093E0(D_8112A960, D_811565F0);
-    GbPak_StartIoThread(0xC, 0x12, D_800AAFE0);
+    Yay0_Decompress(D_8112A960, D_811565F0);
+    GbPak_StartIoThread(0xC, 0x12, &gSIEventMesgQueue);
     D_8111E308 = *(u8*)(params + 0x2202);
     if (D_8111E308 >= 3) {
         D_8111E308 = 0;
     }
     D_81154C4F = D_8111E308;
-    switch (GbEmu_LoadCartridge(*(s32*)(D_81154C30[D_81154C3C] + 8), D_81154C38, 0x158000, func_80025BD8(), params)) {
+    switch (GbEmu_LoadCartridge(*(s32*)(D_81154C30[D_81154C3C] + 8), D_81154C38, 0x158000, GbSave_GetActivePort(), params)) {
         case 1:
         default:
             D_81154C4E = 1;
@@ -389,7 +384,6 @@ void GbAudio_FrameStub(void);
 void GbAudio_RampToSilence(void);
 s32 GbPak_HasUnsavedSramBlocks(void);
 void GbEmu_BlackScreenAndFail(s32);
-void func_80004F34(void*, s32);
 void GbEmu_ClearStatusBar(void);
 void Cont_StartReadInputs(void);
 void Cont_ReadInputs(void);
@@ -850,9 +844,9 @@ void GbEmu_RunFrame(s8* params) {
 
     osWritebackDCacheAll();
     osViSwapBuffer(*(void**)(D_81154C30[D_81154C3C] + 8));
-    func_80008014(*(s32*)(D_81154C30[D_81154C3C] + 8), 0x140, 0x10);
+    CrashScreen_SetDrawInfo(*(s32*)(D_81154C30[D_81154C3C] + 8), 0x140, 0x10);
     if (D_800AA148 == 0) {
-        func_80004F34(&D_81154B20[D_81154C3C], 0);
+        Sched_SubmitTask(&D_81154B20[D_81154C3C], 0);
         D_81154C4C = 1;
         D_81154C3C ^= 1;
     }

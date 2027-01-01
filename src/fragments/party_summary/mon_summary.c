@@ -16,27 +16,21 @@
 // Declared here instead of in a header: the callers of these disagree on their types.
 M2C_UNK Ui_DrawTexturedDivider(s32, s32, s32, M2C_UNK *);
 M2C_UNK Ui_DrawTintedScreenBackground(M2C_UNK, M2C_UNK, u8, u8, s32);
-M2C_UNK func_80019008(s32, s32, M2C_UNK);
-M2C_UNK func_8001B5F0();
 M2C_UNK Ui_DrawFrameLeftCorners(s32, s32, s32, M2C_UNK *);
 extern M2C_UNK D_800734A8;
-extern s8 *D_800603C0;
 extern s8 D_8007356C;
 s32 Window_DrawAnimatedFrame();
-s32 func_80020CE4(s32, s32, s32);
-u8* func_800196F8(s32);
 void Font_Printf(s32 x, s32 y, const char* fmt, ...);
-void func_80022118(s32);
-void func_80022188(s32);
-void func_80029028(s32, s32, s32, s32, Color_RGBA8);
+void GbSave_ValidateBeforeWrite(s32);
+void GbSave_RequirePakPresent(s32);
+void Trade_DrawSolidFillRect(s32, s32, s32, s32, Color_RGBA8);
 void GbSave_RunReportErrorLoop(s32);
 
 extern s32 D_8A21DE08;
 extern M2C_UNK D_8A21DE10;
 
 s32 Display_IsFrameReady(void);
-s32 func_80002BA4(void*, s32);
-s32 func_80017304(s32, BinArchive*, s32, void*, s32);
+s32 MainPool_InitState(void*, s32);
 s32 Type_ToTableIndex(s32);
 s32 BattleMon_CountMoves(u8* arg0);
 s32 BattleMon_GetMoveIndexChecked();
@@ -120,9 +114,9 @@ s32 MonSummary_DrawMoveInfo(s32 x, s32 y, s32 mon, s32 slot)
     s32 move;
     MonSummary_DrawMoveBackdrop(x + 4, y + 2, (u8*)sMoveBackdrops[slot]);
     gSPDisplayList(gDisplayListHead++, D_80060270);
-    func_80029028(x, y, 290, 2, D_8A203424);
-    func_80029028(x, y + 2, 4, 130, D_8A203424);
-    func_80029028(x + 286, y + 2, 4, 130, D_8A203424);
+    Trade_DrawSolidFillRect(x, y, 290, 2, D_8A203424);
+    Trade_DrawSolidFillRect(x, y + 2, 4, 130, D_8A203424);
+    Trade_DrawSolidFillRect(x + 286, y + 2, 4, 130, D_8A203424);
     move = BattleMon_GetMoveIndexChecked(mon, slot);
     if (move != (-2)) {
         s32 type_id;
@@ -166,7 +160,7 @@ void MonSummary_DrawModelPreview(s32 x, s32 y, s32 mon) {
     s32 i;
     s32 n;
 
-    tex = func_800196F8(sPartyModelPreview);
+    tex = PokeIcon_RenderPreview(sPartyModelPreview);
     BgStage_DrawFrame();
     gSPDisplayList(gDisplayListHead++, D_80060290);
     gDPSetAlphaCompare(gDisplayListHead++, G_AC_NONE);
@@ -205,9 +199,9 @@ void MonSummary_InitPageWindow(MonSummaryWindow* window, s32 x, s32 y, s32 mon) 
     while (Display_IsFrameReady() == 0) {
     }
     for (i = 0; i < count; i++) {
-        handle = func_80002BA4(sMoveBackdropPools[i], 0x14800);
+        handle = MainPool_InitState(sMoveBackdropPools[i], 0x14800);
         move = BattleMon_GetMoveIndexChecked(mon, i);
-        sMoveBackdrops[i] = func_80017304(handle, sMoveBackdropArchive, Type_ToTableIndex((move == -2) ? 0 : gMoveData[move].type), D_8A21DA58, 0x3000);
+        sMoveBackdrops[i] = BinArchive_LoadFileToPool(handle, sMoveBackdropArchive, Type_ToTableIndex((move == -2) ? 0 : gMoveData[move].type), D_8A21DA58, 0x3000);
     }
 }
 
@@ -245,7 +239,7 @@ void MonSummary_DrawPage(MonSummaryWindow* window, s32 page)
     if ((window->modelLoaded) == 0)
     {
       window->modelLoaded = 1;
-      func_80019008(sPartyModelPreview, window->mon, 0x108D);
+      PokeIcon_SetPreviewMon(sPartyModelPreview, window->mon, 0x108D);
     }
     MonSummary_DrawModelPreview(50, 90, window->mon);
   }
@@ -261,8 +255,8 @@ s32 MonSummary_UpdateMoveCursor(MonSummaryWindow* window) {
     u16 temp_v0;
 
     var_s0 = -1;
-    if (func_80022B40() != 0) {
-        temp_v0 = ((Controller*)D_800603C0)->buttonPressed;
+    if (GbSave_GetPresentPortMask() != 0) {
+        temp_v0 = ((Controller*)gPlayer1Controller)->buttonPressed;
         if (temp_v0 & 8) {
             var_s0 = 0;
         } else if (temp_v0 & 1) {
@@ -344,7 +338,7 @@ void PartyScreen_ReadParty(ByteMatrix* table) {
     sp1C = (s32)table->rows;
     temp_v0 = Deck_Open(0x20, sPartyGbPort, 0, 0);
     sp18 = temp_v0;
-    table->count = func_80020CE4(sp1C, table->capacity, temp_v0);
+    table->count = Deck_ReadEntries(sp1C, table->capacity, temp_v0);
     Deck_CloseAndFlush(sp18);
 }
 
@@ -359,7 +353,7 @@ void PartyScreen_WriteParty(s32* mon_list, s32 screen) {
     s32 temp_s3;
 
     sp2C = (s32*)mon_list[0];
-    func_80022118(sPartyGbPort);
+    GbSave_ValidateBeforeWrite(sPartyGbPort);
     temp_s3 = Deck_Open(0x20, sPartyGbPort, 0, 1);
 
     for (i = 0; i < mon_list[2]; i++) {
@@ -367,15 +361,13 @@ void PartyScreen_WriteParty(s32* mon_list, s32 screen) {
     }
 
     Deck_CloseAndFlush(temp_s3);
-    if (func_8002207C(sPartyGbPort) == 0) {
+    if (GbSave_RebuildAndWriteSave(sPartyGbPort) == 0) {
         GbSave_RunReportErrorLoop(sPartyGbPort);
         PartyScreen_Draw((M2C_UNK*)screen);
     }
-    func_80022188(sPartyGbPort);
+    GbSave_RequirePakPresent(sPartyGbPort);
 }
 
-void func_80027410(s8 *, s8 *, s32, s32, s32);
-void func_80027804(s8 *, s8 *, s32, s32);
 /**
  * Starts the てもち screen at state 1: reads the party, builds the list and the icons.
  * Seen in play (2026-11-14): ran once as the screen opened.
@@ -389,9 +381,9 @@ void PartyScreen_SetupList(PartyScreen* screen) {
     for (i = 0; i < 6; i++) {
         screen->monPointers[i] = &screen->mons[i];
     }
-    func_80027410((s8*)&screen->monTable, (s8*)screen->mons, 0x50, 6, 0);
+    TableView_Initialize((s8*)&screen->monTable, (s8*)screen->mons, 0x50, 6, 0);
     PartyScreen_ReadParty((s8*)&screen->monTable);
-    func_80027804((s8*)&screen->monList, (s8*)screen->monPointers, 6, screen->monTable.count);
+    PointerList_Initialize((s8*)&screen->monList, (s8*)screen->monPointers, 6, screen->monTable.count);
     for (i = 0; i < screen->monTable.count; i++) {
         PokeIcon_SetMonSlot((PokeIconRenderer*)sPartyIconList, i, (BattleMon*)(screen->monTable.rows + i * 0x50),
                       GPACK_RGBA5551(D_8A203304.r, D_8A203304.g, D_8A203304.b, 1));
@@ -483,7 +475,7 @@ void PartyScreen_CloseWindow(PartyScreen* screen, s32 next_state, s32 next_windo
 }
 
 s32 Menu_UpdateCursor(s8*);
-s32 func_8002BC14(s32);
+s32 Ui_GetSelectionDirection(s32);
 void SavePrompt_Init(s8*, s32, s32);
 void Menu_ClearItemFlags(s8*);
 s32 SavePrompt_Update(s8*);
@@ -520,7 +512,7 @@ M2C_UNK PartyScreen_Update(PartyScreen* ctx) {
             if (Menu_UpdateCursor(&arg0->listWindow.menu) != 0) {
                 arg0->listWindow.window.animTimer = (arg0->listWindow.window.state <= 0) ? arg0->listWindow.window.animTimer : 4;
             } else {
-                res = func_8002BC14((s32)D_800603C0);
+                res = Ui_GetSelectionDirection((s32)gPlayer1Controller);
                 if (res == -1) {
                     Audio_PlaySystemSound(3);
                     if (arg0->dirty != 0) {
@@ -575,7 +567,7 @@ M2C_UNK PartyScreen_Update(PartyScreen* ctx) {
             if (Menu_UpdateCursor(&arg0->listWindow.menu) != 0) {
                 arg0->listWindow.window.animTimer = (arg0->listWindow.window.state <= 0) ? arg0->listWindow.window.animTimer : 4;
             } else {
-                res = func_8002BC14((s32)D_800603C0);
+                res = Ui_GetSelectionDirection((s32)gPlayer1Controller);
                 if (res == -1) {
                     Audio_PlaySystemSound(3);
                     arg0->state = 1;
@@ -598,7 +590,7 @@ M2C_UNK PartyScreen_Update(PartyScreen* ctx) {
             }
             break;
         case 4:
-            res = func_8002BC14((s32)D_800603C0);
+            res = Ui_GetSelectionDirection((s32)gPlayer1Controller);
             if (res == -1) {
                 Audio_PlaySystemSound(3);
                 PartyScreen_CloseWindow(arg0, 1, (s32)&arg0->listWindow);
@@ -611,7 +603,7 @@ M2C_UNK PartyScreen_Update(PartyScreen* ctx) {
             break;
         case 5:
             if (MonSummary_UpdateMoveCursor(&arg0->summaryWindow) == 0) {
-                res = func_8002BC14((s32)D_800603C0);
+                res = Ui_GetSelectionDirection((s32)gPlayer1Controller);
                 if (res == -1) {
                     Audio_PlaySystemSound(3);
                     arg0->state = 4;
@@ -662,7 +654,6 @@ void PartyScreen_Load(void) {
     PartyScreen_SetupList(&sPartyScreen);
 }
 
-typedef struct ColF50 { u8 r, g, b, a; } ColF50;
 extern s32 D_8A203428;
 extern s32 D_8A20342C;
 /*
@@ -674,14 +665,13 @@ extern s32 D_8A20342C;
 extern s32 D_8A203428_2;
 extern M2C_UNK D_8A21D9E4;
 M2C_UNK GbSave_DrawSummaryBar(M2C_UNK, M2C_UNK *, M2C_UNK *, s32);
-void func_8002C8D8(ColF50*, ColF50, f32);
 /**
  * Fade frame for BgStage_RunUntilCondition: steps the background tint counter up to 8, then
  * back down, and draws the pak summary bar on top.
  * Seen in play (2026-11-14): ran as the てもち screen opened and as it closed.
  */
 s32 PartyScreen_FadeFrame(u8 unused) {
-    ColF50 sp2C;
+    Color_RGBA8 sp2C;
     M2C_UNK *var_a1;
     s32 n;
 
@@ -701,7 +691,7 @@ s32 PartyScreen_FadeFrame(u8 unused) {
     }
     GbSave_DrawSummaryBar(0, var_a1, &D_8A21D9E4, D_8A21DE08);
     n = D_8A203428;
-    func_8002C8D8(&sp2C, *(ColF50*)&D_8A203300, n / (f64)8.0f);
+    sp2C = Color_InterpolateFromGray(*(Color_RGBA8*)&D_8A203300, n / (f64)8.0f);
     Ui_DrawTintedScreenBackground(56, 480, sp2C.r, sp2C.g, sp2C.b);
     if (D_8A20342C == 0) {
         n = D_8A203428;
@@ -719,8 +709,8 @@ s32 PartyScreen_FadeFrame(u8 unused) {
 void PartyScreen_RunFrame(s32 unused) {
     Cont_StartReadInputs();
     Cont_ReadInputs();
-    func_8001B5F0();
-    func_800158C0();
+    Input_ResetRepeatState();
+    GeoRender_AdvanceFrameCounter();
     PartyScreen_Draw(&sPartyScreen);
     PartyScreen_Update(&sPartyScreen);
 }
@@ -742,8 +732,8 @@ s32 PartyScreen_Init(UNUSED s32 arg0, UNUSED s32 arg1, UNUSED s32 arg2) {
     sPartyIconList = (s8*)PokeIcon_CreateRenderList(D_8A21DA48, 6, 0x28, 0x28);
     PokeIcon_OpenModelArchives();
 
-    Fragment_Load(((((u32)D_81000000) & 0x0FF00000) >> 0x14) - 0x10, D_0015B1A0, D_0015E220);
-    Asset_LoadToSegment(((u32)D_01000000 & 0x0F000000) >> 0x18, D_002E0BE0, D_002E2B90, 0);
+    Fragment_Load(((((u32)fragment31_TEXT_START) & 0x0FF00000) >> 0x14) - 0x10, fragment31_ROM_START, fragment31_relocs_ROM_END);
+    Asset_LoadToSegment(((u32)D_01000000 & 0x0F000000) >> 0x18, common_menu1_ui_ROM_START, common_menu1_ui_ROM_END, 0);
     Asset_LoadToSegment(((u32)D_04000000 & 0x0F000000) >> 0x18, D_00400F70, D_004076E0, 0);
 
     D_8A21DA58 = MainPool_Alloc(0x3000, 0);

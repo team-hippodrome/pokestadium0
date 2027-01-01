@@ -31,7 +31,7 @@ extern char D_8910DB88[];
 extern char D_8910DB94[];
 extern char D_8910DBA0[];
 s32 LabPCList_GetColumnCursorX(LabPCListScreen* screen);
-void func_80029028(s32, s32, s32, s32, Color_RGBA8);
+void Trade_DrawSolidFillRect(s32, s32, s32, s32, Color_RGBA8);
 void Ui_FillRectHighlighted(s32, s32, s32, s32, Color_RGBA8);
 void Font_SetColorForFlags(s32);
 void Gfx_DrawTextureIa8(s32 x1, s32 y1, s32 draw_width, s32 height, u8* texture, s32 load_width, s32 texture_spread_x_mode);
@@ -50,11 +50,11 @@ void LabPCList_DrawDetailColumns(LabPCListScreen* screen, s32 left, s32 top, s32
     s32 hl;
 
     gSPDisplayList(gDisplayListHead++, D_80060270);
-    func_80029028(left, screen->listFrame.y, 38, 20, *(Color_RGBA8*)D_8910A85C);
-    func_80029028(left + 38, screen->listFrame.y, 80, 20, *(Color_RGBA8*)D_8910A860);
+    Trade_DrawSolidFillRect(left, screen->listFrame.y, 38, 20, *(Color_RGBA8*)D_8910A85C);
+    Trade_DrawSolidFillRect(left + 38, screen->listFrame.y, 80, 20, *(Color_RGBA8*)D_8910A860);
     i = screen->pageColumnStart[screen->page];
     for (x = left + 120; x < screen->listFrame.width; i++) {
-        func_80029028(x, top, screen->columnWidths[i], 20, *(Color_RGBA8*)&D_8910A85C[(i & 1) * 4]);
+        Trade_DrawSolidFillRect(x, top, screen->columnWidths[i], 20, *(Color_RGBA8*)&D_8910A85C[(i & 1) * 4]);
         x += screen->columnWidths[i];
     }
     if (flags & 0x10) {

@@ -61,24 +61,22 @@ s32 GbPak_InitializeCartridgeMapper(unk_D_8122B2C0* arg0);
  * if that returns 0, calls osGbpakReadWrite with the handle at 0x50, the
  * mode 0 (GbPak_WriteMapperRegister passes 1 here), the address (word94 & 0x1FFF) | 0xA000,
  * the buffer D_811564A0 and a length of 0x20; if that also returns 0, calls
- * func_80057910(D_811564A0, entry, 0x20) where entry is the 0x20-byte record
+ * bcmp(D_811564A0, entry, 0x20) where entry is the 0x20-byte record
  * number byte9C of the table at D_811564C0. If the last result is 0 the byte
  * at 0xA2 is reset to 0. The saved byte at 0x98 is restored and the first
  * non-zero (or final) result is returned.
  *
- * What osGbpakReadWrite mode 0 and func_80057910 do, and what the two tables
+ * What osGbpakReadWrite mode 0 and bcmp do, and what the two tables
  * hold, is not established. Matching notes: the unused first local `pad`
  * places `sp28` at sp+0x28, and the table index is scaled as
  * `(x << 1) << 4` because a single `<< 5` (or `* 0x20`) uses one temporary
  * register fewer and does not match.
  */
 s32 GbPak_SelectRamBank(u8*, s32);
-s32 func_80057910(M2C_UNK *, void *, u32); /* extern */
 extern M2C_UNK D_811564A0;
 extern M2C_UNK D_811564C0;
 s32 GbPak_VerifyProbeBlock(void *arg0);
 
-s32 func_80051110(s32, s8 *, s8 *);             /* extern */
 
 s32 GbPak_CheckCartInserted(s8 *arg0);
 
@@ -184,7 +182,7 @@ restart:
             if (ch->error != 0) {
                 goto fail;
             }
-            if (func_80057910(ch->verifyBuf, ch->ramBuf + (i << 8), 0x100) != 0) {
+            if (bcmp(ch->verifyBuf, ch->ramBuf + (i << 8), 0x100) != 0) {
                 if (retries == 0) {
                     goto fail;
                 }
@@ -462,7 +460,6 @@ extern OSMesg D_811561B8[4];
 extern OSThread D_81154C68;
 extern u8 D_81155E18[];
 void osCreateMesgQueue(OSMesgQueue*, OSMesg*, s32);
-void func_80051B20(OSThread*, s32, void (*)(), s32, u8*, s32);
 void osStartThread(OSThread*);
 void GbPak_IoThreadMain();
 /**
@@ -490,7 +487,7 @@ void GbPak_StartIoThread(s32 arg0, s32 arg1, s32 arg2) {
         D_811561C8[i].pfs = &D_81156018[i];
     }
     osCreateMesgQueue(&D_81156458, D_811561B8, 4);
-    func_80051B20(&D_81154C68, arg0, GbPak_IoThreadMain, 0, D_81155E18, arg1);
+    osCreateThread(&D_81154C68, arg0, GbPak_IoThreadMain, 0, D_81155E18, arg1);
     osStartThread(&D_81154C68);
 }
 
@@ -1146,8 +1143,8 @@ s32 GbEmu_BlackScreenAndFail(s32 arg0) {
 }
 
 void GbEmu_AnimateLoadingScreen(void);
-void func_800093E0(void*, void*);
-s32 func_80025BD8(void);
+void Yay0_Decompress(void*, void*);
+s32 GbSave_GetActivePort(void);
 void osViSetXScale(f32);
 void GbEmu_PauseAndBlankScreen(void);
 void GbPak_QueueNextBankLoad(GbPakChannel*);
@@ -1222,7 +1219,7 @@ s32 GbEmu_LoadCartridge(s32 arg0, s32 arg1, s32 arg2, s32 arg3, u8* arg4) {
         *p++ = 1;
     }
     GbEmu_ClearStatusBar();
-    i = func_80025BD8();
+    i = GbSave_GetActivePort();
     D_811561C8[i].request = 0x80;
     osSendMesg(&D_81156458, i, 1);
     while (D_81156475 != 0) {
@@ -1280,7 +1277,7 @@ s32 GbEmu_LoadCartridge(s32 arg0, s32 arg1, s32 arg2, s32 arg3, u8* arg4) {
     cur->sum = 0;
 
     if (cur->bankList == NULL) {
-        GbEmu_DrawLoadingScreen((u16*)arg0, M2C_FIELD(arg4, u8 (**)[0xC80], 0x2204), func_80025BD8(), D_81156540.colorIndex);
+        GbEmu_DrawLoadingScreen((u16*)arg0, M2C_FIELD(arg4, u8 (**)[0xC80], 0x2204), GbSave_GetActivePort(), D_81156540.colorIndex);
         GbEmu_DrawStatusBar();
         osWritebackDCacheAll();
         osViBlack(0);
@@ -1321,8 +1318,8 @@ s32 GbEmu_LoadCartridge(s32 arg0, s32 arg1, s32 arg2, s32 arg3, u8* arg4) {
         for (i = 0; i < (D_81156540.sramSize >> 13); i++) {
             cur->sramState[i] = 0;
         }
-        func_800093E0(D_8112AF3C, D_811645F0);
-        func_800093E0(D_81130024, D_811725F0);
+        Yay0_Decompress(D_8112AF3C, D_811645F0);
+        Yay0_Decompress(D_81130024, D_811725F0);
     } else {
         GbEmu_DrawAccessOverlay(0);
         osWritebackDCacheAll();

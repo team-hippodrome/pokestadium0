@@ -85,9 +85,9 @@ s32 GbPak_InitializeCartridgeMapper(unk_D_8122B2C0* arg0) {
  * GbPak_VerifyProbeBlock
  *
  * Operates on a record arg0 that looks like the one GbPak_TransferBankedRam
- * takes (it holds a handle at 0x50 and is passed to func_81102344 in both),
+ * takes (it holds a handle at 0x50 and is passed to GbPak_SelectRamBank in both),
  * but that is inferred from those uses only. Sets the byte at 0xA2 to 2 and
- * saves then clears the byte at 0x98. Calls func_81102344(arg0, word94 >> 13) (the same
+ * saves then clears the byte at 0x98. Calls GbPak_SelectRamBank(arg0, word94 >> 13) (the same
  * bank-select helper GbPak_TransferBankedRam uses with address / 0x2000);
  * if that returns 0, calls osGbpakReadWrite with the handle at 0x50, the
  * mode 0 (GbPak_WriteMapperRegister passes 1 here), the address (word94 & 0x1FFF) | 0xA000,
@@ -103,7 +103,7 @@ s32 GbPak_InitializeCartridgeMapper(unk_D_8122B2C0* arg0) {
  * `(x << 1) << 4` because a single `<< 5` (or `* 0x20`) uses one temporary
  * register fewer and does not match.
  */
-s32 func_81102344(u8*, s32);
+s32 GbPak_SelectRamBank(u8*, s32);
 extern M2C_UNK D_811564A0;
 extern M2C_UNK D_811564C0;
 /**
@@ -121,7 +121,7 @@ s32 GbPak_VerifyProbeBlock(void *ch) {
     M2C_FIELD(ch, s8 *, 0xA2) = 2;
     sp28 = (s32) M2C_FIELD(ch, u8 *, 0x98);
     M2C_FIELD(ch, u8 *, 0x98) = 0U;
-    var_v0 = func_81102344(ch, (u32) M2C_FIELD(ch, u32 *, 0x94) >> 0xD);
+    var_v0 = GbPak_SelectRamBank(ch, (u32) M2C_FIELD(ch, u32 *, 0x94) >> 0xD);
     var_v1 = var_v0;
     if (var_v0 == 0) {
         var_v0 = osGbpakReadWrite(M2C_FIELD(ch, s32 *, 0x50), 0, ((M2C_FIELD(ch, u32 *, 0x94) & 0x1FFF) | 0xA000) & 0xFFFF, &D_811564A0, 0x20);
@@ -138,7 +138,6 @@ s32 GbPak_VerifyProbeBlock(void *ch) {
     return var_v1;
 }
 
-s32 func_80051110(s32, s8 *, s8 *);             /* extern */
 
 /**
  * Reads the Transfer Pak status into status (0x9B) and fails with 0x63 unless bits 0 and 3 are
@@ -152,7 +151,7 @@ s32 GbPak_CheckCartInserted(s8 *arg0) {
     s32 var_v1;
 
     M2C_FIELD(arg0, s8 *, 0xA2) = 1;
-    temp_v0 = func_80051110(M2C_FIELD(arg0, s32 *, 0x50), arg0 + 0x9B, arg0);
+    temp_v0 = osGbpakCheckConnector(M2C_FIELD(arg0, s32 *, 0x50), arg0 + 0x9B);
     var_v1 = temp_v0;
     if ((temp_v0 == 0) && ((M2C_FIELD(arg0, u8 *, 0x9B) & 9) != 9)) {
         var_v1 = 0x63;
@@ -243,7 +242,7 @@ s32 GbPak_SelectRomAddress(unk_D_8122B2C0* arg0, s32 arg1) {
  * Seen in play (2026-11-14) ran when the GB Player started (main menu GB, はい "Yes") with JP Green in the
  * Transfer Pak; called from GbPak_WriteVerifiedSramBlock.
  */
-s32 GbPak_SelectRamBank(unk_D_8122B2C0* arg0, s32 arg1) {
+s32 GbPak_SelectRamBank(u8* arg0, s32 arg1) {
     s32 var_v1;
 
     var_v1 = 0;
@@ -349,7 +348,7 @@ s32 GbPak_ReadRomSummed(u8* arg0) {
 }
 
 s32 GbPak_ProbeCartridge(u8*);
-s32 func_81102344(u8*, s32);
+s32 GbPak_SelectRamBank(u8*, s32);
 s32 GbPak_CheckTransferStatus(OSPfs*);
 
 /**
@@ -375,7 +374,7 @@ s32 GbPak_TransferBankedRam(u8* arg0, s32 arg1) {
     var_s2 = M2C_FIELD(arg0, s32*, 0x8C);
     var_s1 = M2C_FIELD(arg0, s32*, 0x80);
     while ((var_v0 == 0) && (var_s1 != 0)) {
-        var_v0 = func_81102344(arg0, var_s2 / 0x2000);
+        var_v0 = GbPak_SelectRamBank(arg0, var_s2 / 0x2000);
         var_v1 = var_v0;
         if (var_v0 == 0) {
             temp_v0 = var_s2 & 0x1FFF;

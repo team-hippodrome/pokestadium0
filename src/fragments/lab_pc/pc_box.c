@@ -43,10 +43,10 @@ void LabPC_WriteBoxEntries(s32 deck_type, s32 port, s32 index, PcBoxStorage* box
     }
 }
 
-s32 func_8002207C(s32);
-void func_80022118(s32);
-void func_80022188(s32);
-void func_800230C4(s32);
+s32 GbSave_RebuildAndWriteSave(s32);
+void GbSave_ValidateBeforeWrite(s32);
+void GbSave_RequirePakPresent(s32);
+void GbSave_RebuildHeldSpecies(s32);
 void Save_CommitPokemonRecords(void);
 void GbSave_RunReportErrorLoop(s32);
 void PcBox_DrawScreen(PcBoxScreen* arg0);
@@ -72,7 +72,7 @@ void PcBox_SaveChanges(PcBoxScreen* screen) {
         }
     }
     if (any != 0) {
-        func_80022118(D_89019108);
+        GbSave_ValidateBeforeWrite(D_89019108);
     }
     for (i = 0; i < 8; i++) {
         if (screen->gbBoxEntries[i].dirty != 0) {
@@ -87,12 +87,12 @@ void PcBox_SaveChanges(PcBoxScreen* screen) {
         }
     }
     if (any != 0) {
-        func_800230C4(D_89019108);
-        if (func_8002207C(D_89019108) == 0) {
+        GbSave_RebuildHeldSpecies(D_89019108);
+        if (GbSave_RebuildAndWriteSave(D_89019108) == 0) {
             GbSave_RunReportErrorLoop(D_89019108);
             PcBox_DrawScreen(screen);
         }
-        func_80022188(D_89019108);
+        GbSave_RequirePakPresent(D_89019108);
     }
     if (any2 != 0) {
         Save_CommitPokemonRecords();
@@ -180,7 +180,6 @@ s32 LabPC_AllBoxesEmpty(ByteMatrix* table) {
 
 void Window_SetRect(void* arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4);
 void Window_InitLabeled(void* arg0, s32 arg1, s32 arg2, s32 arg3, Color_RGBA8 arg4, char* arg5);
-M2C_UNK func_8000B2F4(s32);
 extern u8 D_8900A870[];
 extern char D_89018E60[];
 extern char D_89018E68[];
@@ -203,9 +202,9 @@ void PcBox_InitMonStatusWindow(PcBoxConfirmWindow* win, s32 x, s32 y, s32 mon, s
     win->choice.count = 2;
     win->choice.cursor = 0;
     win->choice.controller = (Controller*)gPlayer1Controller;
-    func_8000B2F4(gPlayer1Controller);
+    Input_SetRepeatController(gPlayer1Controller);
     win->choice.controller = (Controller*)controller;
-    func_8000B2F4(controller);
+    Input_SetRepeatController(controller);
     win->title = (char*)prompt;
     win->mon = (BattleMon*)mon;
     win->animLoaded = 0;
@@ -300,7 +299,7 @@ extern Slot89007678 D_8900A884[];
 extern u8 D_8007356C[];
 extern Gfx D_80060270[];
 extern Gfx D_80060290[];
-extern Gfx D_80060398[];
+extern Gfx gUiRestoreTextureDL[];
 extern Color_RGBA8 D_8900A874;
 extern Color_RGBA8 D_8900A878;
 extern Color_RGBA8 D_8900A5BC;
@@ -321,16 +320,13 @@ extern char D_89018EDC[];
 extern char D_89018EE0[];
 extern char D_89018EE4[];
 void BgStage_DrawFrame(void);
-void func_80019008(s32, BattleMon*, s32);
-u8* func_800196F8(s32);
-void func_8001AAE4(u8, u8, u8, u8);
-void func_8001ABE8(void);
-void func_8001AC3C(void);
+void Gfx_SetPrimColor(u8, u8, u8, u8);
+void Font_EnableTwoCycleTexturing(void);
+void Font_DisableTwoCycleTexturing(void);
 void Gfx_DrawTextureRgba16(s32, s32, s32, s32, u8*, s32, s32);
-void func_80029028(s32, s32, s32, s32, Color_RGBA8);
+void Trade_DrawSolidFillRect(s32, s32, s32, s32, Color_RGBA8);
 void Ui_DrawTexturedDivider(s32, s32, s32, u8*);
 void Ui_FillRectPrimEnvColor(s32, s32, s32, s32, Color_RGBA8, Color_RGBA8);
-s32 func_8002AE6C();
 void Window_DrawLabeled(void*, s32);
 s32 BattleMon_CountMoves(u8* arg0);
 s32 BattleMon_GetMoveIndex(BattleMon*, s32);
@@ -348,20 +344,20 @@ void PcBox_DrawMonStatusWindow(PcBoxConfirmWindow* win) {
     s32 row;
     u8* tex;
 
-    if (func_8002AE6C(win) == 0) {
+    if (Window_UpdateAndDrawFrame((Window*)win) == 0) {
         Ui_DrawTexturedDivider(win->window.frame.x, win->window.frame.y + 243, win->window.frame.width, D_8007356C);
         gSPDisplayList(gDisplayListHead++, D_80060270);
-        func_80029028(x, y, win->window.frame.width - 12, 0x20, D_8900A874);
-        func_80029028(x + 120, y + 0x20, win->window.frame.width - 132, 120, D_8900A878);
-        func_80029028(x, y + 244, win->window.frame.width - 12, 36, D_8900A5BC);
+        Trade_DrawSolidFillRect(x, y, win->window.frame.width - 12, 0x20, D_8900A874);
+        Trade_DrawSolidFillRect(x + 120, y + 0x20, win->window.frame.width - 132, 120, D_8900A878);
+        Trade_DrawSolidFillRect(x, y + 244, win->window.frame.width - 12, 36, D_8900A5BC);
         Ui_FillRectPrimEnvColor(x, y + 152, win->window.frame.width - 12, 86, D_8900A87C, D_8900A880);
         Font_BeginTranslucentTextRendering();
         Gfx_SetEnvColor(0xFF, 0xFF, 0xFF, 0xFF); // #FFFFFFFF
         Font_SetActive(8, 0);
-        func_8001ABE8();
-        func_8001AAE4(0x7F, 0xA8, 0xFF, 0xFF);
+        Font_EnableTwoCycleTexturing();
+        Gfx_SetPrimColor(0x7F, 0xA8, 0xFF, 0xFF); // #7FA8FF
         Font_Printf(x + 10, y + 5, (char*)win->mon->nickname);
-        func_8001AC3C();
+        Font_DisableTwoCycleTexturing();
         Font_SetActive(4, -1);
         Gfx_SetEnvColor(((u8*)&D_800734A8)[0], ((u8*)&D_800734A8)[1], ((u8*)&D_800734A8)[2], ((u8*)&D_800734A8)[3]);
         Font_Printf(x + 132, y + 9, D_89018E80);
@@ -391,7 +387,7 @@ void PcBox_DrawMonStatusWindow(PcBoxConfirmWindow* win) {
         for (i = 0; i < count; i++) {
             Gfx_DrawTextureRgba16(D_8900A884[i].iconX + x, D_8900A884[i].y + y, 20, 20, (u8*)D_8900A884[i].icon, 0x14, 0x200000);
         }
-        gSPDisplayList(gDisplayListHead++, D_80060398);
+        gSPDisplayList(gDisplayListHead++, gUiRestoreTextureDL);
         if (win->title != NULL) {
             Font_BeginTranslucentTextRendering();
             Gfx_SetEnvColor(((u8*)&D_800734A8)[0], ((u8*)&D_800734A8)[1], ((u8*)&D_800734A8)[2], ((u8*)&D_800734A8)[3]);
@@ -403,9 +399,9 @@ void PcBox_DrawMonStatusWindow(PcBoxConfirmWindow* win) {
         }
         if (win->animLoaded == 0) {
             win->animLoaded = 1;
-            func_80019008((s32)win->anim, win->mon, 0x416D);
+            PokeIcon_SetPreviewMon((s32)win->anim, win->mon, 0x416D);
         }
-        tex = func_800196F8((s32)win->anim);
+        tex = PokeIcon_RenderPreview((s32)win->anim);
         BgStage_DrawFrame();
         gSPDisplayList(gDisplayListHead++, D_80060290);
         gDPSetAlphaCompare(gDisplayListHead++, G_AC_NONE);
@@ -418,7 +414,7 @@ void PcBox_DrawMonStatusWindow(PcBoxConfirmWindow* win) {
             Gfx_DrawTextureRgba16(x, y + row + 0x20, 120, n, tex, 0x80, 0x200000);
             tex += n << 8;
         }
-        gSPDisplayList(gDisplayListHead++, D_80060398);
+        gSPDisplayList(gDisplayListHead++, gUiRestoreTextureDL);
     }
 }
 
@@ -457,9 +453,9 @@ extern Gfx D_80073408[];
 extern Gfx D_80073438[];
 extern Gfx D_80073450[];
 extern u8 D_04011A60[];
-void func_80029028(s32, s32, s32, s32, Color_RGBA8);
+void Trade_DrawSolidFillRect(s32, s32, s32, s32, Color_RGBA8);
 void Ui_FillRectHighlighted(s32, s32, s32, s32, Color_RGBA8);
-void func_8001BCB4(s32, s32, s32, s32, u8*, s32, s32);
+void Gfx_DrawTextureIa8(s32, s32, s32, s32, u8*, s32, s32);
 void Ui_DrawNumberUnpadded(s32, s32, u8);
 void Font_SetColorForFlags(s32);
 void Gfx_DrawTextureRgba16(s32, s32, s32, s32, u8*, s32, s32);
@@ -472,12 +468,12 @@ void PcBox_DrawListCell(s32 x, s32 y, BattleMon* mon, s32 index, s32 flags, s32 
     s32 pad[4]; // FAKE
 
     gSPDisplayList(gDisplayListHead++, D_80060270);
-    func_80029028(x + 1, y + 1, 88, 46, D_8900A5BC);
-    func_80029028(x + 1, y + 47, 88, 18, D_8900A8D4);
-    func_80029028(x, y, 90, 1, D_8900A8D8);
-    func_80029028(x, y + 65, 90, 1, D_8900A8D8);
-    func_80029028(x, y + 1, 1, 0x40, D_8900A8D8);
-    func_80029028(x + 89, y + 1, 1, 0x40, D_8900A8D8);
+    Trade_DrawSolidFillRect(x + 1, y + 1, 88, 46, D_8900A5BC);
+    Trade_DrawSolidFillRect(x + 1, y + 47, 88, 18, D_8900A8D4);
+    Trade_DrawSolidFillRect(x, y, 90, 1, D_8900A8D8);
+    Trade_DrawSolidFillRect(x, y + 65, 90, 1, D_8900A8D8);
+    Trade_DrawSolidFillRect(x, y + 1, 1, 0x40, D_8900A8D8);
+    Trade_DrawSolidFillRect(x + 89, y + 1, 1, 0x40, D_8900A8D8);
     if (mon != NULL) {
         if (flags & 0x10) {
             Ui_FillRectHighlighted(x + 3, y + 3, 84, 44, D_8900A5BC);
@@ -485,7 +481,7 @@ void PcBox_DrawListCell(s32 x, s32 y, BattleMon* mon, s32 index, s32 flags, s32 
         }
         gSPDisplayList(gDisplayListHead++, D_80073450);
         gDPSetCombineMode(gDisplayListHead++, G_CC_DECALRGBA, G_CC_DECALRGBA);
-        func_8001BCB4(x + 4, y + 0x24, 8, 0xA, D_04011A60, 8, 0);
+        Gfx_DrawTextureIa8(x + 4, y + 0x24, 8, 0xA, D_04011A60, 8, 0);
         Ui_DrawNumberUnpadded(x + 0xE, y + 0x22, mon->level);
         Font_BeginTranslucentTextRendering();
         Font_SetColorForFlags(flags);
@@ -499,9 +495,8 @@ void PcBox_DrawListCell(s32 x, s32 y, BattleMon* mon, s32 index, s32 flags, s32 
 }
 
 typedef struct Str8900806C { char s[13]; } Str8900806C;
-char* func_8000A460(char*, const char*);
+char* HAL_Strcpy(char*, const char*);
 void PokeIcon_ResetSlots(s32);
-void func_80027410(void*, s8*, s32, s32, s32);
 void GridMenu_Init(void*, s8*, s8*, void*, s32, s32, s32);
 extern char D_89018EE8[];
 extern char D_89018EF0[];
@@ -518,7 +513,7 @@ void PcBox_InitListWindow(PcBoxListWindow* win, s32 x, s32 y, PcBoxStorage* box,
     s32 i;
     u8* p;
 
-    func_8000A460((char*)D_890289E0, (is_stadium == 0) ? D_89018EE8 : D_89018EF0);
+    HAL_Strcpy((char*)D_890289E0, (is_stadium == 0) ? D_89018EE8 : D_89018EF0);
     *(Str8900806C*)(strlen((char*)D_890289E0) + D_890289E0) = *(Str8900806C*)D_89018EF8;
     D_890289E0[strlen((char*)D_890289E0) - 1] += box_index + 1;
     Window_SetRect((s8*)&win->window, x, y, 552, 342);
@@ -526,7 +521,7 @@ void PcBox_InitListWindow(PcBoxListWindow* win, s32 x, s32 y, PcBoxStorage* box,
     win->window.state = 0;
     win->window.frame.style = 0x801;
     win->window.title = (char*)D_890289E0;
-    func_80027410((s8*)&win->mons, (s8*)box, 0x50, 0x1E, box->count);
+    TableView_Initialize((s8*)&win->mons, (s8*)box, 0x50, 0x1E, box->count);
     GridMenu_Init((s8*)&win->menu, (s8*)&win->mons, (s8*)win->itemFlags, PcBox_DrawListCell, 6, 0x5A, 0x42);
     win->menu.options |= 0x10000;
     PokeIcon_ResetSlots(renderer);
@@ -539,8 +534,6 @@ void PcBox_InitListWindow(PcBoxListWindow* win, s32 x, s32 y, PcBoxStorage* box,
 }
 
 void BgStage_DrawFrame(void);                            /* extern */
-M2C_UNK func_800189C0(s32, M2C_UNK);                /* extern */
-s32 func_8002AE6C();                                /* extern */
 M2C_UNK GridMenu_DrawInlineItems(void*, s32, s32, s32, s32);  /* extern */
 
 /**
@@ -548,9 +541,9 @@ M2C_UNK GridMenu_DrawInlineItems(void*, s32, s32, s32, s32);  /* extern */
  * status window is open). Seen in play (2026-11-14).
  */
 void PcBox_DrawList(PcBoxListWindow* win, s32 flags) {
-    if (func_8002AE6C() == 0) {
+    if (Window_UpdateAndDrawFrame(&win->window) == 0) {
         if (!(flags & 0x10)) {
-            func_800189C0(win->iconRenderer, 0);
+            PokeIcon_ProcessAllSlots(win->iconRenderer, 0);
             BgStage_DrawFrame();
         }
         GridMenu_DrawInlineItems((s8*)&win->menu, win->window.frame.x + 6, win->window.frame.y + 6, flags | 0xFFED, win->iconRenderer);
@@ -580,7 +573,7 @@ s32 PcBox_UpdateListCursor(PcBoxListWindow* win) {
 }
 
 extern Gfx D_80060270[];
-void func_80029028(s32, s32, s32, s32, Color_RGBA8);
+void Trade_DrawSolidFillRect(s32, s32, s32, s32, Color_RGBA8);
 void Ui_FillRectHighlighted(s32, s32, s32, s32, Color_RGBA8);
 void Ui_DrawImageInStrips(void*, s32, s32);
 extern Color_RGBA8 D_8900A8F8;
@@ -594,7 +587,7 @@ extern u8 D_80073614[];
 extern u8 D_04011AB8[];
 extern Gfx D_80073450[];
 void Ui_DrawNumber(s32, s32, s32, s32);
-void func_8001BCB4(s32, s32, s32, s32, u8*, s32, s32);
+void Gfx_DrawTextureIa8(s32, s32, s32, s32, u8*, s32, s32);
 /**
  * Draws one row of the GB cartridge column: ボックス%d, a Poké Ball icon when the box holds
  * Pokémon, and its %2d/30 count; empty boxes use the dim colors.
@@ -605,9 +598,9 @@ void PcBox_DrawGbBoxRow(s32 x, s32 y, LabPCBoxEntry* entry, s32 index, s32 flags
     s32 pad[2]; // FAKE
 
     gSPDisplayList(gDisplayListHead++, D_80060270);
-    func_80029028(x, y + 1, 206, 26, D_8900A8E8);
-    func_80029028(x, y, 206, 1, D_8900A8F0);
-    func_80029028(x, y + 27, 206, 1, D_8900A8F0);
+    Trade_DrawSolidFillRect(x, y + 1, 206, 26, D_8900A8E8);
+    Trade_DrawSolidFillRect(x, y, 206, 1, D_8900A8F0);
+    Trade_DrawSolidFillRect(x, y + 27, 206, 1, D_8900A8F0);
     if (flags & 0x18) {
         Ui_FillRectHighlighted(x + 3, y + 3, 200, 22, D_8900A5BC);
     }
@@ -631,7 +624,7 @@ void PcBox_DrawGbBoxRow(s32 x, s32 y, LabPCBoxEntry* entry, s32 index, s32 flags
     Ui_DrawNumber(x + 179, y + 8, 0x1E, 2);
     gSPDisplayList(gDisplayListHead++, D_80073450);
     gDPSetCombineMode(gDisplayListHead++, G_CC_DECALRGBA, G_CC_DECALRGBA);
-    func_8001BCB4(x + 0xAA, y + 0xA, 8, 0xA, D_04011AB8, 8, 0);
+    Gfx_DrawTextureIa8(x + 0xAA, y + 0xA, 8, 0xA, D_04011AB8, 8, 0);
 }
 
 extern char D_89018F14[];
@@ -648,9 +641,9 @@ void PcBox_DrawStadiumBoxRow(s32 x, s32 y, LabPCBoxEntry* entry, s32 index, s32 
     s32 pad[11]; // FAKE
 
     gSPDisplayList(gDisplayListHead++, D_80060270);
-    func_80029028(x, y + 1, 260, 54, D_8900A8F8);
-    func_80029028(x, y, 260, 1, D_8900A900);
-    func_80029028(x, y + 55, 260, 1, D_8900A900);
+    Trade_DrawSolidFillRect(x, y + 1, 260, 54, D_8900A8F8);
+    Trade_DrawSolidFillRect(x, y, 260, 1, D_8900A900);
+    Trade_DrawSolidFillRect(x, y + 55, 260, 1, D_8900A900);
     if (flags & 0x18) {
         Ui_FillRectHighlighted(x + 3, y + 3, 254, 50, D_8900A5BC);
     }
@@ -691,7 +684,7 @@ extern Gfx D_80073408[];
 extern Gfx D_80073438[];
 void Ui_FillRectPrimEnvColor(s32, s32, s32, s32, Color_RGBA8, Color_RGBA8);
 void Gfx_DrawTextureRgba16(s32, s32, s32, s32, u8*, s32, s32);
-s32 func_8002BC44(s32);
+s32 GbSave_GameToCategoryIndex(s32);
 void Font_SetColorForFlags(s32);
 /**
  * Draws ＧＢのカートリッジ (GB cartridge) or ６４のカセット (N64 cassette) for `kind`.
@@ -709,7 +702,7 @@ void PcBox_DrawStorageLabel(s32 x, s32 y, s32 flags, s32 kind) {
     gSPDisplayList(gDisplayListHead++, D_80073408);
     switch (kind) {
         case 0:
-            Gfx_DrawTextureRgba16(x + 1, y + 9, 24, 26, D_89017A80[func_8002BC44(D_89019114)], 0x18, 0x200000);
+            Gfx_DrawTextureRgba16(x + 1, y + 9, 24, 26, D_89017A80[GbSave_GameToCategoryIndex(D_89019114)], 0x18, 0x200000);
             break;
         case 1:
             Gfx_DrawTextureRgba16(x + 2, y + 9, 40, 26, D_89017A98, 0x30, 0x200000);
@@ -782,7 +775,7 @@ void PcBox_InitOperationWindow(PcBoxOperationWindow* win, s32 x, s32 y, ByteMatr
     win->operationCursor.count = 6;
     win->operationCursor.cursor = 0;
     win->operationCursor.controller = (Controller*)gPlayer1Controller;
-    func_8000B2F4(gPlayer1Controller);
+    Input_SetRepeatController(gPlayer1Controller);
     Menu_Init(&win->gbBoxMenu, (s32)gb_box_table, (s32)win->gbBoxFlags, (s32)PcBox_DrawGbBoxRow, 206, 28);
     win->gbBoxMenu.options |= 0x10000;
     Menu_Init(&win->stadiumBoxMenu, (s32)(gb_box_table + 1), (s32)win->stadiumBoxFlags, (s32)PcBox_DrawStadiumBoxRow, 260, 56);
@@ -823,16 +816,16 @@ void PcBox_DrawOperationWindow(PcBoxOperationWindow* win) {
     s32 a;
     s32 b;
 
-    if (func_8002AE6C(&win->window) != 0) {
+    if (Window_UpdateAndDrawFrame(&win->window) != 0) {
         return;
     }
     Window_DrawFrame(&win->footerFrame);
     gSPDisplayList(gDisplayListHead++, D_80060270);
-    func_80029028(win->window.frame.x + 6, win->window.frame.y + 6, win->window.frame.width - 12, 10, D_8900A5BC);
-    func_80029028(win->window.frame.x + 6, win->window.frame.y + 284, win->window.frame.width - 12, 10, D_8900A5BC);
-    func_80029028(win->window.frame.x + 6, win->window.frame.y + 0x10, 10, 268, D_8900A5BC);
-    func_80029028(win->window.frame.x + win->window.frame.width - 0x10, win->window.frame.y + 0x10, 10, 268, D_8900A5BC);
-    func_80029028(win->window.frame.x + 222, win->window.frame.y + 0x10, 66, 268, D_8900A5BC);
+    Trade_DrawSolidFillRect(win->window.frame.x + 6, win->window.frame.y + 6, win->window.frame.width - 12, 10, D_8900A5BC);
+    Trade_DrawSolidFillRect(win->window.frame.x + 6, win->window.frame.y + 284, win->window.frame.width - 12, 10, D_8900A5BC);
+    Trade_DrawSolidFillRect(win->window.frame.x + 6, win->window.frame.y + 0x10, 10, 268, D_8900A5BC);
+    Trade_DrawSolidFillRect(win->window.frame.x + win->window.frame.width - 0x10, win->window.frame.y + 0x10, 10, 268, D_8900A5BC);
+    Trade_DrawSolidFillRect(win->window.frame.x + 222, win->window.frame.y + 0x10, 66, 268, D_8900A5BC);
     Ui_DrawTexturedDivider(win->window.frame.x, win->window.frame.y + 293, win->window.frame.width, D_8007356C);
     Ui_DrawTexturedFrameDecal(win->window.frame.x + 14, win->window.frame.y + 14, 210, 272, D_800735C4);
     Ui_DrawTexturedFrameDecal(win->window.frame.x + 286, win->window.frame.y + 14, 264, 272, D_800735C4);
@@ -994,7 +987,7 @@ void PcBox_SetActiveLists(PcBoxOperationWindow* win, Menu* source, Menu* target)
     }
 }
 
-s32 func_8002B204();
+s32 Ui_AdjustVerticalSelection();
 /**
  * Steps the ボックスのなかをみる cursor over all 12 boxes (GB 1-8, then 64 1-4) with the
  * D-pad, skipping disabled (empty) boxes, and sets sourceMenu to the column it lands in.
@@ -1006,7 +999,7 @@ s32 PcBox_StepViewCursorSkipEmpty(PcBoxOperationWindow* win, s32 buttons) {
     s32 idx;
     s32 pos;
 
-    for (r = func_8002B204(&win->boxCursor, buttons); r != 0; r = func_8002B204(&win->boxCursor, buttons)) {
+    for (r = Ui_AdjustVerticalSelection(&win->boxCursor, buttons); r != 0; r = Ui_AdjustVerticalSelection(&win->boxCursor, buttons)) {
         pos = win->boxCursor.cursor;
         idx = pos - 8;
         if (pos < 8) {
@@ -1022,8 +1015,7 @@ s32 PcBox_StepViewCursorSkipEmpty(PcBoxOperationWindow* win, s32 buttons) {
     return r;
 }
 
-s32 func_8000B30C(void);
-s32 func_8002B2B0(void*);
+s32 Input_GetRepeatedDPad(void);
 void TextBox_Init(TextBox*, char*, s32, s32, s32);
 s32 Ui_CheckConfirmPressed(TextBox*);
 void Menu_ClearItemFlags(void*);
@@ -1046,7 +1038,7 @@ s32 PcBox_UpdateOperationWindow(PcBoxOperationWindow* win) {
 
     switch (win->state) {
         case 1:
-            if (func_8002B2B0(&win->operationCursor) == 0) {
+            if (Ui_HandleVerticalSelectionInput(&win->operationCursor) == 0) {
                 r = Ui_GetSelectionDirection(gPlayer1Controller);
                 if (r == -1) {
                     Audio_PlaySystemSound(3);
@@ -1198,7 +1190,7 @@ s32 PcBox_UpdateOperationWindow(PcBoxOperationWindow* win) {
             break;
 
         case 6:
-            if (PcBox_StepViewCursorSkipEmpty(win, func_8000B30C() & 0xFFFF) != 0) {
+            if (PcBox_StepViewCursorSkipEmpty(win, Input_GetRepeatedDPad() & 0xFFFF) != 0) {
                 r = win->boxCursor.cursor;
                 if (r < 8) {
                     win->sourceMenu = &win->gbBoxMenu;
@@ -1260,13 +1252,13 @@ s32 PcBox_UpdateOperationWindow(PcBoxOperationWindow* win) {
                 win->boxCursor.count = 12;
                 win->boxCursor.cursor = a;
                 win->boxCursor.controller = (Controller*)gPlayer1Controller;
-                func_8000B2F4(gPlayer1Controller);
+                Input_SetRepeatController(gPlayer1Controller);
                 win->sourceMenu = &win->gbBoxMenu;
             } else {
                 win->boxCursor.cursor = b + 8;
                 win->boxCursor.count = 12;
                 win->boxCursor.controller = (Controller*)gPlayer1Controller;
-                func_8000B2F4(gPlayer1Controller);
+                Input_SetRepeatController(gPlayer1Controller);
                 win->sourceMenu = &win->stadiumBoxMenu;
             }
             } break;
@@ -1277,14 +1269,11 @@ s32 PcBox_UpdateOperationWindow(PcBoxOperationWindow* win) {
 }
 
 s8 *PokeIcon_AllocFramebuffers(s32 arg0);
-s32 func_80017FDC(s8*, s32, s32, s32);
 void PokeIcon_OpenModelArchives(void);
-s32 func_80018F2C(s8*, s32, s32, s32, s32, s32, s32, s32);
-void func_80027410(void*, s8*, s32, s32, s32);
 void PcBox_InitOperationWindow(PcBoxOperationWindow*, s32, s32, ByteMatrix*);
-extern u8 D_81000000[];
-extern u8 D_0015B1A0[];
-extern u8 D_0015E220[];
+extern u8 fragment31_TEXT_START[];
+extern u8 fragment31_ROM_START[];
+extern u8 fragment31_relocs_ROM_END[];
 
 /**
  * Entry point: pushes the 'PBOX' pool state and creates the icon renderers.
@@ -1295,10 +1284,10 @@ void PcBox_Init(PcBoxScreen* screen) {
 
     MainPool_PushState('PBOX');
     screen->iconFramebuffers = PokeIcon_AllocFramebuffers(1);
-    screen->monRenderer = (u16*)func_80018F2C(screen->iconFramebuffers, 0x80, 0x78, 0, 0, 0x78, 0x78, 0);
-    screen->iconRenderer = func_80017FDC(screen->iconFramebuffers, 0x1E, 0x28, 0x28);
+    screen->monRenderer = (u16*)PokeIcon_CreateModelPreview(screen->iconFramebuffers, 0x80, 0x78, 0, 0, 0x78, 0x78, 0);
+    screen->iconRenderer = PokeIcon_CreateRenderList(screen->iconFramebuffers, 0x1E, 0x28, 0x28);
     PokeIcon_OpenModelArchives();
-    Fragment_Load(((((u32)D_81000000) & 0x0FF00000) >> 0x14) - 0x10, D_0015B1A0, D_0015E220);
+    Fragment_Load(((((u32)fragment31_TEXT_START) & 0x0FF00000) >> 0x14) - 0x10, fragment31_ROM_START, fragment31_relocs_ROM_END);
     PcBox_ReadBoxes((s8*)screen->gbBoxes, 0x21, D_89019108, 8);
     PcBox_ReadBoxes((s8*)screen->stadiumBoxes, 0x11, 0, 4);
     for (i = 0; i < 8; i++) {
@@ -1309,8 +1298,8 @@ void PcBox_Init(PcBoxScreen* screen) {
         screen->stadiumBoxEntries[i].box = &screen->stadiumBoxes[i];
         screen->stadiumBoxEntries[i].dirty = 0;
     }
-    func_80027410(&screen->gbBoxTable, screen->gbBoxEntries, 8, 8, 8);
-    func_80027410(&screen->stadiumBoxTable, screen->stadiumBoxEntries, 8, 4, 4);
+    TableView_Initialize(&screen->gbBoxTable, screen->gbBoxEntries, 8, 8, 8);
+    TableView_Initialize(&screen->stadiumBoxTable, screen->stadiumBoxEntries, 8, 4, 4);
     PcBox_InitOperationWindow(&screen->operationWindow, 38, 83, &screen->gbBoxTable);
     screen->state = 1;
 }
