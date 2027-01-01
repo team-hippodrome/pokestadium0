@@ -18,9 +18,6 @@ typedef struct {
     /* 0x00 */ RecordTable* table;
     /* 0x04 */ u16* flags;
 } FlagOwner;
-typedef struct Color82001CCC {
-    u8 c[4];
-} Color82001CCC;
 typedef struct {
     /* 0x00 */ TeamMonSlot** slots;
     /* 0x04 */ u16* flags;
@@ -37,9 +34,9 @@ void Font_Printf(s32 x, s32 y, const char* fmt, ...);
 extern M2C_UNK D_800734A8;
 void Menu_ClearItemFlags(FlagOwner*);
 extern Gfx D_80060270[];
-void func_80029028(s32, s32, s32, s32, Color82001CCC);
-extern Color82001CCC D_82008F5C;
-extern Color82001CCC D_82008F58;
+void Trade_DrawSolidFillRect(s32, s32, s32, s32, Color_RGBA8);
+extern Color_RGBA8 D_82008F5C;
+extern Color_RGBA8 D_82008F58;
 
 extern s32 D_82009C50;
 extern s32 D_82009C6C;
@@ -277,7 +274,7 @@ void FreeBattle_DrawRentalTitle(s32 x, s32 y, s32 width) {
 }
 
 extern char D_800735C4[];
-extern Color82001CCC D_82009098[];
+extern Color_RGBA8 D_82009098[];
 extern s32 D_820090A8[];
 extern char D_82009CF0[];
 void Ui_DrawTexturedFrameDecal(s32, s32, s32, s32, char*);
@@ -295,7 +292,7 @@ void Ui_DrawTexturedFrameDecal(s32, s32, s32, s32, char*);
 void FreeBattle_DrawChoosingLabel(s8* entry) {
     Ui_DrawTexturedFrameDecal(M2C_FIELD(entry, s32*, 20) + 295, M2C_FIELD(entry, s32*, 24) - 18, 166, 20, D_800735C4);
     gSPDisplayList(gDisplayListHead++, D_80060270);
-    func_80029028(M2C_FIELD(entry, s32*, 20) + 297, M2C_FIELD(entry, s32*, 24) - 0x10, 162, 0x10, D_82009098[M2C_FIELD(entry, s32*, 0x738) - 1]);
+    Trade_DrawSolidFillRect(M2C_FIELD(entry, s32*, 20) + 297, M2C_FIELD(entry, s32*, 24) - 0x10, 162, 0x10, D_82009098[M2C_FIELD(entry, s32*, 0x738) - 1]);
     Font_BeginTranslucentTextRendering();
     Gfx_SetEnvColor(((u8*)&D_800734A8)[0], ((u8*)&D_800734A8)[1], ((u8*)&D_800734A8)[2], ((u8*)&D_800734A8)[3]);
     Font_SetActive(4, 0);
@@ -310,7 +307,7 @@ typedef struct {
     /* 0x0C */ s32 unk_0C;
 } TableArgs;
 
-extern Color82001CCC D_820090C0;
+extern Color_RGBA8 D_820090C0;
 extern s32 sMonIconCellKeys[];
 void ScrollGrid_DrawItems(void*, s32, s32, s32, TableArgs*);
 
@@ -332,7 +329,7 @@ void FreeBattle_DrawRentalTitleWindow(s8* entry, s32 cursor_style) {
     sp44 = 0xFED;
     FreeBattle_DrawRentalTitle(M2C_FIELD(entry, s32*, 0x14) + 6, M2C_FIELD(entry, s32*, 0x18) + 0x88, M2C_FIELD(entry, s32*, 0x1C) - 0xC);
     gSPDisplayList(gDisplayListHead++, D_80060270);
-    func_80029028(M2C_FIELD(entry, s32*, 20) + 6, M2C_FIELD(entry, s32*, 24) + 156, 2, 182, D_820090C0);
+    Trade_DrawSolidFillRect(M2C_FIELD(entry, s32*, 20) + 6, M2C_FIELD(entry, s32*, 24) + 156, 2, 182, D_820090C0);
     sp34.table = sMonIconCellKeys;
     sp34.unk_04 = 0x18;
     sp34.unk_08 = 0x10;
@@ -356,8 +353,8 @@ void FreeBattle_DrawRentalTitleWindow(s8* entry, s32 cursor_style) {
  */
 void FreeBattle_DrawTeamWindowPanels(s8* entry) {
     gSPDisplayList(gDisplayListHead++, D_80060270);
-    func_80029028(M2C_FIELD(entry, s32*, 20) + 6, M2C_FIELD(entry, s32*, 24) + 106, 136, 232, D_82008F5C);
-    func_80029028(M2C_FIELD(entry, s32*, 20) + 142, M2C_FIELD(entry, s32*, 24) + 106, 396, 232, D_82008F58);
+    Trade_DrawSolidFillRect(M2C_FIELD(entry, s32*, 20) + 6, M2C_FIELD(entry, s32*, 24) + 106, 136, 232, D_82008F5C);
+    Trade_DrawSolidFillRect(M2C_FIELD(entry, s32*, 20) + 142, M2C_FIELD(entry, s32*, 24) + 106, 396, 232, D_82008F58);
 }
 
 /**
@@ -367,12 +364,10 @@ void FreeBattle_DrawTeamWindowPanels(s8* entry) {
  */
 void FreeBattle_DrawRentalTeamPanels(s8* entry) {
     gSPDisplayList(gDisplayListHead++, D_80060270);
-    func_80029028(M2C_FIELD(entry, s32*, 20) + 6, M2C_FIELD(entry, s32*, 24) + 106, 136, 30, D_82008F5C);
-    func_80029028(M2C_FIELD(entry, s32*, 20) + 142, M2C_FIELD(entry, s32*, 24) + 106, 396, 30, D_82008F58);
+    Trade_DrawSolidFillRect(M2C_FIELD(entry, s32*, 20) + 6, M2C_FIELD(entry, s32*, 24) + 106, 136, 30, D_82008F5C);
+    Trade_DrawSolidFillRect(M2C_FIELD(entry, s32*, 20) + 142, M2C_FIELD(entry, s32*, 24) + 106, 396, 30, D_82008F58);
 }
 
-s32 func_8002AE6C(s8*);
-void func_800189C0(s32, s32);
 void BgStage_DrawFrame(void);
 void ScrollList_DrawItems(s8*, s32, s32, s32, s32);
 void FreeBattle_DrawRentalListWindow(s8*, s32);
@@ -388,18 +383,18 @@ extern s32 sMonIconRenderer;
  * Seen in play: runs every frame on 「エントリーポケモンのせんたく」 (Free Battle's team list).
  */
 void FreeBattle_DrawRentalScreen(s8* entry) {
-    if (func_8002AE6C(entry + 0x14) != 0) {
+    if (Window_UpdateAndDrawFrame((Window*)(entry + 0x14)) != 0) {
         return;
     }
     FreeBattle_DrawChoosingLabel(entry);
     switch (M2C_FIELD(entry, s32*, 4)) {
         case 1:
-            func_800189C0(sMonIconRenderer, 0);
+            PokeIcon_ProcessAllSlots(sMonIconRenderer, 0);
             BgStage_DrawFrame();
             ScrollList_DrawItems(entry + 0x40, M2C_FIELD(entry, s32*, 20) + 6, M2C_FIELD(entry, s32*, 24) + 22, 0xFFF, M2C_FIELD(entry, s32*, 0x73C));
             break;
         case 2:
-            func_800189C0(sMonIconRenderer, 0);
+            PokeIcon_ProcessAllSlots(sMonIconRenderer, 0);
             BgStage_DrawFrame();
             FreeBattle_DrawRentalListWindow(entry, 1);
             FreeBattle_DrawTeamWindowPanels(entry);
@@ -407,28 +402,28 @@ void FreeBattle_DrawRentalScreen(s8* entry) {
             break;
         case 6:
         case 8:
-            func_800189C0(sMonIconRenderer, 0);
+            PokeIcon_ProcessAllSlots(sMonIconRenderer, 0);
             BgStage_DrawFrame();
             FreeBattle_DrawRentalListWindow(entry, (M2C_FIELD(entry, s32*, 4) == 6) ? 1 : 2);
             FreeBattle_DrawRentalTitleWindow(entry, (M2C_FIELD(entry, s32*, 4) == 6) ? 0 : 1);
             FreeBattle_DrawRentalTeamPanels(entry);
             break;
         case 10:
-            func_800189C0(sMonIconRenderer, 0);
+            PokeIcon_ProcessAllSlots(sMonIconRenderer, 0);
             BgStage_DrawFrame();
             FreeBattle_DrawRentalListWindow(entry, 0);
             FreeBattle_DrawTeamWindowPanels(entry);
             FreeBattle_DrawEntryConfirm(entry + 0x4DC);
             break;
         case 4:
-            func_800189C0(sMonIconRenderer, 0);
+            PokeIcon_ProcessAllSlots(sMonIconRenderer, 0);
             BgStage_DrawFrame();
             FreeBattle_DrawRentalListWindow(entry, 0);
             FreeBattle_DrawTeamWindowPanels(entry);
             FreeBattle_DrawShortageWarning(entry + 0x370);
             break;
         case 5:
-            func_800189C0(sMonIconRenderer, 0);
+            PokeIcon_ProcessAllSlots(sMonIconRenderer, 0);
             BgStage_DrawFrame();
             FreeBattle_DrawRentalListWindow(entry, 0);
             FreeBattle_DrawTeamWindowPanels(entry);
@@ -447,13 +442,13 @@ void FreeBattle_DrawRentalScreen(s8* entry) {
             FreeBattle_DrawMonStatusWindow(entry + 0x5CC);
             break;
         case 11:
-            func_800189C0(sMonIconRenderer, 0);
+            PokeIcon_ProcessAllSlots(sMonIconRenderer, 0);
             BgStage_DrawFrame();
             FreeBattle_DrawRentalListWindow(entry, 0);
             FreeBattle_DrawTeamWindowPanels(entry);
             break;
         case 12:
-            func_800189C0(sMonIconRenderer, 0);
+            PokeIcon_ProcessAllSlots(sMonIconRenderer, 0);
             BgStage_DrawFrame();
             ScrollList_DrawItems(entry + 0x40, M2C_FIELD(entry, s32*, 20) + 6, M2C_FIELD(entry, s32*, 24) + 22, 0xFFF, M2C_FIELD(entry, s32*, 0x73C));
             TextBox_Draw(entry + 0x74C);
@@ -886,7 +881,6 @@ typedef struct Src82004020 {
 extern char D_82009D28[];
 extern char D_82009D40[];
 char* HAL_Strcpy(char*, const char*);
-void func_80058410(void*, void*, s32, s32);
 /**
  * Copies a picked team into a battle roster: its name (the preset or saved name), source buffer
  * and its non-empty Pokemon, then builds the display copy.
@@ -928,7 +922,7 @@ void FreeBattle_CopyTeamToRoster(TeamRoster* slot, ExtendedRosterInfo* info, s32
     slot->rosterInfo = info;
     info->unk_000 = 0;
     info->numberOfPokemonCanBePicked = slot->numberOfPokemonBrought;
-    func_80058410(slot->pokemonPicked, info->battleMon, 0x1E0, n);
+    bcopy(slot->pokemonPicked, info->battleMon, 0x1E0);
     *(Str82009D40*)info->title = *(Str82009D40*)D_82009D40;
     HAL_Strcpy(info->fullName, name);
 }

@@ -139,7 +139,6 @@ void PcSort_DrawMenuRow(s32 x, s32 y, char* str, UNUSED s32 index, s32 flags) {
 
 void Window_SetRect(s8*, s32, s32, s32, s32);
 void Menu_Init(s8*, s32, s32, s32, s32, s32);
-M2C_UNK func_80027804();
 /**
  * Sets up a menu window whose height fits `count` rows.
  * Seen in play (2026-11-12): opened the 13-row 「どこからいどうする？」 box list.
@@ -153,13 +152,12 @@ void PcSort_InitMenuWindow(PcSortMenuWindow* win, s32 x, s32 y, s32 names, s32 c
     win->window.animTimer = 0;
     win->window.frame.style = 0;
     win->window.frame.color = D_8900A5BC;
-    func_80027804((s8*)&win->items, names, count, count);
+    PointerList_Initialize((s8*)&win->items, names, count, count);
     Menu_Init((s8*)&win->menu, (s32)&win->items, (s32)win->itemFlags, (s32)PcSort_DrawMenuRow, 176, 28);
     win->menu.cursor = cursor;
     win->menu.options |= 0x10000;
 }
 
-s32 func_8002AE6C();                                /* extern */
 M2C_UNK Menu_DrawItems(s8 *, s32, s32, M2C_UNK, s32); /* extern */
 
 /**
@@ -167,7 +165,7 @@ M2C_UNK Menu_DrawItems(s8 *, s32, s32, M2C_UNK, s32); /* extern */
  * Seen in play (2026-11-12): drew that box list.
  */
 void PcSort_DrawMenu(PcSortMenuWindow* win) {
-    if (func_8002AE6C() == 0) {
+    if (Window_UpdateAndDrawFrame(&win->window) == 0) {
         Menu_DrawItems(&win->menu, win->window.frame.x + 6, win->window.frame.y + 10, 0xFFEF, 0);
     }
 }
@@ -199,7 +197,7 @@ extern Gfx D_80060270[];
 extern Color_RGBA8 D_8900A73C;
 extern Color_RGBA8 D_8900A744;
 extern char D_890189B0[];
-void func_80029028(s32, s32, s32, s32, Color_RGBA8);
+void Trade_DrawSolidFillRect(s32, s32, s32, s32, Color_RGBA8);
 void Font_SetColorForFlags(s32);
 /**
  * Draws a Pokemon list row with its level (Ｌ%d).
@@ -208,9 +206,9 @@ void Font_SetColorForFlags(s32);
 void PcSort_DrawMonRow(s32 x, s32 y, u8* row, s32 index, s32 flags) {
     BattleMon* mon = (BattleMon*)row;
     gSPDisplayList(gDisplayListHead++, D_80060270);
-    func_80029028(x, y + 1, 204, 26, D_8900A73C);
-    func_80029028(x, y, 204, 1, D_8900A744);
-    func_80029028(x, y + 27, 204, 1, D_8900A744);
+    Trade_DrawSolidFillRect(x, y + 1, 204, 26, D_8900A73C);
+    Trade_DrawSolidFillRect(x, y, 204, 1, D_8900A744);
+    Trade_DrawSolidFillRect(x, y + 27, 204, 1, D_8900A744);
     if (flags & 0x18) {
         Ui_FillRectHighlighted(x + 3, y + 3, 198, 22, D_8900A5BC);
     }
@@ -254,7 +252,7 @@ void PcSort_InitMonList(PcSortMonList* list, s32 x, s32 y, s32 table) {
 void ScrollList_DrawSmoothScroll(void *, s32, s32, s32, s32);
 void ScrollList_DrawInlineItems(void *, s32, s32, s32, s32);
 void Ui_DrawNumberZeroPadded(s32, s32, s32, s32);
-void func_8001BCB4(s32, s32, s32, s32, void *, s32, s32);
+void Gfx_DrawTextureIa8(s32, s32, s32, s32, void *, s32, s32);
 extern Gfx D_80073450[];
 extern u8 D_04011AB8[];
 /**
@@ -271,7 +269,7 @@ void PcSort_DrawMonList(PcSortMonList* list, s32 flags) {
     Ui_DrawNumberZeroPadded(list->x + 179, list->y + 186, list->list.items->capacity, 2);
     gSPDisplayList(gDisplayListHead++, D_80073450);
     gDPSetCombineMode(gDisplayListHead++, G_CC_DECALRGBA, G_CC_DECALRGBA);
-    func_8001BCB4(list->x + 170, list->y + 188, 8, 10, D_04011AB8, 8, 0);
+    Gfx_DrawTextureIa8(list->x + 170, list->y + 188, 8, 10, D_04011AB8, 8, 0);
 }
 
 s32 ScrollList_UpdateCursor(void*);
@@ -314,7 +312,6 @@ void PcSort_DrawOperationButton(s32 x, M2C_UNK y, M2C_UNK button, M2C_UNK index,
 }
 
 void GridMenu_Init(s8*, s8*, s8*, void*, s32, s32, s32);
-void func_80027410(s8*, s8*, s32, s32, s32);
 extern Color_RGBA8 D_8900A580[];
 extern Color_RGBA8 D_8900A750;
 extern Color_RGBA8 D_8900A754;
@@ -365,7 +362,7 @@ void PcSort_InitOrganizeWindow(PcSortOrganizeWindow* win, s32 x, s32 y, ByteMatr
     win->releaseButton.selectedColor = D_8900A580[12];
     win->releaseButton.color = D_8900A580[13];
     win->releaseButton.highlightColor = D_8900A5BC;
-    func_80027410(&win->buttonTable, &win->moveButton, 0x2C, 6, 6);
+    TableView_Initialize(&win->buttonTable, &win->moveButton, 0x2C, 6, 6);
     GridMenu_Init(&win->operationMenu, &win->buttonTable, &win->operationFlags, PcSort_DrawOperationButton, 2, 0, 0);
     win->rightBox = 1;
     win->leftBox = 0;
@@ -373,7 +370,7 @@ void PcSort_InitOrganizeWindow(PcSortOrganizeWindow* win, s32 x, s32 y, ByteMatr
     PcSort_InitMonList(&win->rightList, win->window.frame.x + 346, win->window.frame.y + 44, (s32)(tables + win->rightBox));
     win->boxTables = tables;
     win->dirty = dirty;
-    func_80027410(&win->partyView, tables->rows, 0x50, tables->capacity, 0);
+    TableView_Initialize(&win->partyView, tables->rows, 0x50, tables->capacity, 0);
     win->state = 1;
 }
 
@@ -381,7 +378,7 @@ void Font_Printf(s32 x, s32 y, const char* fmt, ...);
 void Gfx_DrawTextureRgba16(s32, s32, s32, s32, void*, s32, s32);
 void Font_SetColorForFlags(s32);
 void Ui_FillRectPrimEnvColor(s32, s32, s32, s32, Color_RGBA8, Color_RGBA8);
-s32 func_8002BC44(s32);
+s32 GbSave_GameToCategoryIndex(s32);
 extern Gfx D_80073408[];
 extern Gfx D_80073438[];
 extern s32 D_8900A758[];
@@ -416,7 +413,7 @@ void PcSort_DrawBoxTab(s32 win, s32 x, s32 y, s32 flags, u32 idx) {
             case 6:
             case 7:
             case 8:
-                Gfx_DrawTextureRgba16(x + 0x10, y + 2, 24, 26, D_89017A80[func_8002BC44(D_89019114)], 0x18, 0x200000);
+                Gfx_DrawTextureRgba16(x + 0x10, y + 2, 24, 26, D_89017A80[GbSave_GameToCategoryIndex(D_89019114)], 0x18, 0x200000);
                 break;
             case 9:
             case 10:
@@ -456,7 +453,7 @@ extern char D_89018B0C[];
 extern char D_89018B10[];
 extern char D_89018B14[];
 extern Gfx D_80060290[];
-extern Gfx D_80060398[];
+extern Gfx gUiRestoreTextureDL[];
 
 /**
  * Draws Attack, Defense, Speed, Special and HP:%3d (？？？？？ when unknown).
@@ -497,7 +494,7 @@ void PcSort_DrawMonStats(s32 x, s32 y, u8* mon) {
     for (i = 0; i < count; i++) {
         Gfx_DrawTextureRgba16(D_8900A79C[i].iconX + x, D_8900A79C[i].y + y, 20, 20, D_8900A79C[i].tex, 0x14, 0x200000);
     }
-    gSPDisplayList(gDisplayListHead++, D_80060398);
+    gSPDisplayList(gDisplayListHead++, gUiRestoreTextureDL);
 }
 
 void Font_Printf(s32 x, s32 y, const char* fmt, ...);
@@ -573,14 +570,14 @@ void PcSort_DrawOrganizeWindow(PcSortOrganizeWindow* win) {
     s32 m2;
     s32 mode;
 
-    if (func_8002AE6C(&win->window) == 0) {
+    if (Window_UpdateAndDrawFrame(&win->window) == 0) {
         Window_DrawFrame(&win->footerFrame);
         gSPDisplayList(gDisplayListHead++, D_80060270);
-        func_80029028(win->window.frame.x + 6, win->window.frame.y + 6, win->window.frame.width - 12, 8, D_8900A5BC);
-        func_80029028(win->window.frame.x + 6, win->window.frame.y + 244, win->window.frame.width - 12, 6, D_8900A5BC);
-        func_80029028(win->window.frame.x + 6, win->window.frame.y + 14, 8, 230, D_8900A5BC);
-        func_80029028(win->window.frame.x + win->window.frame.width - 14, win->window.frame.y + 14, 8, 230, D_8900A5BC);
-        func_80029028(win->window.frame.x + 218, win->window.frame.y + 14, 0x80, 230, D_8900A5BC);
+        Trade_DrawSolidFillRect(win->window.frame.x + 6, win->window.frame.y + 6, win->window.frame.width - 12, 8, D_8900A5BC);
+        Trade_DrawSolidFillRect(win->window.frame.x + 6, win->window.frame.y + 244, win->window.frame.width - 12, 6, D_8900A5BC);
+        Trade_DrawSolidFillRect(win->window.frame.x + 6, win->window.frame.y + 14, 8, 230, D_8900A5BC);
+        Trade_DrawSolidFillRect(win->window.frame.x + win->window.frame.width - 14, win->window.frame.y + 14, 8, 230, D_8900A5BC);
+        Trade_DrawSolidFillRect(win->window.frame.x + 218, win->window.frame.y + 14, 0x80, 230, D_8900A5BC);
         Ui_DrawTexturedDivider(win->window.frame.x, win->footerFrame.y - 7, win->window.frame.width, D_8007356C);
         Ui_DrawTexturedFrameDecal(win->window.frame.x + 12, win->window.frame.y + 12, 208, 234, D_800735C4);
         Ui_DrawTexturedFrameDecal(win->window.frame.x + 344, win->window.frame.y + 12, 208, 234, D_800735C4);
@@ -631,8 +628,8 @@ void PcSort_MoveSelectedMon(PcSortOrganizeWindow* win) {
     LabList_RemoveSelectedEntry(&win->leftList.list);
 }
 
-void func_80027654(ByteMatrix* matrix, u8* out, s32 row);
-void func_80027700(ByteMatrix* matrix, u8* in, s32 row);
+void ByteMatrix_CopyRow(ByteMatrix* matrix, u8* out, s32 row);
+void ByteMatrix_CopyRowAt(ByteMatrix* matrix, u8* in, s32 row);
 
 /**
  * Swaps the Pokémon picked first (swapIndex) with the selected one in the same list and
@@ -642,9 +639,9 @@ void PcSort_SwapWithinList(PcSortOrganizeWindow* win) {
     u8 row[0x50];
     ByteMatrix* matrix = win->leftList.list.items;
 
-    func_80027654(matrix, row, win->leftList.list.cursor);
-    func_80027700(matrix, matrix->rows + matrix->rowSize * win->swapIndex, win->leftList.list.cursor);
-    func_80027700(matrix, row, win->swapIndex);
+    ByteMatrix_CopyRow(matrix, row, win->leftList.list.cursor);
+    ByteMatrix_CopyRowAt(matrix, matrix->rows + matrix->rowSize * win->swapIndex, win->leftList.list.cursor);
+    ByteMatrix_CopyRowAt(matrix, row, win->swapIndex);
     win->dirty[win->leftBox] = 1;
 }
 
@@ -657,10 +654,10 @@ void PcSort_SwapBetweenLists(PcSortOrganizeWindow* win) {
     u8 row[0x50];
     ByteMatrix* matrix;
 
-    func_80027654(win->rightList.list.items, row, win->rightList.list.cursor);
+    ByteMatrix_CopyRow(win->rightList.list.items, row, win->rightList.list.cursor);
     matrix = win->leftList.list.items;
-    func_80027700(win->rightList.list.items, matrix->rows + matrix->rowSize * win->leftList.list.cursor, win->rightList.list.cursor);
-    func_80027700(win->leftList.list.items, row, win->leftList.list.cursor);
+    ByteMatrix_CopyRowAt(win->rightList.list.items, matrix->rows + matrix->rowSize * win->leftList.list.cursor, win->rightList.list.cursor);
+    ByteMatrix_CopyRowAt(win->leftList.list.items, row, win->leftList.list.cursor);
     win->dirty[win->rightBox] = 1;
     win->dirty[win->leftBox] = win->dirty[win->rightBox];
 }
@@ -909,13 +906,11 @@ s32 PcSort_UpdateOrganizeWindow(PcSortOrganizeWindow* win) {
 
 s8 *PokeIcon_AllocFramebuffers(s32 arg0);
 void PokeIcon_OpenModelArchives(void);
-s32 func_80018F2C(s8*, s32, s32, s32, s32, s32, s32, s32);
-void func_80027410(s8*, s8*, s32, s32, s32);
 void LabItem_ReadDeckEntries(s32, s32, s32, ByteMatrix*);
 void PcSort_InitOrganizeWindow(PcSortOrganizeWindow*, s32, s32, ByteMatrix*, s32*);
-extern u8 D_81000000[];
-extern u8 D_0015B1A0[];
-extern u8 D_0015E220[];
+extern u8 fragment31_TEXT_START[];
+extern u8 fragment31_ROM_START[];
+extern u8 fragment31_relocs_ROM_END[];
 extern s32 D_89019108;
 /**
  * Pushes the 'OTPC' pool state, opens the icon archives, and reads the boxes.
@@ -926,16 +921,16 @@ void PcSort_Init(PcSortScreen* screen, s32 title) {
 
     MainPool_PushState('OTPC');
     screen->iconFramebuffers = PokeIcon_AllocFramebuffers(1);
-    screen->monRenderer = (u16*)func_80018F2C(screen->iconFramebuffers, 0x80, 0x78, 0, 0, 0x78, 0x78, 0);
+    screen->monRenderer = (u16*)PokeIcon_CreateModelPreview(screen->iconFramebuffers, 0x80, 0x78, 0, 0, 0x78, 0x78, 0);
     PokeIcon_OpenModelArchives();
-    Fragment_Load(((((u32)D_81000000) & 0x0FF00000) >> 0x14) - 0x10, D_0015B1A0, D_0015E220);
+    Fragment_Load(((((u32)fragment31_TEXT_START) & 0x0FF00000) >> 0x14) - 0x10, fragment31_ROM_START, fragment31_relocs_ROM_END);
     screen->title = title;
-    func_80027410(&screen->partyTable, screen->partyMons, 0x50, 6, 0);
+    TableView_Initialize(&screen->partyTable, screen->partyMons, 0x50, 6, 0);
     for (i = 0; i < 8; i++) {
-        func_80027410(&screen->gbBoxTables[i], screen->gbBoxMons[i], 0x50, 30, 0);
+        TableView_Initialize(&screen->gbBoxTables[i], screen->gbBoxMons[i], 0x50, 30, 0);
     }
     for (i = 0; i < 4; i++) {
-        func_80027410(&screen->stadiumBoxTables[i], screen->stadiumBoxMons[i], 0x50, 30, 0);
+        TableView_Initialize(&screen->stadiumBoxTables[i], screen->stadiumBoxMons[i], 0x50, 30, 0);
     }
     LabItem_ReadDeckEntries(0x20, D_89019108, 0, &screen->partyTable);
     for (i = 0; i < 8; i++) {
@@ -1017,10 +1012,10 @@ void PcSort_MarkListInPokedex(ByteMatrix* table) {
     }
 }
 
-void func_80022118(s32);
-void func_800230C4(s32);
-s32 func_8002207C(s32);
-void func_80022188(s32);
+void GbSave_ValidateBeforeWrite(s32);
+void GbSave_RebuildHeldSpecies(s32);
+s32 GbSave_RebuildAndWriteSave(s32);
+void GbSave_RequirePakPresent(s32);
 void Save_CommitPokemonRecords(void);
 void GbSave_RunReportErrorLoop(s32);
 /**
@@ -1043,7 +1038,7 @@ void PcSort_SaveChanges(PcSortScreen* screen) {
         }
     }
     if (dirty != 0) {
-        func_80022118(D_89019108);
+        GbSave_ValidateBeforeWrite(D_89019108);
     }
     if (screen->dirty[0] != 0) {
         PcSort_WriteDeck(0x20, D_89019108, 0, &screen->partyTable);
@@ -1062,12 +1057,12 @@ void PcSort_SaveChanges(PcSortScreen* screen) {
         }
     }
     if (dirty != 0) {
-        func_800230C4(D_89019108);
-        if (func_8002207C(D_89019108) == 0) {
+        GbSave_RebuildHeldSpecies(D_89019108);
+        if (GbSave_RebuildAndWriteSave(D_89019108) == 0) {
             GbSave_RunReportErrorLoop(D_89019108);
             PcSort_DrawScreen(screen);
         }
-        func_80022188(D_89019108);
+        GbSave_RequirePakPresent(D_89019108);
     }
     if (saved != 0) {
         Save_CommitPokemonRecords();

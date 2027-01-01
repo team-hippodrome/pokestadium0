@@ -195,7 +195,7 @@ extern f32 D_FLT_82189350[][4];
  *
  * Returns the participant's scaled model width: the table entry for its object
  * type (first float of each 0x10-byte entry of D_FLT_82189350, the same table
- * whose second float func_82107790 reads as a resting height), doubled, divided
+ * whose second float BattleScene_PositionParticipantModel reads as a resting height), doubled, divided
  * by 50, times the display object's Y scale. Zero-side relative of the width
  * term used by BattleScene_GetParticipantModelWidth in Stadium 1.
  * Seen in play (2026-11-13) (tour of menus and a COM battle): ran in the battle opening, a switch

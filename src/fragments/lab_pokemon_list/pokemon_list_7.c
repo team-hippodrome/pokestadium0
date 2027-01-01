@@ -19,11 +19,8 @@ typedef struct Label89100FC4 {
 extern u8 D_80073520[];
 M2C_UNK Ui_DrawRoundedFrame(s32, s32, s32, s32, Color_RGBA8);
 extern s32 D_8910A7F8[3];
-void func_80027410(void*, void*, s32, s32, s32);
 void LabPCList_InitSourceBoxes(void*, void*, void*, s32);
-void func_8000B2F4(s32);
 void Window_SetRect(s8 *, s32, s32, s32, s32);
-void func_80027804(s8*, s8*, s32, s32);
 void LabPCList_LoadAllBoxes(s8*);
 void ScrollList_Init(s8*, s8*, s8*, s32, void*, s32, s32);
 void LabPCList_DrawMonRow();
@@ -49,7 +46,7 @@ extern M2C_UNK D_8910DBC4;
 extern u8 D_04006170[];
 extern u8 D_04006CE0[];
 extern Gfx D_80060290[];
-extern Gfx D_80060398[];
+extern Gfx gUiRestoreTextureDL[];
 extern u8 D_8910C370[];
 extern u8 D_8910C978[];
 extern char D_8910DBF0[];
@@ -57,15 +54,13 @@ extern char D_8910DC04[];
 void Gfx_DrawTextureRgba16(s32, s32, s32, s32, u8*, s32, s32);
 extern s32 D_8910D990[];
 void ScrollList_SetItems(s32*, void*, void*);
-void func_80027D94(s32, void*, void*, void*);
 int LabPCList_FilterByLevelRange();
 s32 LabPCList_FilterByAnyType();
 s32 LabPCList_FilterByAnyMove();
 s32 LabPCList_FilterBySpeciesId();
 s32 LabPCList_FilterByExactTypePair();
 s32 LabPCList_FilterByBattleEligible();
-void func_8000A460(s8*, s8*);
-u32 func_800566BC(s8*);
+void HAL_Strcpy(s8*, s8*);
 void LabPCList_InitPopupMenu(LabPopupMenu*, void*, s8*, s32, s32);
 void LabPCList_PlacePopup(LabPopupMenu*);
 void LabPCList_BuildUsableItemList(s8*, s8*, s8*, s32);
@@ -78,8 +73,7 @@ s32 Audio_PlaySystemSound();
 s32 ScrollList_UpdateCursor(void*);
 void ScrollList_SetCursor(void*, s32);
 void LabPCList_FormatGatherPrompt(LabPCListScreen*);
-void func_8000A460(s8 *, s8 *);
-u32 func_800566BC(s8*);
+void HAL_Strcpy(s8 *, s8 *);
 void LabPCList_InitPopupMenu(LabPopupMenu*, void *, s8 *, s32, s32);
 void LabPCList_PlacePopup(LabPopupMenu*);
 void Window_SetRect(s8 *, s32, s32, s32, s32);
@@ -105,7 +99,6 @@ extern s8 D_8910DD58[];
 
 typedef struct LocationText7 { char s[7]; } LocationText7;
 typedef struct LocationText9 { char s[9]; } LocationText9;
-u32 func_800566BC(s8*);
 /**
  * Writes the name of a location: てもち (party), ＧＢ N (GB box N) and so on.
  * Seen in play (2026-11-12) in いちらん: kind 0 gave てもち, kind 1 box 0 gave GB 1, and kind 2 box 0
@@ -118,11 +111,11 @@ void LabPCList_FormatLocationName(s8* buf, s32 source_kind, s32 box) {
             break;
         case 1:
             *(LocationText9*)buf = *(LocationText9*)"ＧＢ　０"; // "GB 0"
-            buf[func_800566BC(buf) - 1] += box + 1;
+            buf[strlen(buf) - 1] += box + 1;
             break;
         case 2:
             *(LocationText9*)buf = *(LocationText9*)"６４　０"; // "64 0"
-            buf[func_800566BC(buf) - 1] += box + 1;
+            buf[strlen(buf) - 1] += box + 1;
             break;
     }
 }

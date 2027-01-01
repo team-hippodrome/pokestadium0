@@ -9,7 +9,6 @@
 void Font_Printf(s32 x, s32 y, const char* fmt, ...);
 extern StatusLabel D_80066AA0[];
 u32 LabPC_StatusToIconIndex(s32);
-u32 func_800566BC(s8*);
 void Font_SetActive(M2C_UNK, M2C_UNK);
 void Font_EndTexturedTextRendering(void);
 
@@ -463,5 +462,5 @@ void BattleMenu_DrawConfirmButton(s32 arg0, s16 arg1, s16 arg2, s32 arg3) {
  * @unverified Name from the code.
  */
 void BattleHud_DrawTextCentered(s32 arg0, s32 arg1, s32 arg2) {
-    Font_Printf(arg0 - ((func_800566BC(arg2) >> 1) * 0xA), arg1, arg2);
+    Font_Printf(arg0 - ((strlen(arg2) >> 1) * 0xA), arg1, arg2);
 }

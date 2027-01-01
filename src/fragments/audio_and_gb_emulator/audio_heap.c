@@ -945,7 +945,6 @@ extern s32 D_8118557C;
 s32 AudioHeap_InitSampleCaches(s32, s32);
 void AudioLoad_InitSampleDmaBuffers(s32);
 void AudioSeq_ResetSequencePlayer(s32);
-s32 func_80058100(s32);
 void osWritebackDCacheAll(void);
 void AudioLoad_LoadPermanentSamples(void);
 void AudioPlayback_InitNoteFreeList(void);
@@ -978,7 +977,7 @@ void AudioHeap_Init(void) {
 
     D_8118568C = 0;
     D_811858B8.samplingFrequency = spec->frequency;
-    D_811858B8.aiSamplingFrequency = func_80058100(D_811858B8.samplingFrequency);
+    D_811858B8.aiSamplingFrequency = osAiSetFrequency(D_811858B8.samplingFrequency);
     D_811858B8.samplesPerFrameTarget = ((D_811858B8.samplingFrequency / D_811859B4) + 0xF) & 0xFFF0;
     D_811858B8.minAiBufferLength = D_811858B8.samplesPerFrameTarget - 0x10;
     D_811858B8.maxAiBufferLength = D_811858B8.samplesPerFrameTarget + 0x10;

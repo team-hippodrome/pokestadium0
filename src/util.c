@@ -51,7 +51,6 @@ void Util_Memcpy(u32* dest, u32* src, int size) {
     }
 }
 
-extern s32 D_800A94E0;
 extern M2C_UNK D_80105360;
 
 /**
@@ -61,7 +60,7 @@ extern M2C_UNK D_80105360;
 void Memory_InitPools(void) {
     MainPool_Init(&D_80105360, 0x80400000);
     Dma_InitializeCompletionQueue();
-    D_800A94E0 = MemPool_TryInit(0x10000, 0);
+    gMainPool = MemPool_TryInit(0x10000, 0);
 }
 
 /**

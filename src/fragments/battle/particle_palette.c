@@ -299,7 +299,6 @@ void BattleAnim_SetupBackgroundRecolor(Particle* arg0) {
 
 void Particle_DisableAndDetach(Particle* arg0);                      /* extern */
 M2C_UNK Particle_StorePrimColorInTemp(s8 *);                      /* extern */
-s32 func_821436A0(s8 *, u8, s32);                 /* extern */
 
 /**
  * Particle lifecycle callback (global tint color fade detach): steps the particle by its lifecycle
@@ -315,7 +314,7 @@ void BattleAnim_CallbackGlobalTintColorFadeDetach(s8 *arg0) {
         BattleAnim_SetupBackgroundRecolor(arg0);
         break;
     case 2:
-        if (func_821436A0(arg0, M2C_FIELD(arg0, u8 *, 0xCB), Particle_GetParam1(arg0) & 0xFF) != 0) {
+        if (ParticleGfx_ApproachPrimPalette(arg0, M2C_FIELD(arg0, u8 *, 0xCB), Particle_GetParam1(arg0)) != 0) {
             Particle_AdvanceLifecycle(arg0);
         }
         break;

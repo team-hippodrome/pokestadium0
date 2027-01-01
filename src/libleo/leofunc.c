@@ -31,7 +31,7 @@ extern M2C_UNK D_80100E74;
 extern M2C_UNK D_80100E78;
 extern M2C_UNK D_80100E80;
 
-void func_800483E0(s32 arg0, s32 arg1, M2C_UNK *arg2, M2C_UNK arg3) {
+void leoInitialize(OSPri arg0, OSPri arg1, OSMesg* arg2, u32 arg3) {
     osCreateMesgQueue(&LEOcommand_que, arg2, arg3);
     osCreateMesgQueue(&LEOcontrol_que, &D_80100E74, 1);
     osCreateMesgQueue(&LEOevent_que, &D_80100E70, 1);

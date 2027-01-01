@@ -43,7 +43,6 @@ typedef struct unk_func_89109990 {
     /* 0x18 */ s32 unk_18;
 } unk_func_89109990;
 
-void func_80027804(void*, u8**, s32, s32);
 /**
  * Sets up the box slots of one source and points each slot at its 0x58-byte entries.
  * Seen in play (2026-11-14) in いちらん: ran three times on entry, for てもち, the GB boxes and the 64 boxes.
@@ -75,7 +74,7 @@ void LabPCList_InitSourceBoxes(unk_func_89109990* src_boxes, u8** slot_ptrs, u8*
         var_s1[i].changed = 0;
         // The loop has to stay on one line: IDO orders the unrolled stores by source line.
         for (j = 0; j < slot_capacity; j++) { slot_ptrs[j] = &entry_buffer[j * 0x58]; }
-        func_80027804(&var_s1[i].entries, slot_ptrs, slot_capacity, 0);
+        PointerList_Initialize(&var_s1[i].entries, slot_ptrs, slot_capacity, 0);
         slot_ptrs += slot_capacity;
         entry_buffer += slot_capacity * 0x58;
     }
@@ -226,13 +225,11 @@ void LabPCList_SaveDirtyBoxes(LabPCBoxList89109B60* sources) {
     }
 }
 
-void func_80027410(void*, void*, s32, s32, s32);
-void func_80027FF8(void*, s32);
-s32 func_800246A8(s32, s32);
+s32 Deck_IsSaveEntryPresent(s32, s32);
 s32 Deck_GetSaveEntryTrainerId(s32, s32);
 s32 Deck_GetSaveEntryName(s32 arg0, s32 arg1, u8* arg2);
 s32 Deck_GetSaveEntryCount(s32, s32);
-s32 func_8000A4E8(char*, char*);
+s32 HAL_Strcmp(char*, char*);
 /**
  * Sets up the three item lists: the bag (deck 0x23, up to 20 rows), the GB cartridge's PC (deck 0x22,
  * up to 50 rows) and the Game Pak item box in the 64 cartridge (deck 0x12, up to 100 rows). The item box
@@ -251,25 +248,25 @@ void LabPCList_InitDeckCategories(unk_func_8830867C_02C_154* decks, void* bag_bu
     decks->unk_01 = GbSave_GetActivePort();
     decks->unk_02 = 0;
     decks->unk_04 = 1;
-    func_80027410(&decks[0].unk_0C, bag_buffer, 2, 0x14, 0);
+    TableView_Initialize(&decks[0].unk_0C, bag_buffer, 2, 0x14, 0);
 
     decks[1].unk_00 = 0x22;
     decks[1].unk_01 = decks->unk_01;
     decks[1].unk_02 = 0;
     decks[1].unk_04 = 1;
-    func_80027410(&decks[1].unk_0C, pc_buffer, 2, 0x32, 0);
+    TableView_Initialize(&decks[1].unk_0C, pc_buffer, 2, 0x32, 0);
 
     decks[2].unk_00 = 0x12;
     decks[2].unk_01 = 0;
-    func_80027410(&decks[2].unk_0C, cart_buffer, 2, 0x64, 0);
+    TableView_Initialize(&decks[2].unk_0C, cart_buffer, 2, 0x64, 0);
 
-    func_80027FF8(&sp48, decks->unk_01);
+    GbSave_BuildPortSummary(&sp48, decks->unk_01);
 
     for (i = 0; i < 4; i++) {
-        if ((func_800246A8(0x12, i) != 0) && (Deck_GetSaveEntryCount(0x12, i) > 0)) {
+        if ((Deck_IsSaveEntryPresent(0x12, i) != 0) && (Deck_GetSaveEntryCount(0x12, i) > 0)) {
             temp_s1 = Deck_GetSaveEntryTrainerId(0x12, i);
             Deck_GetSaveEntryName(0x12, i, sp38);
-            if ((sp48.trainerId == temp_s1) && (func_8000A4E8(sp54, sp38) == 0)) {
+            if ((sp48.trainerId == temp_s1) && (HAL_Strcmp(sp54, sp38) == 0)) {
                 break;
             }
         }

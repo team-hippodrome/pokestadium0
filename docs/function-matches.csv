@@ -124,7 +124,7 @@ func_80052180,0x80052180,src/libultra/os/initialize.c,osInitialize,ultralib,libu
 func_80052410,0x80052410,src/libultra/io/pirawread.c,osPiRawReadIo,ultralib,libultra:io/pirawread.c,c
 func_80052480,0x80052480,src/libultra/io/gbpakinit.c,osGbpakInit,ultralib,libultra:io/gbpakinit.c,c
 func_80052C30,0x80052C30,src/libultra/io/sprawdma.c,__osSpRawStartDma,ultralib,libultra:src/io/sprawdma.c,c
-func_80052CC0,0x80052CC0,src/libultra/io/sirawdma.c,func_80052CC0,m2c,m2c,c
+func_80052CC0,0x80052CC0,src/libultra/io/sirawdma.c,__osSiRawStartDma,m2c,m2c,c
 func_80053A90,0x80053A90,src/libultra/io/conteepprobe.c,osEepromProbe,ultralib,libultra:src/io/conteepprobe.c,c
 func_80053B00,0x80053B00,src/libultra/io/conteepwrite.c,osEepromWrite,ultralib,libultra:src/io/conteepwrite.c,c
 func_80053C78,0x80053C78,src/libultra/io/conteepwrite.c,__osPackEepWriteData,ultralib,libultra:src/io/conteepwrite.c,c
@@ -135,9 +135,9 @@ func_80057120,0x80057120,src/libultra/io/sp.c,__osSpDeviceBusy,ultralib,libultra
 func_80057150,0x80057150,src/libultra/io/si.c,__osSiDeviceBusy,ultralib,libultra:io/si.c,c
 func_80058100,0x80058100,src/libultra/io/aisetfreq.c,osAiSetFrequency,ultralib,libultra:src/io/aisetfreq.c,c
 func_80058260,0x80058260,src/libultra/io/dpctr.c,osDpGetCounters,ultralib,libultra:io/dpctr.c,c
-func_80058360,0x80058360,src/libultra/io/aigetstat.c,func_80058360,m2c,m2c,c
+func_80058360,0x80058360,src/libultra/io/aigetstat.c,osAiGetStatus,m2c,m2c,c
 func_80058370,0x80058370,src/libultra/io/dpgetstat.c,func_80058370,m2c,m2c,c
-func_80058380,0x80058380,src/libultra/io/dpsetstat.c,func_80058380,m2c,m2c,c
+func_80058380,0x80058380,src/libultra/io/dpsetstat.c,osDpSetStatus,m2c,m2c,c
 func_80058980,0x80058980,src/libultra/io/vi.c,__osViInit,ultralib,libultra:io/vi.c,c
 func_80058AC0,0x80058AC0,src/libultra/io/viswapcontext.c,__osViSwapContext,ultralib,libultra:src/io/viswapcontext.c,c
 func_80059210,0x80059210,src/libultra/io/gbpakreadid.c,osGbpakReadId,ultralib,libultra:io/gbpakreadid.c,c
@@ -158,8 +158,8 @@ func_8005A9C0,0x8005A9C0,src/libultra/io/crc.c,__osContAddressCrc,ultralib,libul
 func_8005AA90,0x8005AA90,src/libultra/io/crc.c,__osContDataCrc,ultralib,libultra:src/io/crc.c,c
 func_8005AB30,0x8005AB30,src/libultra/io/pfsselectbank.c,__osPfsSelectBank,hand,,c
 func_8005BD10,0x8005BD10,src/libultra/io/sirawwrite.c,__osSiRawWriteIo,ultralib,libultra:src/io/sirawwrite.c,c
-func_8005BD60,0x8005BD60,src/libultra/io/spsetstat.c,func_8005BD60,m2c,m2c,c
-func_8005BD70,0x8005BD70,src/libultra/io/spgetstat.c,func_8005BD70,m2c,m2c,c
+func_8005BD60,0x8005BD60,src/libultra/io/spsetstat.c,__osSpSetStatus,m2c,m2c,c
+func_8005BD70,0x8005BD70,src/libultra/io/spgetstat.c,__osSpGetStatus,m2c,m2c,c
 func_8005BD80,0x8005BD80,src/libultra/io/vimgr.c,func_8005BD80,hand,,c
 func_8005BF00,0x8005BF00,src/libultra/io/vimgr.c,func_8005BF00,s1,,c
 func_8005C0A0,0x8005C0A0,src/libultra/os/writebackdcacheall.c,osWritebackDCacheAll,ultralib-asm,libultra:src/os/writebackdcacheall.s,asm
@@ -4641,7 +4641,7 @@ func_80009B50,0x80009B50,src/jpegutils.c,JpegUtils_ProcessHuffmanTableImpl,s1,st
 func_80009C0C,0x80009C0C,src/jpegutils.c,JpegUtils_ProcessHuffmanTable,s1,stadium1:src/jpegutils.c,c
 func_80009CE4,0x80009CE4,src/jpegutils.c,JpegUtils_SetHuffmanTableOld,s1,stadium1:src/jpegutils.c,c
 func_80009D8C,0x80009D8C,src/jpegutils.c,JpegUtils_ProcessHuffmanTableImplOld,s1,stadium1:src/jpegutils.c,c
-func_80031BC0,0x80031BC0,src/lab_item.c,func_8002E160_jp,s1,stadium1:src/lab_item.c (VERSION_JP),c
+func_80031BC0,0x80031BC0,src/lab_item.c,LabItem_GetDescription,s1,stadium1:src/lab_item.c (VERSION_JP),c
 func_80031C24,0x80031C24,src/lab_item.c,LabItem_IsQuantitylessItem,s1,stadium1:src/lab_item.c,c
 func_80031CC8,0x80031CC8,src/lab_item.c,LabItem_IsQuantitylessItemForOperation,s1,stadium1:src/lab_item.c,c
 func_8000C7B0,0x8000C7B0,src/leo.c,Leo_ValidateBootDiskId,m2c,m2c,c
@@ -4672,7 +4672,7 @@ func_8004B708,0x8004B708,src/libleo/leoc2ecc.c,leoAlpha_div,s1,stadium1:src/libl
 func_800491A0,0x800491A0,src/libleo/leocmdex.c,leomain,hand,,c
 func_800495FC,0x800495FC,src/libleo/leocmdex.c,leoRead_system_area,s1,stadium1:src/libleo/leocmdex.c,c
 func_80052060,0x80052060,src/libleo/leodiskinit.c,osLeoDiskInit,s1,stadium1:src/libleo/leodiskinit.c,c
-func_800483E0,0x800483E0,src/libleo/leofunc.c,func_800483E0,m2c,m2c,c
+func_800483E0,0x800483E0,src/libleo/leofunc.c,leoInitialize,m2c,m2c,c
 func_80048530,0x80048530,src/libleo/leofunc.c,leoCommand,hand,,c
 func_80048650,0x80048650,src/libleo/leofunc.c,LeoReset,hand,,c
 func_800486DC,0x800486DC,src/libleo/leofunc.c,__leoSetReset,s1,stadium1:src/libleo/leofunc.c,c
@@ -4690,7 +4690,7 @@ func_80049DC0,0x80049DC0,src/libleo/leomecha.c,leoAnalize_asic_status,s1,stadium
 func_80049ECC,0x80049ECC,src/libleo/leomecha.c,leoChk_asic_ready,hand,,c
 func_80049FB4,0x80049FB4,src/libleo/leomecha.c,leoChk_done_status,s1,stadium1:src/libleo/leomecha.c,c
 func_8004A168,0x8004A168,src/libleo/leomecha.c,leoSend_asic_cmd_i,hand,,c
-func_8004A210,0x8004A210,src/libleo/leomecha.c,func_8004A210,m2c,m2c,c
+func_8004A210,0x8004A210,src/libleo/leomecha.c,leoWait_mecha_cmd_done,m2c,m2c,c
 func_8004A260,0x8004A260,src/libleo/leomecha.c,leoSend_asic_cmd_w,s1,stadium1:src/libleo/leomecha.c,c
 func_8004A298,0x8004A298,src/libleo/leomecha.c,leoDetect_index_w,s1,stadium1:src/libleo/leomecha.c,c
 func_8004A2C0,0x8004A2C0,src/libleo/leomecha.c,leoRecal_i,s1,stadium1:src/libleo/leomecha.c,c
@@ -5039,7 +5039,7 @@ func_80058350,0x80058350,src/libultra/os/setcompare.c,__osSetCompare,ultralib-as
 func_80051E50,0x80051E50,src/libultra/os/setcount.c,__osSetCount,ultralib-asm,libultra:src/os/setcount.s,asm
 func_800552D0,0x800552D0,src/libultra/os/seteventmesg.c,,ultralib,libultra:src/os/seteventmesg.c,c
 func_800594D0,0x800594D0,src/libultra/os/setfpccsr_asm.c,__osSetFpcCsr,ultralib-asm,libultra:src/os/setfpccsr.s,asm
-func_800594E0,0x800594E0,src/libultra/os/setfpccsr.c,func_800594E0,m2c,m2c,c
+func_800594E0,0x800594E0,src/libultra/os/setfpccsr.c,osAiGetLength,m2c,m2c,c
 func_800580B0,0x800580B0,src/libultra/os/setglobalintmask.c,,ultralib,libultra:src/os/setglobalintmask.c,c
 func_8005CC70,0x8005CC70,src/libultra/os/sethwinterrupt.c,,ultralib,libultra:src/os/sethwinterrupt.c,c
 func_80052050,0x80052050,src/libultra/os/setsr.c,__osSetSR,ultralib-asm,libultra:src/os/setsr.s,asm

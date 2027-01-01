@@ -2,6 +2,7 @@
 /* C ported from the Stadium 1 decomp: src/fragments/battle_engine/battle_engine_317E70.c, src/fragments/battle_engine/battle_engine_359F90.c, src/fragments/particle_math/particle_math_26F9B0.c. */
 
 #include "battle.h"
+#include "gb_data.h"
 #include "matrix.h"
 
 
@@ -98,10 +99,10 @@ void Battle_CheckBoomVsSubstitute(void)
     {
       return;
     }
-    if ((s32) D_8219A3C4 == 8) // FAKE: second use of constant 8 pools it into v1
+    if ((s32) sBattleTarget == 8) // FAKE: second use of constant 8 pools it into v1
     {
     }
-    if ((!D_8219A3C4) && (!D_8219A3C4)) // FAKE
+    if ((!sBattleTarget) && (!sBattleTarget)) // FAKE
     {
     }
   }
@@ -202,7 +203,6 @@ s32 Battle_Effect_Counter(void) {
     return 0;
 }
 
-extern u8 D_80065CED[];
 extern u8 D_8218ADEC[];
 u8 Battle_Random(void);
 /**
@@ -216,7 +216,7 @@ s32 Battle_CheckCriticalHit(void) {
     s32 v;
 
     sBattleCritFlag = 0;
-    v = D_80065CED[sBattleUser->species * 23] >> 1;
+    v = gBaseStats[sBattleUser->species].baseSpeed >> 1;
     if (sBattleUser->moveCache.power == 0) {
         return 0;
     }

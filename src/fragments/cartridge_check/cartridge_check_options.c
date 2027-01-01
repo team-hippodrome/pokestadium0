@@ -22,13 +22,8 @@
 
 // Declared here instead of in a header: the callers of these disagree on their types.
 M2C_UNK StageFade_Start(M2C_UNK);
-M2C_UNK func_80006828(M2C_UNK, M2C_UNK *);
-M2C_UNK func_80006998(M2C_UNK);
-M2C_UNK func_800199E4(M2C_UNK *);
 void Font_Printf(s32 x, s32 y, const char* fmt, ...);
 M2C_UNK Save_GetGbPlayerSettings(s8 *, M2C_UNK);
-s32 func_800023C4(M2C_UNK, M2C_UNK);
-s32 func_800051F0(M2C_UNK, M2C_UNK, M2C_UNK, M2C_UNK, s32);
 s32 BezierPath_Step(s8*, s32);
 void MainPool_FinalizeAllocation(struct MemoryBlock* block);
 void Audio_StopMusic(s32);
@@ -177,7 +172,7 @@ void CartridgeCheck_ScrollToNextMessage(s8* text) {
 void CartridgeCheck_RunGameBoyGiftEvent(void) {
     Audio_PlayMusicIfChanged(0xC);
     M2C_FIELD(&D_884034E0, u8 *, 1) = (u8) (M2C_FIELD(&D_884034E0, u8 *, 1) | 1);
-    func_80006828(115, &CartridgeCheck_DrawFrame);
+    BgStage_RunUntilCondition(115, &CartridgeCheck_DrawFrame);
     M2C_FIELD(&D_884034E0, u8 *, 2) = (u8) (M2C_FIELD(&D_884034E0, u8 *, 2) & 0xFFDF);
     CartridgeCheck_OpenMessageWindow();
     Audio_PlayCommand(0x51, 0, 0);
@@ -192,7 +187,7 @@ void CartridgeCheck_RunGameBoyGiftEvent(void) {
     }
     CartridgeCheck_CloseMessageWindow();
     M2C_FIELD(&D_884034E0, u8 *, 2) = (u8) (M2C_FIELD(&D_884034E0, u8 *, 2) | 0x20);
-    func_80006828(45, &CartridgeCheck_DrawFrame);
+    BgStage_RunUntilCondition(45, &CartridgeCheck_DrawFrame);
 }
 
 void BezierPath_InitEased(s8* arg0, s32 arg1);
@@ -228,7 +223,7 @@ void CartridgeCheck_PlayBootIntro(void) {
             BgStage_AdvanceFrame();
         } while (BezierPath_Step(sp8C, rec + 0xA8) != 0);
     }
-    func_80006828(25, &CartridgeCheck_DrawFrame);
+    BgStage_RunUntilCondition(25, &CartridgeCheck_DrawFrame);
 }
 
 void BezierPath_InitEased(s8* arg0, s32 arg1);
@@ -272,7 +267,7 @@ void CartridgeCheck_PlayCupWinIntro(void) {
             BgStage_AdvanceFrame();
         } while (BezierPath_Step(sp8C, rec + 0xA8) != 0);
     }
-    func_80006828(25, &CartridgeCheck_DrawFrame);
+    BgStage_RunUntilCondition(25, &CartridgeCheck_DrawFrame);
 }
 
 extern Color_RGB8 D_88402F94;
@@ -620,7 +615,7 @@ void CartridgeCheck_PlayExitToTitle(void) {
     ModelAnim_SetSpeed(&D_88403648, 0xFFFF0000);
     ModelAnim_SetFrame(&D_88403648, 0x2E);
     M2C_FIELD(&D_88403648, u8 *, 2) |= 0x20;
-    func_80006998(0xFFFF);
+    StageContext_SetClearColor(0xFFFF);
     StageFade_Start(30);
     Audio_StopMusic(60);
     Audio_StopSoundByCategory(0x46, 0x3C);
@@ -653,7 +648,7 @@ void CartridgeCheck_PlaySetCartridgeAnimation(void) {
         ModelAnim_SetFrame(&D_88403378, 0x2E);
     }
     Audio_PlaySystemSound(0xB);
-    func_80006828(20, (s32 *) CartridgeCheck_DrawFrame);
+    BgStage_RunUntilCondition(20, (s32 *) CartridgeCheck_DrawFrame);
 }
 
 /**
@@ -663,11 +658,11 @@ void CartridgeCheck_PlaySetCartridgeAnimation(void) {
  * this ran the monitor went away, leaving the console as on the cartridge check screen.
  */
 void CartridgeCheck_PlayLowerMonitor(void) {
-    func_80006998(0xFFFF);
-    func_80006828(19, &CartridgeCheck_DrawFrame);
+    StageContext_SetClearColor(0xFFFF);
+    BgStage_RunUntilCondition(19, &CartridgeCheck_DrawFrame);
     M2C_FIELD(&D_88403648, u8 *, 2) = (u8) (M2C_FIELD(&D_88403648, u8 *, 2) & 0xFFDF);
     if (D_88403358 >= 0) {
-        func_800199E4(&D_88403378);
+        ModelRenderer_ClearDisplayObject(&D_88403378);
     }
 }
 
@@ -745,11 +740,11 @@ void CartridgeCheck_UnusedNoop3(void) {
 void CartridgeCheck_TransitionToMainMenu(void) {
     CartridgeCheck_PlaySetCartridgeAnimation();
     CartridgeCheck_PlayZoomIntoMonitor();
-    func_80006998(1);
-    func_80006828(2, &CartridgeCheck_DrawFrame);
+    StageContext_SetClearColor(1);
+    BgStage_RunUntilCondition(2, &CartridgeCheck_DrawFrame);
     Audio_StopSoundByCategory(0x46, 0x1E);
     if (D_88403358 < 0 || D_88403310[D_88403358].saveState != 0) {
-        func_80006828(20, &CartridgeCheck_DrawFrame);
+        BgStage_RunUntilCondition(20, &CartridgeCheck_DrawFrame);
     }
 }
 
@@ -772,7 +767,7 @@ s32 CartridgeCheck_EnterFromBoot(void) {
     StageFade_Start(30);
     Vec3f_FromVec3s(sp18 + 0xB4, &D_88402D98 + 2);
     Vec3f_FromVec3s(sp18 + 0xA8, &D_88402DB4 + 2);
-    func_80006828(5, &CartridgeCheck_DrawFrame);
+    BgStage_RunUntilCondition(5, &CartridgeCheck_DrawFrame);
     CartridgeCheck_PlayBootIntro();
     temp_v0 = CartridgeCheck_RunScreen();
     sp1C = temp_v0;
@@ -804,7 +799,7 @@ s32 CartridgeCheck_EnterAfterCupWin(void) {
     StageFade_Start(30);
     Vec3f_FromVec3s(sp1C + 0xB4, &D_88402DD0 + 2);
     Vec3f_FromVec3s(sp1C + 0xA8, &D_88402DEC + 2);
-    func_80006828(5, &CartridgeCheck_DrawFrame);
+    BgStage_RunUntilCondition(5, &CartridgeCheck_DrawFrame);
     CartridgeCheck_PlayCupWinIntro();
     CartridgeCheck_TransitionToMainMenu();
     return 1;
@@ -955,9 +950,9 @@ void CartridgeCheck_InitModels(s32 from_main_menu) {
 void CartridgeCheck_InitRenderTargets(void) {
     s32 sp2C;
 
-    sp2C = func_800051F0(0, 2, 320, 240, 0);
-    M2C_FIELD(D_8840336C, s32 *, 0x18) = func_800023C4(0x10, 0);
-    M2C_FIELD(D_8840336C, s32 *, 0x1C) = func_800023C4(0x10, 0);
+    sp2C = GfxImage_Allocate(0, 2, 320, 240, 0);
+    M2C_FIELD(D_8840336C, s32 *, 0x18) = MainPool_Alloc(0x10, 0);
+    M2C_FIELD(D_8840336C, s32 *, 0x1C) = MainPool_Alloc(0x10, 0);
     GfxImage_Initialize(M2C_FIELD(D_8840336C, s32 *, 0x18), 0, 2, 0x140, 0xF0, M2C_FIELD(M2C_FIELD(D_88403368, s8 **, 0x18), s32 *, 8));
     GfxImage_Initialize(M2C_FIELD(D_8840336C, s32 *, 0x1C), 0, 2, 0x140, 0xF0, M2C_FIELD(M2C_FIELD(D_88403368, s8 **, 0x1C), s32 *, 8));
     GfxImage_AttachDepthBuffer(M2C_FIELD(D_8840336C, s32 *, 0x18), sp2C);
@@ -984,7 +979,7 @@ s32 CartridgeCheck_Main(s32 from_main_menu, s32 arg1) {
     D_8840336C = (s8*)StageContext_Allocate(0, 1, 2, 1, 2, 0);
     CartridgeCheck_InitRenderTargets();
 
-    Asset_LoadToSegment(((u32)D_01000000 & 0x0F000000) >> 0x18, D_002E0BE0, D_002E2B90, 0);
+    Asset_LoadToSegment(((u32)D_01000000 & 0x0F000000) >> 0x18, common_menu1_ui_ROM_START, common_menu1_ui_ROM_END, 0);
     Asset_LoadToSegment(((u32)D_04000000 & 0x0F000000) >> 0x18, D_00400F70, D_004076E0, 0);
     Fragment_Load(((((u32)D_8F400000) & 0x0FF00000) >> 0x14) - 0x10, D_0038A540, D_003C5200);
     if (gSessionContext.transitionFlags & 8) {

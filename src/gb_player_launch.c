@@ -5,12 +5,11 @@
 #include "gb_player_launch.h"
 
 M2C_UNK (*Util_ConvertAddrToVirtAddr(M2C_UNK *))(s32);           /* extern */
-M2C_UNK SchedClient_WaitMessage(s32);                         /* extern */
-M2C_UNK Sched_AddClient(s32);                         /* extern */
 M2C_UNK __osSetFpcCsr(M2C_UNK);                     /* extern */
-extern M2C_UNK D_800A9710;
-extern s32 D_800AAF44;
-extern M2C_UNK D_81106830;
+void Sched_AddClient(SchedClient* client);
+s32 SchedClient_WaitMessage(SchedClient* client);
+extern GbPlayerOutputBlock* D_800AAF44;
+extern M2C_UNK GbEmu_UpdateAudioOrBlankVideo;
 
 /**
  * Second GB Player thread (id 9, started by GbPlayer_EmulatorThreadEntry): each retrace, unless the console
@@ -20,13 +19,13 @@ extern M2C_UNK D_81106830;
 void GbPlayer_OutputThreadEntry(s32 arg0) {
     M2C_UNK (*temp_s2)(s32);
 
-    temp_s2 = Util_ConvertAddrToVirtAddr(&D_81106830);
+    temp_s2 = Util_ConvertAddrToVirtAddr(&GbEmu_UpdateAudioOrBlankVideo);
     __osSetFpcCsr(0x01000F00);
-    osCreateMesgQueue(D_800AAF44 + 0x21C0, D_800AAF44 + 0x21B0, 1);
-    Sched_AddClient(D_800AAF44 + 0x21B0);
+    osCreateMesgQueue(&D_800AAF44->client.queue, D_800AAF44->client.mesgBuf, 1);
+    Sched_AddClient(&D_800AAF44->client);
 loop_1:
-    SchedClient_WaitMessage(D_800AAF44 + 0x21B0);
-    if (M2C_FIELD(&D_800A9710, s16 *, 0xA38) >= 21) {
+    SchedClient_WaitMessage(&D_800AAF44->client);
+    if (D_800A9710.preNmiFrames >= 21) {
         goto loop_1; // FAKE: goto loop
     }
     temp_s2(D_800AAF44);
@@ -34,14 +33,11 @@ loop_1:
 }
 
 M2C_UNK (*Util_ConvertAddrToVirtAddr(M2C_UNK *))(s32);           /* extern */
-M2C_UNK SchedClient_WaitMessage(s32);                         /* extern */
-M2C_UNK Sched_AddClient(s32);                         /* extern */
 M2C_UNK __osSetFpcCsr(M2C_UNK);                     /* extern */
-extern M2C_UNK D_800A9710;
-extern s32 D_800AAF40;
-extern s32 D_800AAF44;
-extern M2C_UNK D_811008DC;
-extern M2C_UNK D_81100C84;
+extern GbPlayerEmuBlock* D_800AAF40;
+extern GbPlayerOutputBlock* D_800AAF44;
+extern M2C_UNK GbEmu_Init;
+extern M2C_UNK GbEmu_RunFrame;
 /**
  * Main GB Player thread (id 8, started by GbPlayer_Start): runs the emulator fragment's init, starts the
  * output thread, then runs one emulator step per retrace until the console resets.
@@ -50,16 +46,16 @@ void GbPlayer_EmulatorThreadEntry(s32 arg0) {
     M2C_UNK (*temp_s1)(s32);
     M2C_UNK (*temp_s2)(s32);
 
-    temp_s1 = Util_ConvertAddrToVirtAddr(&D_811008DC);
-    temp_s2 = Util_ConvertAddrToVirtAddr(&D_81100C84);
+    temp_s1 = Util_ConvertAddrToVirtAddr(&GbEmu_Init);
+    temp_s2 = Util_ConvertAddrToVirtAddr(&GbEmu_RunFrame);
     __osSetFpcCsr(0x01000F00);
-    osCreateMesgQueue(D_800AAF40 + 0x21E4, D_800AAF40 + 0x21D4, 1);
-    Sched_AddClient(D_800AAF40 + 0x21D4);
+    osCreateMesgQueue(&D_800AAF40->client.queue, D_800AAF40->client.mesgBuf, 1);
+    Sched_AddClient(&D_800AAF40->client);
     temp_s1(D_800AAF40);
-    osStartThread(D_800AAF44);
+    osStartThread(&D_800AAF44->thread);
 loop_1:
-    SchedClient_WaitMessage(D_800AAF40 + 0x21D4);
-    if (M2C_FIELD(&D_800A9710, s16 *, 0xA38) >= 21) {
+    SchedClient_WaitMessage(&D_800AAF40->client);
+    if (D_800A9710.preNmiFrames >= 21) {
         goto loop_1; // FAKE: goto loop
     }
     temp_s2(D_800AAF40);
@@ -97,7 +93,6 @@ void* MainPool_Alloc(u32 size, s32 side);
 M2C_UNK Fragment_Load(s32 id, u8* romStart, u8* romEnd);
 void* BinArchive_Open(u8* romStart, u8* romEnd, s32 arg2, s32 arg3);
 void* BinArchive_GetFile(void* archive, s32 index);
-M2C_UNK func_80051B20(s32, s32, void (*)(s32), s32, s32, s32);
 u8 GbPlayer_SetPollMask(u8);
 
 /**
@@ -111,21 +106,21 @@ void GbPlayer_Start(GbPlayerLaunchParams* arg0) {
     void* temp_v0;
 
     MainPool_PushState('GBEM');
-    D_800AAF40 = (s32)MainPool_Alloc(0x2208, 0);
-    D_800AAF44 = (s32)MainPool_Alloc(0x21E0, 0);
+    D_800AAF40 = MainPool_Alloc(sizeof(GbPlayerEmuBlock), 0);
+    D_800AAF44 = MainPool_Alloc(0x21E0, 0);
     Fragment_Load(((((u32)D_81100000) & 0x0FF00000) >> 20) - 16, D_00080C00, D_000DA9B0);
     temp_v0 = BinArchive_Open(D_002B2C80, D_002E0BE0, 1, 1);
-    M2C_FIELD(D_800AAF40, void**, 0x21CC) = BinArchive_GetFile(temp_v0, 0);
-    M2C_FIELD(D_800AAF40, void**, 0x21D0) = BinArchive_GetFile(temp_v0, 1);
-    M2C_FIELD(D_800AAF40, GbPlayerLaunchParams*, 0x2200) = *arg0;
-    osCreateMesgQueue(D_800AAF40 + 0x21B4, D_800AAF40 + 0x21B0, 1);
-    func_80051B20(D_800AAF44, 9, GbPlayer_OutputThreadEntry, 0, D_800AAF44 + 0x21B0, 17);
-    func_80051B20(D_800AAF40, 8, GbPlayer_EmulatorThreadEntry, 0, D_800AAF40 + 0x21B0, 15);
+    D_800AAF40->font1Data = BinArchive_GetFile(temp_v0, 0);
+    D_800AAF40->font2Data = BinArchive_GetFile(temp_v0, 1);
+    D_800AAF40->params = *arg0;
+    osCreateMesgQueue(&D_800AAF40->exitQueue, &D_800AAF40->exitMesg, 1);
+    osCreateThread(&D_800AAF44->thread, 9, GbPlayer_OutputThreadEntry, 0, D_800AAF44->stack + sizeof(D_800AAF44->stack), 17);
+    osCreateThread(&D_800AAF40->thread, 8, GbPlayer_EmulatorThreadEntry, 0, D_800AAF40->stack + sizeof(D_800AAF40->stack), 15);
     D_800AAF48 = GbPlayer_SetPollMask(0);
-    osStartThread(D_800AAF40);
+    osStartThread(&D_800AAF40->thread);
 }
 
-extern s32 D_800AAF40;
+extern GbPlayerEmuBlock* D_800AAF40;
 
 /**
  * Blocks until the GB Player threads post their exit message and returns it. State_GbPlayer passes a
@@ -134,13 +129,12 @@ extern s32 D_800AAF40;
 s32 GbPlayer_WaitForExit(void) {
     s32 sp1C;
 
-    osRecvMesg(D_800AAF40 + 0x21B4, &sp1C, 1);
+    osRecvMesg(&D_800AAF40->exitQueue, &sp1C, 1);
     return sp1C;
 }
 
 extern u8 D_800AAF48;
 void Display_ApplyPendingVideoMode(void);
-void Sched_RemoveClient(s32);
 void MainPool_PopState(s32);
 
 /**
@@ -151,13 +145,13 @@ void MainPool_PopState(s32);
  * @unverified Name matches Stadium 1. Comment from Stadium 1.
  */
 void GbPlayer_Stop(GbPlayerLaunchParams* arg0) {
-    *arg0 = M2C_FIELD(D_800AAF40, GbPlayerLaunchParams*, 0x2200);
+    *arg0 = D_800AAF40->params;
     GbPlayer_SetPollMask(D_800AAF48);
     osViBlack(1);
     Display_ApplyPendingVideoMode();
-    Sched_RemoveClient(D_800AAF40 + 0x21D4);
-    Sched_RemoveClient(D_800AAF44 + 0x21B0);
-    osDestroyThread(D_800AAF40);
-    osDestroyThread(D_800AAF44);
+    Sched_RemoveClient(&D_800AAF40->client);
+    Sched_RemoveClient(&D_800AAF44->client);
+    osDestroyThread(&D_800AAF40->thread);
+    osDestroyThread(&D_800AAF44->thread);
     MainPool_PopState('GBEM');
 }

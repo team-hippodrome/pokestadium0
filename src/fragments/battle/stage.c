@@ -675,29 +675,27 @@ extern u8 D_82188F50[];
 extern u8 D_82189010[];
 extern u8 D_821890D0[];
 extern u8 D_82189120[];
-extern u8 D_81000000[];
+extern u8 fragment31_TEXT_START[];
 extern u8 D_8F300000[];
 extern u8 D_8F900000[];
 extern u8 D_8FA00000[];
 extern u8 D_8FB00000[];
 extern u8 D_01000000[];
 extern u8 D_03000000[];
-extern u8 D_0015B1A0[];
-extern u8 D_0015E220[];
-extern u8 D_002E0BE0[];
-extern u8 D_002E2B90[];
+extern u8 fragment31_ROM_START[];
+extern u8 fragment31_relocs_ROM_END[];
+extern u8 common_menu1_ui_ROM_START[];
+extern u8 common_menu1_ui_ROM_END[];
 extern u8 D_003F53F0[];
-extern u8 D_003FC1A0[];
+extern u8 transfer_pak_error_ui_ROM_START[];
 extern u8 D_00320820[];
 extern u8 D_00326700[];
 extern u8 D_003139C0[];
 extern u8 D_00317EF0[];
 extern u8 D_0031C300[];
 s32 Font_Init(s32 load_size, s32 side);
-s32 func_800040B4(s32, u8*, u8*);
 void Battle_SelectComRoster(void);
 void Battle_ResetFaintBatches(void);
-void func_821370DC(s32, CameraNode*); // BattleAnim_DispatchPresentation, declared here with the argument types this file's calls need
 
 /**
  * Sets up the battle stage: fonts, icon framebuffers, the thumbnail images, the stage assets
@@ -728,21 +726,21 @@ s32 BattleScene_Init(s32* arg0) { // FAKE: s32 return (value unused) fixes calle
     GfxImage_AttachDepthBuffer(sSide2PokemonThumbnail, D_82198CFC);
     sSide1PokemonThumbnailImage = sSide1PokemonThumbnail->img_p;
     sSide2PokemonThumbnailImage = sSide2PokemonThumbnail->img_p;
-    func_800040B4(((u32)((s32)D_81000000 & 0x0FF00000) >> 0x14) - 0x10, D_0015B1A0, D_0015E220);
-    Asset_LoadToSegment((u32)((s32)D_01000000 & 0x0F000000) >> 0x18, D_002E0BE0, D_002E2B90, 0);
-    Asset_LoadToSegment((u32)((s32)D_03000000 & 0x0F000000) >> 0x18, D_003F53F0, D_003FC1A0, 0);
+    Fragment_Load(((u32)((s32)fragment31_TEXT_START & 0x0FF00000) >> 0x14) - 0x10, fragment31_ROM_START, fragment31_relocs_ROM_END);
+    Asset_LoadToSegment((u32)((s32)D_01000000 & 0x0F000000) >> 0x18, common_menu1_ui_ROM_START, common_menu1_ui_ROM_END, 0);
+    Asset_LoadToSegment((u32)((s32)D_03000000 & 0x0F000000) >> 0x18, D_003F53F0, transfer_pak_error_ui_ROM_START, 0);
     switch (D_82198D1C) {
         case 0:
-            func_800040B4(((u32)((s32)D_8F300000 & 0x0FF00000) >> 0x14) - 0x10, D_00320820, D_00326700);
+            Fragment_Load(((u32)((s32)D_8F300000 & 0x0FF00000) >> 0x14) - 0x10, D_00320820, D_00326700);
             break;
         case 1:
-            func_800040B4(((u32)((s32)D_8F900000 & 0x0FF00000) >> 0x14) - 0x10, D_003139C0, D_00317EF0);
+            Fragment_Load(((u32)((s32)D_8F900000 & 0x0FF00000) >> 0x14) - 0x10, D_003139C0, D_00317EF0);
             break;
         case 2:
-            func_800040B4(((u32)((s32)D_8FA00000 & 0x0FF00000) >> 0x14) - 0x10, D_00317EF0, D_0031C300);
+            Fragment_Load(((u32)((s32)D_8FA00000 & 0x0FF00000) >> 0x14) - 0x10, D_00317EF0, D_0031C300);
             break;
         case 3:
-            func_800040B4(((u32)((s32)D_8FB00000 & 0x0FF00000) >> 0x14) - 0x10, D_0031C300, D_00320820);
+            Fragment_Load(((u32)((s32)D_8FB00000 & 0x0FF00000) >> 0x14) - 0x10, D_0031C300, D_00320820);
             break;
     }
     model = Model_LoadByArchiveIndex(0x99);
@@ -758,7 +756,7 @@ s32 BattleScene_Init(s32* arg0) { // FAKE: s32 return (value unused) fixes calle
     BattleScene_DispatchLifecycle(0, ((Unit82101324*)sBattleSides));
     BattleThumbnail_DispatchOwnerCameraLifecycle(0, &sSide1ThumbnailCamera, &sSide2ThumbnailCamera);
     BattleScene_Dispatch(0, &sStageCamera);
-    func_821370DC(0, &sStageCamera);
+    BattleAnim_DispatchPresentation(0, &sStageCamera);
     block = MainPool_AllocState(MainPool_GetAvailable(), 0);
     switch (D_82198D1C) {
         case 0:
@@ -780,7 +778,7 @@ s32 BattleScene_Init(s32* arg0) { // FAKE: s32 return (value unused) fixes calle
     BattleScene_DispatchLifecycle(3, ((Unit82101324*)sBattleSides));
     BattleThumbnail_DispatchOwnerCameraLifecycle(3, &sSide1ThumbnailCamera, &sSide2ThumbnailCamera);
     BattleScene_Dispatch(3, &sStageCamera);
-    func_821370DC(3, &sStageCamera);
+    BattleAnim_DispatchPresentation(3, &sStageCamera);
     sNextFaintBatch = 1;
     sIsPaused = 0;
 }

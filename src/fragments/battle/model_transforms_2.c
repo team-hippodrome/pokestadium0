@@ -210,7 +210,7 @@ void BattleAnim_Fly(s32 arg0, ActivePokemon* arg1) {
     temp_v0 = arg1->modelTransformTimer;
     switch (temp_v0) {                              /* irregular */
     case 0:
-        func_82109FFC(arg0);
+        BattleAnim_FlyStart(arg0, arg1);
         /* fallthrough */
     case 1:
         BattleAnim_FlyContinue(arg0, arg1);
@@ -936,7 +936,7 @@ void BattleAnim_SquishHitReaction(s32 arg0, ActivePokemon* arg1) {
     temp_v0 = arg1->modelTransformTimer;
     switch (temp_v0) {                              /* irregular */
     case 0:
-        func_8210B58C(arg0);
+        BattleAnim_SquishHitReactionStart(arg0, arg1);
         /* fallthrough */
     case 1:
         BattleAnim_SquishHitReactionContinue(arg0, arg1);

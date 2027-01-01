@@ -5,7 +5,7 @@
 extern f32 D_FLT_8218935C[][4];
 extern Vec3f D_8218B630;
 extern Vec3f D_8218B63C;
-void func_8212187C(s32);
+void BattleScene_SetActivePokemonIndex(s32);
 void BattleCamera_CaptureModelOrbit(ActivePokemon*, CameraNode*);
 extern f32 D_FLT_82196040;
 void BattleCamera_CaptureModelOrbit(ActivePokemon*, CameraNode*);

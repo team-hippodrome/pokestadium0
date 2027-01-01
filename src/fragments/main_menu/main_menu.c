@@ -49,7 +49,6 @@ void MainMenu_DrawMenuRow(s32 x, s32 y, char* text, s32 index, s32 flags) {
 }
 
 void Window_SetRect(s8* arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4);
-M2C_UNK func_80027804();
 M2C_UNK Menu_Init();
 extern s8 D_88001FD4[];
 extern u8 D_88001FE0[];
@@ -72,12 +71,11 @@ M2C_UNK MainMenu_InitPromptWindow(MainMenuPromptWindow* prompt, s32 x, s32 y) {
     obj->textFrame.style = 6;
     obj->textFrame.color = *(Color_RGBA8 *)D_88001FE0;
     obj->textFrame.color2 = *(Color_RGBA8 *)D_88001FE4;
-    func_80027804(&obj->itemList, D_88001FD4, 3, 3);
+    PointerList_Initialize(&obj->itemList, D_88001FD4, 3, 3);
     Menu_Init(&obj->menu, &obj->itemList, obj->itemFlags, MainMenu_DrawMenuRow, 360, 36);
     obj->menu.options |= 0x10000;
 }
 
-s32 func_8002AE6C();
 extern u8 D_800734A8[4];
 extern u8 D_8007356C[];
 extern Gfx D_80060270[];
@@ -85,7 +83,7 @@ extern Color_RGBA8 D_88001FE8;
 extern char D_88002308[];
 extern char D_88002328[];
 void Ui_DrawTexturedDivider(s32, s32, s32, u8 *);
-void func_80029028(s32, s32, s32, s32, Color_RGBA8);
+void Trade_DrawSolidFillRect(s32, s32, s32, s32, Color_RGBA8);
 void Window_DrawFrame(void*);
 void Menu_DrawItems(s8 *, s32, s32, s32, s32);
 /**
@@ -95,11 +93,11 @@ void Menu_DrawItems(s8 *, s32, s32, s32, s32);
  * Seen in play (2026-11-14) with the continue flag poked on: the prompt drew over the main menu.
  */
 void MainMenu_DrawContinueTournamentPrompt(MainMenuPromptWindow* prompt) {
-    if (func_8002AE6C() == 0) {
+    if (Window_UpdateAndDrawFrame(&prompt->window) == 0) {
         Window_DrawFrame(&prompt->textFrame);
         Ui_DrawTexturedDivider(prompt->window.frame.x, prompt->window.frame.y + 141, prompt->window.frame.width, D_8007356C);
         gSPDisplayList(gDisplayListHead++, D_80060270);
-        func_80029028(prompt->window.frame.x + 6, prompt->window.frame.y + 148, prompt->window.frame.width - 12, 120, D_88001FE8);
+        Trade_DrawSolidFillRect(prompt->window.frame.x + 6, prompt->window.frame.y + 148, prompt->window.frame.width - 12, 120, D_88001FE8);
         Font_BeginTranslucentTextRendering();
         Font_SetActive(0x10, 0);
         Gfx_SetEnvColor(0xFF, 0xFF, 0xFF, 0xFF); // #FFFFFF
@@ -118,7 +116,6 @@ void MainMenu_DrawContinueTournamentPrompt(MainMenuPromptWindow* prompt) {
 
 s32 Menu_UpdateCursor(s8*);
 s32 Ui_GetSelectionDirection(s32);
-extern s32 D_800603C0;
 
 /**
  * Moves the prompt cursor while the window is open. Returns the 1-based choice on confirm, otherwise 0.
@@ -136,7 +133,7 @@ s32 MainMenu_UpdatePromptCursor(MainMenuPromptWindow* prompt) {
             return 0;
     }
     if (Menu_UpdateCursor(&prompt->menu) == 0) {
-        if (Ui_GetSelectionDirection(D_800603C0) == 1) {
+        if (Ui_GetSelectionDirection(gPlayer1Controller) == 1) {
             ret = prompt->menu.cursor + 1;
         }
     }
@@ -280,7 +277,6 @@ void MainMenu_DrawItem(s32 x, s32 y, s32 item, s32 index, s32 flags, f32* opacit
     }
 }
 
-void func_80027410(void*, void*, s32, s32, s32);
 void GridMenu_Init(void*, void*, void*, void*, s32, s32, s32);
 s32 Deck_GetCount(s32, s32, s32);
 s32 GbSave_GetActivePort();
@@ -294,7 +290,7 @@ void MainMenu_DrawItem();
  */
 M2C_UNK MainMenu_InitItemList(MainMenuItemList* item_list, s32 cursor, s32 gb_save_status) {
     item_list->fadeTimer = 0;
-    func_80027410(&item_list->items, &item_list->itemBuffer, 0x30, 9, 9);
+    TableView_Initialize(&item_list->items, &item_list->itemBuffer, 0x30, 9, 9);
     GridMenu_Init(&item_list->menu, &item_list->items, item_list->itemFlags, MainMenu_DrawItem, 3, 0, 0);
     item_list->menu.cursor = cursor;
     item_list->menu.itemFlags[1] |= 1;
@@ -408,7 +404,6 @@ void func_88000FE0(void) {
 }
 
 void Window_InitLabeled(s8* arg0, s32 arg1, s32 arg2, s32 arg3, Color_RGBA8 arg4, char* arg5);
-M2C_UNK func_8000B2F4(s32);
 extern u8 D_8800222C[];
 extern char D_880023C0[];
 extern char D_880023C8[];
@@ -433,13 +428,12 @@ void MainMenu_InitMessageWindow(MainMenuMessageWindow* window, s32 x, s32 y, s32
     Window_InitLabeled(&window->noButton, window->window.frame.x + 442, window->window.frame.y + 102, 72, *(Color_RGBA8 *)D_8800222C, D_880023C8);
     window->choice.count = 2;
     window->choice.cursor = 0;
-    window->choice.controller = (Controller*)D_800603C0;
-    func_8000B2F4(D_800603C0);
+    window->choice.controller = (Controller*)gPlayer1Controller;
+    Input_SetRepeatController(gPlayer1Controller);
     window->color = color;
     window->image = image;
 }
 
-s32 func_8002AE6C();
 extern u8 D_800734A8[4];
 extern u8 D_8007356C[];
 void Ui_DrawTexturedDivider(s32, s32, s32, u8 *);
@@ -452,7 +446,7 @@ void MainMenu_DrawImageWithAlpha(s32, s32, s32, s32, s32, u8*, s32);
 void MainMenu_DrawMessageWindow(MainMenuMessageWindow* window) {
     MainMenuImage* p;
 
-    if (func_8002AE6C() == 0) {
+    if (Window_UpdateAndDrawFrame(&window->window) == 0) {
         Ui_DrawTexturedDivider(window->window.frame.x, window->window.frame.y + 89, window->window.frame.width, D_8007356C);
         Font_BeginTranslucentTextRendering();
         Gfx_SetEnvColor(D_800734A8[0], D_800734A8[1], D_800734A8[2], D_800734A8[3]);
@@ -470,7 +464,6 @@ void MainMenu_DrawMessageWindow(MainMenuMessageWindow* window) {
 
 s32 Ui_HandleHorizontalSelectionInput(s8*);
 s32 Ui_GetSelectionDirection(s32);
-extern s32 D_800603C0;
 
 /**
  * Handles input on the message window while it is open.
@@ -487,7 +480,7 @@ s32 MainMenu_UpdateMessageWindow(MainMenuMessageWindow* window) {
             return 0;
     }
     if (Ui_HandleHorizontalSelectionInput(&window->choice) == 0) {
-        ret = Ui_GetSelectionDirection(D_800603C0);
+        ret = Ui_GetSelectionDirection(gPlayer1Controller);
         if (ret == 1) {
             switch (window->choice.cursor) {
                 case 0:
@@ -523,14 +516,13 @@ void MainMenu_InitTextWindow(MainMenuTextWindow* window, s32 x, s32 y, s32 title
     window->text = text;
 }
 
-s32 func_8002AE6C();
 extern u8 D_800734A8[4];
 /**
  * Draws the text window's text.
  * Seen in play: runs while the main menu shows the 「GBのカートリッジがない」 warning window at the top.
  */
 void MainMenu_DrawTextWindow(MainMenuTextWindow* window) {
-    if (func_8002AE6C() == 0) {
+    if (Window_UpdateAndDrawFrame(&window->window) == 0) {
         Font_BeginTranslucentTextRendering();
         Gfx_SetEnvColor(D_800734A8[0], D_800734A8[1], D_800734A8[2], D_800734A8[3]);
         Font_SetActive(8, 0);
@@ -664,7 +656,7 @@ s32 MainMenu_UpdateScreen(MainMenuScreen* screen) {
             break;
         case 2:
             if (GridMenu_UpdateCursorSkipDisabled(&screen->itemList.menu) == 0) {
-                dir = Ui_GetSelectionDirection(D_800603C0);
+                dir = Ui_GetSelectionDirection(gPlayer1Controller);
                 if (dir == -1) {
                     Audio_PlaySystemSound(8);
                 } else if (dir == 1) {
@@ -705,13 +697,10 @@ s32 MainMenu_UpdateScreen(MainMenuScreen* screen) {
 }
 
 s32 Util_Malloc(M2C_UNK);
-M2C_UNK func_8000B2F4(s32);
 u8 GbSave_GetSaveState(s32 arg0);
 s32 GbSave_HasPokedex(s32);
 s32 GbSave_SavedAtPokemonCenter(s32);
 s32 GbSave_GetActivePort();
-M2C_UNK func_80027FF8(M2C_UNK *, s32);
-extern s32 D_800603C0;
 extern s32 D_80073400;
 extern s32 D_88002B00;
 extern M2C_UNK D_88002B08;
@@ -726,7 +715,7 @@ extern MainMenuScreen* D_88002B20;
  *     blank or broken save); no Pokédex -> 2; not saved at a Pokémon Center -> 1; else 0.
  *  3. D_88002B20 = Util_Malloc(0x3B0), then
  *     MainMenu_InitScreen(D_88002B20, status, D_80073400 == 0 ? 4 : D_80073400 - 1, &D_88002B20)
- *     and finally func_8000B2F4(D_800603C0). D_80073400 is the last cursor + 1 (MainMenu_Init
+ *     and finally Input_SetRepeatController(gPlayer1Controller). D_80073400 is the last cursor + 1 (MainMenu_Init
  *     stores it), so the menu reopens on the item last chosen, and on バトル (4) the first time.
  * pad1/pad2 are unused locals that reproduce the retail 0x30-byte frame.
  * Seen in play (2026-11-14) with crafted Green saves: status 0 (full save), 1 (saved outside a
@@ -745,7 +734,7 @@ void MainMenu_LoadGbSaveSummary(void) {
     sp24 = GbSave_GetActivePort();
     D_88002B00 = sp24;
     if (D_88002B00 != -1) {
-        func_80027FF8(&D_88002B08, D_88002B00);
+        GbSave_BuildPortSummary(&D_88002B08, D_88002B00);
     }
     if (sp24 == -1) {
         var_s0 = 4;
@@ -758,7 +747,7 @@ void MainMenu_LoadGbSaveSummary(void) {
     }
     D_88002B20 = (MainMenuScreen*)Util_Malloc(sizeof(MainMenuScreen));
     MainMenu_InitScreen(D_88002B20, var_s0, (D_80073400 == 0) ? 4 : D_80073400 - 1, &D_88002B20);
-    func_8000B2F4(D_800603C0);
+    Input_SetRepeatController(gPlayer1Controller);
 }
 
 /**
@@ -940,19 +929,11 @@ s32 MainMenu_DrawFrame(s32 fade_mode) {
 
 M2C_UNK MainPool_PushState(M2C_UNK);                     /* extern */
 M2C_UNK MainPool_PopState(M2C_UNK);                     /* extern */
-M2C_UNK func_80003EB8(u32, M2C_UNK *, M2C_UNK *, M2C_UNK); /* extern */
 M2C_UNK StageFade_Start(M2C_UNK);                     /* extern */
-M2C_UNK func_80006724();                            /* extern */
-M2C_UNK func_8000675C();                            /* extern */
-s32 func_80006828(M2C_UNK, M2C_UNK *);              /* extern */
-M2C_UNK func_80006998(M2C_UNK);                     /* extern */
 M2C_UNK Audio_PlayMusicIfChanged(M2C_UNK);                     /* extern */
 M2C_UNK Audio_StopMusic(M2C_UNK);                     /* extern */
 s32 Font_Init(s32 load_size, s32 side);            /* extern */
-M2C_UNK func_8001A360();                            /* extern */
 void MainMenu_LoadGbSaveSummary(void);                          /* extern */
-extern M2C_UNK D_002E0BE0;
-extern M2C_UNK D_002E2B90;
 extern M2C_UNK D_00400F70;
 extern M2C_UNK D_004076E0;
 extern M2C_UNK D_004199E0;
@@ -977,39 +958,39 @@ s32 MainMenu_Init(s32 is_first_entry) {
 
     MainPool_PushState(0x434F4D50); // 'COMP'
     Font_Init(0x18, 0);
-    func_80003EB8((u32) ((s32) &D_01000000 & 0x0F000000) >> 0x18, &D_002E0BE0, &D_002E2B90, 0);
-    func_80003EB8((u32) ((s32) &D_04000000 & 0x0F000000) >> 0x18, &D_00400F70, &D_004076E0, 0);
-    func_80003EB8((u32) ((s32) &D_05000000 & 0x0F000000) >> 0x18, &D_004076E0, &D_004199E0, 0);
+    Asset_LoadToSegment((u32) ((s32) &D_01000000 & 0x0F000000) >> 0x18, &common_menu1_ui_ROM_START, &common_menu1_ui_ROM_END, 0);
+    Asset_LoadToSegment((u32) ((s32) &D_04000000 & 0x0F000000) >> 0x18, &D_00400F70, &D_004076E0, 0);
+    Asset_LoadToSegment((u32) ((s32) &D_05000000 & 0x0F000000) >> 0x18, &D_004076E0, &D_004199E0, 0);
     MainMenu_LoadGbSaveSummary();
-    func_8000675C();
+    StageLoader_UpdateSegments();
     if (is_first_entry == 1) {
         D_80073400 = 4;
-        func_80006828(20, &MainMenu_DrawFadeInBackground);
-        func_80006828(2, &MainMenu_DrawBackground);
-        func_80006828(6, &MainMenu_DrawSummaryBarSlideIn);
-        func_80006828(2, &MainMenu_DrawSummaryBar);
+        BgStage_RunUntilCondition(20, &MainMenu_DrawFadeInBackground);
+        BgStage_RunUntilCondition(2, &MainMenu_DrawBackground);
+        BgStage_RunUntilCondition(6, &MainMenu_DrawSummaryBarSlideIn);
+        BgStage_RunUntilCondition(2, &MainMenu_DrawSummaryBar);
     } else {
-        func_80006828(17, &MainMenu_DrawSummaryBarAndBackground);
+        BgStage_RunUntilCondition(17, &MainMenu_DrawSummaryBarAndBackground);
     }
     Audio_PlayMusicIfChanged(9);
-    temp_v0 = func_80006828(0, &MainMenu_RunFrame);
+    temp_v0 = BgStage_RunUntilCondition(0, &MainMenu_RunFrame);
     sp1C = temp_v0;
     D_80073400 = D_88002B20->itemList.menu.cursor + 1;
     if (temp_v0 != 0x8040) {
         if (temp_v0 == 0x8050) {
-            func_80006998(0xFFFF); // #FFFFFF
+            StageContext_SetClearColor(0xFFFF); // #FFFFFF
         } else {
-            func_80006998(1);
+            StageContext_SetClearColor(1);
         }
         StageFade_Start(15);
-        func_80006828(17, &MainMenu_DrawFrame);
+        BgStage_RunUntilCondition(17, &MainMenu_DrawFrame);
         Audio_StopMusic(15);
     } else {
-        func_80006998(1);
+        StageContext_SetClearColor(1);
     }
-    func_80006724();
+    StageLoader_WaitForRetrace();
     MainMenu_Free();
-    func_8001A360();
+    Font_Free();
     MainPool_PopState(0x434F4D50); // 'COMP'
     return sp1C;
 }

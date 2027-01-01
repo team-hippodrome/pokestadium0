@@ -92,7 +92,7 @@ typedef struct MonSummaryWindow {
     /* 0x00 */ Window window; // @unverified: typed from the function it is passed to
     /* 0x2C */ s32 mon; // the BattleMon shown: &PartyScreen.mons[0] (ハナ) after つよさをみる on it
     /* 0x30 */ s32 moveSlot; // the move picked with the C buttons (MonSummary_UpdateMoveCursor): C-Right framed なきごえ, slot 1
-    /* 0x34 */ s32 modelLoaded; // 1 once func_80019008 loaded the Pokémon's model (the ピカチュウ model was up)
+    /* 0x34 */ s32 modelLoaded; // 1 once PokeIcon_SetPreviewMon loaded the Pokémon's model (the ピカチュウ model was up)
 } MonSummaryWindow; // size = 0x38
 
 /* The てもち (party) screen (PartyScreen_SetupList, PartyScreen_Update, PartyScreen_Draw). */
@@ -137,9 +137,7 @@ extern s32 sPartyGbPort;
 
 extern M2C_UNK sPartyScreen;
 
-extern u8 D_0015B1A0[];
 
-extern u8 D_0015E220[];
 
 extern u8 D_003DCB60[];
 

@@ -296,12 +296,11 @@ s32 SingTrail_AdvanceTimer(void) {
 
 s32 BattleAnim_GetCameraContext(void);
 void Vec3f_NormalizeComponents(f32*, f32*, f32*);
-void func_800320A8(s32, f32, f32, f32, f32, f32, f32);
 extern s32 D_821A8B80;
 /**
  * Allocates the Sing grid's 64-byte matrix (D_821A8B80) and fills it from the camera context: the
  * point at +0xA8 is moved 140 units toward the point at +0xB4 (times 30 over the field of view at
- * +0x2C), and both points are passed to func_800320A8.
+ * +0x2C), and both points are passed to Mtx_BuildTranslatedDirectionRotation.
  * Seen in play (2026-11-13) (title-screen demo battle, left idle after boot): ran twice in a row
  * while Lapras was on screen, called from SingTrail_BuildGfx.
  * Also ran in the COM-side move sweep when COM's Metronome was pinned to Sing (move 47).
@@ -344,7 +343,7 @@ void Trail40Variant_SetupCameraTransform(void) {
     tmp2 = (140.0f * sp64) / (sp5C / 30.0f) + tmp2;
     tmp3 = (140.0f * sp60) / (sp5C / 30.0f) + tmp3;
 
-    func_800320A8(D_821A8B80, tmp1, tmp2, tmp3, tmp4, tmp5, tmp6);
+    Mtx_BuildTranslatedDirectionRotation(D_821A8B80, tmp1, tmp2, tmp3, tmp4, tmp5, tmp6);
 }
 
 /**

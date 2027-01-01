@@ -95,19 +95,15 @@ void BattleScene_FinishReactionWhenHpSettled(s32 step, s32 *user_hp_done, s32 *t
     }
 }
 
-s32 func_8210C020(s32);
 /**
- * Stores the camera shot index: 4 picks one at random (func_8210C020(3)), 5 keeps the last
+ * Stores the camera shot index: 4 picks one at random (BattleAnim_RandomRange(3)), 5 keeps the last
  * one, any other value is stored as is.
  * @unverified Name guessed from the code.
  */
 void BattleCamera_StoreShotIndex(s32 shot) {
-    s32 temp_v0;
-
     if (shot == 4) {
-        temp_v0 = func_8210C020(3);
-        D_8219A568 = temp_v0;
-        if (temp_v0 >= 4) {
+        D_8219A568 = BattleAnim_RandomRange(3);
+        if (D_8219A568 >= 4) {
             D_8219A568 = 0;
         }
     } else if (shot != 5) {

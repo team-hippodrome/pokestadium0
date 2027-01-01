@@ -106,7 +106,6 @@ void Registration_WriteAllTeams(PointerList* teams) {
 }
 
 s32 Deck_GetSaveEntryCount(s32, s32);
-void func_80027410(void*, void*, s32, s32, s32);
 s32 Deck_GetSaveEntryTrainerId(s32, s32);
 s32 Deck_GetSaveEntryName(s32 arg0, s32 arg1, u8* arg2);
 /**
@@ -128,7 +127,7 @@ void Registration_LoadRegisteredTeams(ByteMatrix* table) {
         p->source = 0x10;
         p->pak = 0;
         p->slot = i;
-        func_80027410(&p->mons, p->monBuffer, sizeof(TeamMonSlot), 6, 0);
+        TableView_Initialize(&p->mons, p->monBuffer, sizeof(TeamMonSlot), 6, 0);
         Registration_ReadTeam(p->source, p->pak, p->slot, &p->mons);
         p->trainerId = Deck_GetSaveEntryTrainerId(p->source, p->slot);
         Deck_GetSaveEntryName(p->source, p->slot, p->name);
@@ -156,7 +155,7 @@ void Registration_LoadGbTeams(ByteMatrix* table) {
         p->source = 0x20;
         p->pak = i;
         p->slot = 0;
-        func_80027410(&p->mons, p->monBuffer, sizeof(TeamMonSlot), 6, 0);
+        TableView_Initialize(&p->mons, p->monBuffer, sizeof(TeamMonSlot), 6, 0);
         Registration_ReadTeam(p->source, p->pak, p->slot, &p->mons);
         p->trainerId = GbSave_GetTrainerId(p->pak);
         GbSave_GetPlayerName(p->pak, p->name);
@@ -188,7 +187,6 @@ void Registration_DrawMenuRow(s32 x, s32 y, char* label, s32 index, s32 flags, s
 
 void Window_SetRect(void* arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4);
 s32 Deck_GetCount(s32, s32, s32);
-void func_80027804(void*, void*, s32, s32);
 M2C_UNK Menu_Init(void*, void*, void*, M2C_UNK *, s32, s32);
 extern s32 D_88103078;
 
@@ -204,7 +202,7 @@ void Registration_InitMainMenu(MenuWindow* menu, s32 x, s32 y, s32 width, s32 he
     menu->window.animTimer = 0;
     menu->window.frame.style = 0x801;
     menu->window.title = (s32)title;
-    func_80027804(&menu->itemList, (s8*)labels, label_count, label_count);
+    PointerList_Initialize(&menu->itemList, (s8*)labels, label_count, label_count);
     Menu_Init(&menu->menu, &menu->itemList, &menu->itemFlags, (M2C_UNK*)Registration_DrawMenuRow, width - 12, 0x20);
     menu->menu.options = (s32) (menu->menu.options | 0x10000);
     menu->descriptions = (s32)descriptions;
@@ -219,16 +217,15 @@ void Registration_InitMainMenu(MenuWindow* menu, s32 x, s32 y, s32 width, s32 he
     }
 }
 
-s32 func_8002AE6C();
 void Ui_DrawTexturedDivider(s32, s32, s32, void*);
-void func_80029028(s32, s32, s32, s32, Color88100D9C);
-void Ui_FillRectPrimEnvColor(s32, s32, s32, s32, Color88100D9C, Color88100D9C);
+void Trade_DrawSolidFillRect(s32, s32, s32, s32, Color_RGBA8);
+void Ui_FillRectPrimEnvColor(s32, s32, s32, s32, Color_RGBA8, Color_RGBA8);
 void Menu_DrawItems(void*, s32, s32, s32, s32);
 extern u8 D_8007356C[];
 extern u8 D_800734A8[4];
 extern Gfx D_80060270[];
-extern Color88100D9C D_88102D9C;
-extern Color88100D9C D_88102DA0;
+extern Color_RGBA8 D_88102D9C;
+extern Color_RGBA8 D_88102DA0;
 /**
  * Draws the registration menu and the description of the selected item.
  * Seen in play (2026-11-12): that menu with the description 「GBカートリッジの てもちポケモンの「データ」だけを きろくする。…」.
@@ -238,11 +235,11 @@ void Registration_DrawMainMenu(MenuWindow* menu, s32 flags) {
     s32 sp38;
     s32 h;
 
-    if (func_8002AE6C() == 0) {
+    if (Window_UpdateAndDrawFrame(&menu->window) == 0) {
         h = (menu->menu.items->count << 5) + 8;
         Ui_DrawTexturedDivider(menu->window.frame.x, menu->window.frame.y + h + 5, menu->window.frame.width, D_8007356C);
         gSPDisplayList(gDisplayListHead++, D_80060270);
-        func_80029028(menu->window.frame.x + 6, menu->window.frame.y + 6, menu->window.frame.width - 12, h, *(Color88100D9C*)&D_88102D74);
+        Trade_DrawSolidFillRect(menu->window.frame.x + 6, menu->window.frame.y + 6, menu->window.frame.width - 12, h, *(Color_RGBA8*)&D_88102D74);
         Ui_FillRectPrimEnvColor(menu->window.frame.x + 6, menu->window.frame.y + h + 12, menu->window.frame.width - 12, menu->descriptionLines * 28, D_88102D9C, D_88102DA0);
         sp38 = menu->window.frame.width - 0xC;
         Menu_DrawItems(&menu->menu, menu->window.frame.x + 6, menu->window.frame.y + 10, flags | 0xFFED, (s32)&sp38);
@@ -258,12 +255,11 @@ void Registration_DrawMainMenu(MenuWindow* menu, s32 flags) {
 s32 Menu_UpdateCursor(void*);
 M2C_UNK Ui_GetSelectionDirection(s32);
 M2C_UNK Audio_PlaySystemSound(M2C_UNK);
-extern s32 D_800603C0;
 
 /**
  * Menu-list input handler (same pattern as PartyScreen_UpdateActionMenu and FreeBattle_UpdatePopupMenu). Returns 0
  * immediately unless the window state is 1 or 2. Then, while Menu_UpdateCursor(&menu->menu)
- * is zero, reads the input result from Ui_GetSelectionDirection(D_800603C0): -1 plays sound
+ * is zero, reads the input result from Ui_GetSelectionDirection(gPlayer1Controller): -1 plays sound
  * Audio_PlaySystemSound(3) and returns -1; 1 checks bit 0 of the cursor item's menu.itemFlags
  * -- if it is clear it plays sound 2 and returns
  * cursor + 1, otherwise it plays sound 8 and returns 0. Every other case returns 0.
@@ -282,7 +278,7 @@ s32 Registration_UpdateMainMenu(MenuWindow* menu) {
             return 0;
     }
     if (Menu_UpdateCursor(&menu->menu) == 0) {
-        dir = Ui_GetSelectionDirection(D_800603C0);
+        dir = Ui_GetSelectionDirection(gPlayer1Controller);
         if (dir == -1) {
             Audio_PlaySystemSound(3);
             ret = -1;
@@ -299,12 +295,10 @@ s32 Registration_UpdateMainMenu(MenuWindow* menu) {
 }
 
 void Window_SetRect(void* arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4);
-extern s32 D_800603C0;
 extern Color_RGBA8 D_88102DA4;
 extern char D_88102F14[];
 extern char D_88102F1C[];
 void Window_InitLabeled(void*, s32, s32, s32, Color_RGBA8, char*);
-M2C_UNK func_8000B2F4(s32);
 /**
  * Sets up the yes/no confirm window (372x102).
  * Seen in play (2026-11-12): opened 「このポケモンをとうろくする？」.
@@ -322,21 +316,20 @@ void Registration_InitConfirmWindow(RegistrationConfirmWindow* confirm, s32 x, s
     Window_InitLabeled(&w->noButton, w->window.frame.x + 202, w->window.frame.y + 66, 72, D_88102DA4, D_88102F1C);
     w->choice.count = 2;
     w->choice.cursor = 0;
-    w->choice.controller = (Controller*)D_800603C0;
-    func_8000B2F4(D_800603C0);
+    w->choice.controller = (Controller*)gPlayer1Controller;
+    Input_SetRepeatController(gPlayer1Controller);
     w->text = (char*)text;
 }
 
 extern Gfx D_80060270[];
-void func_80029028(s32, s32, s32, s32, Color88100D9C);
+void Trade_DrawSolidFillRect(s32, s32, s32, s32, Color_RGBA8);
 
-s32 func_8002AE6C();
 extern u8 D_800734A8[4];
 extern u8 D_8007356C[];
-extern Color88100D9C D_88102DA8;
-extern Color88100D9C D_88102DAC;
+extern Color_RGBA8 D_88102DA8;
+extern Color_RGBA8 D_88102DAC;
 void Ui_DrawTexturedDivider(s32, s32, s32, void*);
-void Ui_FillRectPrimEnvColor(s32, s32, s32, s32, Color88100D9C, Color88100D9C);
+void Ui_FillRectPrimEnvColor(s32, s32, s32, s32, Color_RGBA8, Color_RGBA8);
 void Window_DrawLabeled(void*, s32);
 
 /**
@@ -344,11 +337,11 @@ void Window_DrawLabeled(void*, s32);
  * Seen in play (2026-11-12): 「このポケモンをとうろくする？」 with はい / いいえ.
  */
 void Registration_DrawConfirmWindow(RegistrationConfirmWindow* confirm) {
-    if (func_8002AE6C() == 0) {
+    if (Window_UpdateAndDrawFrame(&confirm->window) == 0) {
         Ui_DrawTexturedDivider(confirm->window.frame.x, confirm->window.frame.y + 53, confirm->window.frame.width, D_8007356C);
         Ui_FillRectPrimEnvColor(confirm->window.frame.x + 6, confirm->window.frame.y + 6, confirm->window.frame.width - 12, 48, D_88102DA8, D_88102DAC);
         gSPDisplayList(gDisplayListHead++, D_80060270);
-        func_80029028(confirm->window.frame.x + 6, confirm->window.frame.y + 60, confirm->window.frame.width - 12, 36, *(Color88100D9C*)&D_88102D74);
+        Trade_DrawSolidFillRect(confirm->window.frame.x + 6, confirm->window.frame.y + 60, confirm->window.frame.width - 12, 36, *(Color_RGBA8*)&D_88102D74);
         Font_BeginTranslucentTextRendering();
         Gfx_SetEnvColor(D_800734A8[0], D_800734A8[1], D_800734A8[2], D_800734A8[3]);
         Font_SetActive(0x10, 0);
@@ -361,7 +354,6 @@ void Registration_DrawConfirmWindow(RegistrationConfirmWindow* confirm) {
 
 s32 Ui_HandleHorizontalSelectionInput(void*);
 M2C_UNK Ui_GetSelectionDirection(s32);
-extern s32 D_800603C0;
 /**
  * Handles the confirm window. Returns 1 for yes, -1 for no or cancel.
  * Seen in play (2026-11-12): はい confirmed the registration.
@@ -370,7 +362,7 @@ s32 Registration_UpdateConfirmWindow(RegistrationConfirmWindow* confirm) {
     s32 ret = 0;
 
     if (Ui_HandleHorizontalSelectionInput(&confirm->choice) == 0) {
-        ret = Ui_GetSelectionDirection(D_800603C0);
+        ret = Ui_GetSelectionDirection(gPlayer1Controller);
         if (ret == 1) {
             switch (confirm->choice.cursor) {
                 case 0:
@@ -405,7 +397,6 @@ void Registration_InitMessageWindow(RegistrationMessageWindow* message, s32 x, s
     message->text = text;
 }
 
-s32 func_8002AE6C();
 extern u8 D_800734A8[4];
 /**
  * Draws the message window text.
@@ -414,7 +405,7 @@ extern u8 D_800734A8[4];
 void Registration_DrawMessageWindow(RegistrationMessageWindow* message) {
     u8* c;
 
-    if (func_8002AE6C() == 0) {
+    if (Window_UpdateAndDrawFrame(&message->window) == 0) {
         Font_BeginTranslucentTextRendering();
         c = D_800734A8;
         Gfx_SetEnvColor(c[0], c[1], c[2], c[3]);
@@ -426,14 +417,13 @@ void Registration_DrawMessageWindow(RegistrationMessageWindow* message) {
 }
 
 M2C_UNK Ui_GetSelectionDirection(s32);                         /* extern */
-extern s32 D_800603C0;
 
 /**
  * Returns the confirm/cancel input while the message window is open.
  * Seen in play (2026-11-12): A closed that message.
  */
 s32 Registration_UpdateMessageWindow(s32 message) {
-    return Ui_GetSelectionDirection(D_800603C0);
+    return Ui_GetSelectionDirection(gPlayer1Controller);
 }
 
 /**
@@ -441,9 +431,9 @@ s32 Registration_UpdateMessageWindow(s32 message) {
  * Seen in play (2026-11-13) ran when the registration screen opened its Pokémon list, which shows
  * the trainer panel (1P, サトシ, IDNo/12345) on the left.
  */
-void Registration_FillTrainerPanel(s32 x, s32 y, Color88100D9C color) {
+void Registration_FillTrainerPanel(s32 x, s32 y, Color_RGBA8 color) {
     gSPDisplayList(gDisplayListHead++, D_80060270);
-    func_80029028(x, y, 136, 100, color);
+    Trade_DrawSolidFillRect(x, y, 136, 100, color);
 }
 
 /**
@@ -451,22 +441,22 @@ void Registration_FillTrainerPanel(s32 x, s32 y, Color88100D9C color) {
  * Seen in play (2026-11-13) ran when the registration screen opened its Pokémon list, which shows
  * the party (フシ, ヒト, カメ, L10) next to the trainer panel.
  */
-void Registration_FillTeamPanel(s32 x, s32 y, Color88100D9C color) {
+void Registration_FillTeamPanel(s32 x, s32 y, Color_RGBA8 color) {
     gSPDisplayList(gDisplayListHead++, D_80060270);
-    func_80029028(x + 136, y, 396, 100, color);
+    Trade_DrawSolidFillRect(x + 136, y, 396, 100, color);
 }
 
 /**
  * Draws the top and bottom border lines of a team row.
  * Seen in play (2026-11-12): the border lines of the team rows.
  */
-void Registration_DrawRowBorders(s32 x, s32 y, Color88100D9C color) {
+void Registration_DrawRowBorders(s32 x, s32 y, Color_RGBA8 color) {
     gSPDisplayList(gDisplayListHead++, D_80060270);
-    func_80029028(x, y, 532, 1, color);
-    func_80029028(x, y + 99, 532, 1, color);
+    Trade_DrawSolidFillRect(x, y, 532, 1, color);
+    Trade_DrawSolidFillRect(x, y + 99, 532, 1, color);
 }
 
-extern Color88100D9C D_88102D7C;
+extern Color_RGBA8 D_88102D7C;
 extern u8 D_88102DB8[];
 extern char D_88102F24[];
 extern char D_88102F2C[];
@@ -485,7 +475,7 @@ void Registration_DrawTrainerPanel(s32 x, s32 y, s32 text_flags, RegisteredTeam*
     UNUSED s32 pad[3]; // FAKE: stack padding
 
     gSPDisplayList(gDisplayListHead++, D_80060270);
-    func_80029028(x, y, 136, 100, D_88102D7C);
+    Trade_DrawSolidFillRect(x, y, 136, 100, D_88102D7C);
     if (team->unk_00 == 0) {
         if (team->source == 0x20) {
             GbSave_DrawCartridgeIcon(x + 5, y + 4, team->pak, GbSave_GetPortGame(team->pak));
@@ -514,16 +504,16 @@ void Registration_DrawTrainerPanel(s32 x, s32 y, s32 text_flags, RegisteredTeam*
     }
 }
 
-extern Color88100D9C D_88102D78[2];
+extern Color_RGBA8 D_88102D78[2];
 /**
  * Fills both panels of a team row.
  * Seen in play (2026-11-12): the team row panels.
  */
 void Registration_FillRowBackground(s32 x, s32 y, s32 height) {
     gSPDisplayList(gDisplayListHead++, D_80060270);
-    func_80029028(x, y, 136, height, D_88102D78[1]);
+    Trade_DrawSolidFillRect(x, y, 136, height, D_88102D78[1]);
     gSPDisplayList(gDisplayListHead++, D_80060270);
-    func_80029028(x + 136, y, 396, height, D_88102D78[0]);
+    Trade_DrawSolidFillRect(x + 136, y, 396, height, D_88102D78[0]);
 }
 
 extern s32 D_88103074;
@@ -543,7 +533,7 @@ void Registration_DrawMonCell(s32 x, s32 y, u8* mon, s32 icon_id, s32 text_flags
     s32* p;
 
     gSPDisplayList(gDisplayListHead++, D_80060270);
-    func_80029028(x, y, 132, 50, D_88102D78[0]);
+    Trade_DrawSolidFillRect(x, y, 132, 50, D_88102D78[0]);
     if (mon != NULL) {
         Font_BeginTranslucentTextRendering();
         Font_SetColorForFlags(text_flags);
@@ -557,7 +547,7 @@ void Registration_DrawMonCell(s32 x, s32 y, u8* mon, s32 icon_id, s32 text_flags
         p = &cache->slots[slot];
         if (icon_id != *p) {
             *p = icon_id;
-            PokeIcon_SetMonSlot(D_88103074, slot, mon, ((D_88102D78[0].c[1] << 3) & 0x7C0) | ((D_88102D78[0].c[2] >> 2) & 0x3E) | ((D_88102D78[0].c[0] << 8) & 0xF800) | 1);
+            PokeIcon_SetMonSlot(D_88103074, slot, mon, ((D_88102D78[0].g << 3) & 0x7C0) | ((D_88102D78[0].b >> 2) & 0x3E) | ((D_88102D78[0].r << 8) & 0xF800) | 1);
         }
         if (cache) {} // karodo
         gSPDisplayList(gDisplayListHead++, D_80073408);
@@ -579,7 +569,7 @@ void Gfx_DrawTextureRgba16(s32, s32, s32, s32, u8*, s32, s32);
  */
 void Registration_DrawDittoCell(s32 x, s32 y) {
     gSPDisplayList(gDisplayListHead++, D_80060270);
-    func_80029028(x, y, 132, 50, D_88102D78[0]);
+    Trade_DrawSolidFillRect(x, y, 132, 50, D_88102D78[0]);
     gSPDisplayList(gDisplayListHead++, D_80073408);
     Gfx_DrawTextureRgba16(x + 86, y + 6, 40, 40, (u8*)PokeIcon_GetImage((s8*)D_88103074, 24), 40, 0x200000);
     gSPDisplayList(gDisplayListHead++, D_80073438);
@@ -598,7 +588,7 @@ void Registration_DrawRevealedMonCell(s32 x, s32 y, u8* mon, s32 icon_id, s32 te
     s32 idx;
 
     gSPDisplayList(gDisplayListHead++, D_80060270);
-    func_80029028(x, y, 132, 50, D_88102D78[0]);
+    Trade_DrawSolidFillRect(x, y, 132, 50, D_88102D78[0]);
     if (mon != NULL) {
         Font_BeginTranslucentTextRendering();
         Font_SetColorForFlags(text_flags);
@@ -691,7 +681,7 @@ s32 Registration_GetTimer(s32 *timer) {
     return *timer;
 }
 
-extern Color88100D9C D_88102D80;
+extern Color_RGBA8 D_88102D80;
 extern s32 D_88103098[];
 /**
  * Draws one team row of the list (trainer panel and six cells); the ScrollList row callback.
@@ -843,7 +833,6 @@ void Registration_DrawCursorTeamRow(RegistrationTeamList* list) {
     Registration_DrawTeamRow(list->window.frame.x + 6, list->window.frame.y + 6, *entry, index, 0, 0);
 }
 
-void func_800189C0(s32, s32);
 void BgStage_DrawFrame(void);
 void ScrollList_DrawItems(void*, s32, s32, s32, s32);
 /**
@@ -851,9 +840,9 @@ void ScrollList_DrawItems(void*, s32, s32, s32, s32);
  * Seen in play (2026-11-12): the ポケモンを とうろくする list window.
  */
 void Registration_DrawTeamList(RegistrationTeamList* list) {
-    func_800189C0(D_88103074, 0);
+    PokeIcon_ProcessAllSlots(D_88103074, 0);
     BgStage_DrawFrame();
-    if (func_8002AE6C(&list->window) == 0) {
+    if (Window_UpdateAndDrawFrame(&list->window) == 0) {
         switch (list->state) {
             case 0:
             case 1:
@@ -907,7 +896,6 @@ extern char D_88102F6C[];
 extern char D_88102FC8[];
 s32 ScrollList_UpdateCursor(void*);
 void Audio_PlayMoveSound(s32, s32, s32);
-void func_80027868(s32, s32);
 
 /**
  * Runs the team list's state machine: pick, confirm, register or delete, messages.
@@ -920,7 +908,7 @@ s32 Registration_UpdateTeamList(RegistrationTeamList* list) {
     switch (list->state) {
         case 0:
             if (ScrollList_UpdateCursor(&list->list) == 0) {
-                res = Ui_GetSelectionDirection(D_800603C0);
+                res = Ui_GetSelectionDirection(gPlayer1Controller);
                 if (res == -1) {
                     Audio_PlaySystemSound(3);
                     ret = -1;
@@ -935,14 +923,14 @@ s32 Registration_UpdateTeamList(RegistrationTeamList* list) {
             }
             break;
         case 1:
-            if ((ScrollList_UpdateCursor(&list->list) == 0) && (Ui_GetSelectionDirection(D_800603C0) == -1)) {
+            if ((ScrollList_UpdateCursor(&list->list) == 0) && (Ui_GetSelectionDirection(gPlayer1Controller) == -1)) {
                 Audio_PlaySystemSound(3);
                 ret = -1;
             }
             break;
         case 2:
             if (ScrollList_UpdateCursor(&list->list) == 0) {
-                res = Ui_GetSelectionDirection(D_800603C0);
+                res = Ui_GetSelectionDirection(gPlayer1Controller);
                 if (res == -1) {
                     Audio_PlaySystemSound(3);
                     ret = -1;
@@ -1002,7 +990,7 @@ s32 Registration_UpdateTeamList(RegistrationTeamList* list) {
             }
             if (Registration_StepTimerDown((s32*)(&list->timer)) != 0) {
                 Audio_PlaySystemSound(0x1F);
-                func_80027868(list->teams, list->list.cursor);
+                PointerList_Remove(list->teams, list->list.cursor);
                 Registration_WriteAllTeams(list->teams);
                 Registration_InitMessageWindow(&list->messageWindow, list->window.frame.x + 88, list->window.frame.y + 120, (s32)D_88102FC8);
                 list->state = 8;
@@ -1040,8 +1028,6 @@ void Registration_BuildTeamPointers(s32* pointers, s32* table) {
     pointers[2] = table[2];
 }
 
-void func_80027410(void*, void*, s32, s32, s32);
-void func_80027804(void*, void*, s32, s32);
 
 /**
  * Loads the registered teams and opens the list in view mode.
@@ -1049,15 +1035,13 @@ void func_80027804(void*, void*, s32, s32);
  * 01: ハナ, ヒノコ, カメ).
  */
 void Registration_OpenViewList(RegistrationScreen* screen) {
-    func_80027410(&screen->teamTable, screen->teamBuffer, sizeof(RegisteredTeam), 0x10, 0);
+    TableView_Initialize(&screen->teamTable, screen->teamBuffer, sizeof(RegisteredTeam), 0x10, 0);
     Registration_LoadRegisteredTeams(&screen->teamTable);
-    func_80027804(&screen->teamPointerList, screen->teamPointers, 0x10, 0);
+    PointerList_Initialize(&screen->teamPointerList, screen->teamPointers, 0x10, 0);
     Registration_BuildTeamPointers((s32*)&screen->teamPointerList, (s32*)&screen->teamTable);
     Registration_InitTeamList(&screen->teamList, 48, 92, &screen->teamPointerList, 1);
 }
 
-void func_80027410(void*, void*, s32, s32, s32);
-void func_80027804(void*, void*, s32, s32);
 
 /**
  * Loads the registered teams and opens the list in delete mode.
@@ -1065,30 +1049,27 @@ void func_80027804(void*, void*, s32, s32);
  * 「このポケモンをけす？」 on A.
  */
 void Registration_OpenDeleteList(RegistrationScreen* screen) {
-    func_80027410(&screen->teamTable, screen->teamBuffer, sizeof(RegisteredTeam), 0x10, 0);
+    TableView_Initialize(&screen->teamTable, screen->teamBuffer, sizeof(RegisteredTeam), 0x10, 0);
     Registration_LoadRegisteredTeams(&screen->teamTable);
-    func_80027804(&screen->teamPointerList, screen->teamPointers, 0x10, 0);
+    PointerList_Initialize(&screen->teamPointerList, screen->teamPointers, 0x10, 0);
     Registration_BuildTeamPointers((s32*)&screen->teamPointerList, (s32*)&screen->teamTable);
     Registration_InitTeamList(&screen->teamList, 48, 92, &screen->teamPointerList, 2);
 }
 
-void func_80027410(void*, void*, s32, s32, s32);
-void func_80027804(void*, void*, s32, s32);
 
 /**
  * Loads the Game Boy teams and opens the list in register mode.
  * Seen in play (2026-11-12): ポケモンを とうろくする loaded the cartridge party and opened the list.
  */
 void Registration_OpenRegisterList(RegistrationScreen* screen) {
-    func_80027410(&screen->teamTable, screen->teamBuffer, sizeof(RegisteredTeam), 4, 0);
+    TableView_Initialize(&screen->teamTable, screen->teamBuffer, sizeof(RegisteredTeam), 4, 0);
     Registration_LoadGbTeams(&screen->teamTable);
-    func_80027804(&screen->teamPointerList, screen->teamPointers, 4, 0);
+    PointerList_Initialize(&screen->teamPointerList, screen->teamPointers, 4, 0);
     Registration_BuildTeamPointers((s32*)&screen->teamPointerList, (s32*)&screen->teamTable);
     Registration_InitTeamList(&screen->teamList, 48, 92, &screen->teamPointerList, 0);
 }
 
 s32 GbSave_GetActivePort();
-M2C_UNK func_80027FF8(M2C_UNK *, s32);
 extern M2C_UNK D_88102D84;
 extern M2C_UNK D_88102D90;
 extern M2C_UNK D_88103000;
@@ -1103,7 +1084,7 @@ extern M2C_UNK D_88103080;
 void Registration_InitScreen(RegistrationScreen* screen) {
     D_88103078 = GbSave_GetActivePort();
     if (D_88103078 != -1) {
-        func_80027FF8(&D_88103080, D_88103078);
+        GbSave_BuildPortSummary(&D_88103080, D_88103078);
     }
     Registration_InitMainMenu(&screen->mainMenu, 0x40, 116, 428, 206, &D_88102D84, 3, &D_88102D90, 3, &D_88103000);
     screen->state = 0;
@@ -1189,15 +1170,12 @@ void Registration_AllocScreen(void) {
     PokeIcon_SetSpeciesSlot(D_88103074, 24, DITTO, 0xF800); // #FF0000 (RGBA5551)
 }
 
-typedef struct Col88102A2C { u8 r, g, b, a; } Col88102A2C;
 extern s32 D_88102DCC;
 extern s32 D_88102DD0;
 /* Second name for D_88102DCC; see PartyScreen_FadeFrame in party_summary/mon_summary.c. */
 extern s32 D_88102DCC_2;
 extern M2C_UNK D_88103018;
-void func_800189C0(s32, s32);
 M2C_UNK GbSave_DrawSummaryBar(M2C_UNK, M2C_UNK *, M2C_UNK *, s32);
-void func_8002C8D8(Col88102A2C*, Col88102A2C, f32);
 /**
  * Draws the screen fade: the background tint fades in over 8 frames, and the second run fades it
  * out. Always returns 0, so BgStage_RunUntilCondition runs it for its full 8 frames.
@@ -1205,7 +1183,7 @@ void func_8002C8D8(Col88102A2C*, Col88102A2C, f32);
  * Seen in play (2026-11-14): also ran when B left for the main menu.
  */
 s32 Registration_UpdateFade(s32 fade_mode) {
-    Col88102A2C sp2C;
+    Color_RGBA8 sp2C;
     M2C_UNK *var_a1;
     s32 n;
 
@@ -1217,7 +1195,7 @@ s32 Registration_UpdateFade(s32 fade_mode) {
         n--;
         D_88102DCC_2 = n;
     }
-    func_800189C0(D_88103074, 0);
+    PokeIcon_ProcessAllSlots(D_88103074, 0);
     BgStage_DrawFrame();
     if (D_88103078 == -1) {
         var_a1 = NULL;
@@ -1226,7 +1204,7 @@ s32 Registration_UpdateFade(s32 fade_mode) {
     }
     GbSave_DrawSummaryBar(0, var_a1, &D_88103018, D_88103078);
     n = D_88102DCC;
-    func_8002C8D8(&sp2C, *(Col88102A2C*)D_88102D70, n / (f64)8.0f);
+    sp2C = Color_InterpolateFromGray(*(Color_RGBA8*)D_88102D70, n / (f64)8.0f);
     Ui_DrawTintedScreenBackground(56, 480, sp2C.r, sp2C.g, sp2C.b);
     if (D_88102DD0 == 0) {
         n = D_88102DCC;
@@ -1269,19 +1247,11 @@ M2C_UNK MainPool_PushState(M2C_UNK);
 M2C_UNK MainPool_PopState(M2C_UNK);
 M2C_UNK Asset_LoadToSegment(u32, M2C_UNK *, M2C_UNK *, M2C_UNK);
 M2C_UNK Fragment_Load(s32, M2C_UNK *, M2C_UNK *);
-M2C_UNK func_80006724();
-M2C_UNK func_8000675C();
-M2C_UNK func_80006828(M2C_UNK, void*);
 s8 *PokeIcon_AllocFramebuffers(s32 arg0);
 M2C_UNK PokeIcon_OpenModelArchives();
-s32 func_80017FDC(s32, M2C_UNK, M2C_UNK, M2C_UNK);
 s32 Font_Init(s32 load_size, s32 side);
-extern M2C_UNK D_0015B1A0;
-extern M2C_UNK D_0015E220;
 extern M2C_UNK D_00235D70;
 extern M2C_UNK D_00238BD0;
-extern M2C_UNK D_002E0BE0;
-extern M2C_UNK D_002E2B90;
 extern M2C_UNK D_00400F70;
 extern M2C_UNK D_004076E0;
 extern M2C_UNK D_004199E0;
@@ -1289,7 +1259,6 @@ extern M2C_UNK D_0042C4A0;
 extern M2C_UNK D_01000000;
 extern M2C_UNK D_04000000;
 extern M2C_UNK D_05000000;
-extern M2C_UNK D_81000000;
 extern M2C_UNK D_88000000;
 extern s32 D_88103070;
 extern s32 D_88103074;
@@ -1303,18 +1272,18 @@ s32 Registration_Init(s32 unused0, s32 unused1) {
     MainPool_PushState(0x52454753); // 'REGS'
     Font_Init(0x3C, 0);
     D_88103070 = PokeIcon_AllocFramebuffers(1);
-    D_88103074 = func_80017FDC(D_88103070, 25, 40, 40);
+    D_88103074 = PokeIcon_CreateRenderList(D_88103070, 25, 40, 40);
     PokeIcon_OpenModelArchives();
-    Fragment_Load(((u32)((s32)&D_81000000 & 0x0FF00000) >> 0x14) - 0x10, &D_0015B1A0, &D_0015E220);
-    Asset_LoadToSegment((u32)((s32)&D_01000000 & 0x0F000000) >> 0x18, &D_002E0BE0, &D_002E2B90, 0);
+    Fragment_Load(((u32)((s32)&fragment31_TEXT_START & 0x0FF00000) >> 0x14) - 0x10, &fragment31_ROM_START, &fragment31_relocs_ROM_END);
+    Asset_LoadToSegment((u32)((s32)&D_01000000 & 0x0F000000) >> 0x18, &common_menu1_ui_ROM_START, &common_menu1_ui_ROM_END, 0);
     Asset_LoadToSegment((u32)((s32)&D_04000000 & 0x0F000000) >> 0x18, &D_00400F70, &D_004076E0, 0);
     Asset_LoadToSegment((u32)((s32)&D_05000000 & 0x0F000000) >> 0x18, &D_004199E0, &D_0042C4A0, 0);
     Registration_AllocScreen();
-    func_8000675C();
-    func_80006828(8, Registration_UpdateFade);
-    func_80006828(0, Registration_RunFrame);
-    func_80006828(8, Registration_UpdateFade);
-    func_80006724();
+    StageLoader_UpdateSegments();
+    BgStage_RunUntilCondition(8, Registration_UpdateFade);
+    BgStage_RunUntilCondition(0, Registration_RunFrame);
+    BgStage_RunUntilCondition(8, Registration_UpdateFade);
+    StageLoader_WaitForRetrace();
     Registration_FreeScreen();
     MainPool_PopState(0x52454753); // 'REGS'
     Fragment_QueueCall(((u32)((s32)&D_88000000 & 0x0FF00000) >> 0x14) - 0x10, &D_00235D70, &D_00238BD0, 0, 0);

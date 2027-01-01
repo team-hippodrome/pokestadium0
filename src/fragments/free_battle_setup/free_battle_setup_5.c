@@ -217,7 +217,6 @@ void FreeBattle_InitBattleModeScreen(FreeBattleScreen* screen) {
 
 void FreeBattle_AddPresetTeams(void*);
 void FreeBattle_LoadGbTeams(void*);
-void func_80027804(void*, void*, s32, s32);
 /**
  * Builds the team list from the GB cartridges and rentals and opens the entry list.
  * Seen in play: A on COM opens 「エントリーポケモンのせんたく」 and runs this.
@@ -237,7 +236,7 @@ void FreeBattle_InitEntryScreen(FreeBattleScreen* screen)
   {
     FreeBattle_AddPresetTeams((s8*)screen + 0x4310);
   }
-  func_80027804((s8*)screen + 0x4320, (s8*)screen + 0x4290, 0x20, 0);
+  PointerList_Initialize((s8*)screen + 0x4320, (s8*)screen + 0x4290, 0x20, 0);
   FreeBattle_BuildTeamPointers((void *) ((s8*)screen + 0x4320), (void *) ((s8*)screen + 0x4310));
   FreeBattle_MarkIneligibleMons((void *) ((s8*)screen + 0x4310), screen->ruleCategory);
   screen->currentPlayer = 0;
@@ -328,7 +327,6 @@ typedef struct Blobs82004E9C {
     Blob82004E9C blobs[1];
 } Blobs82004E9C;
 
-void func_80027814(s8*, s8*, s32);
 s32 Ui_GetSelectionDirection(s32);
 void Audio_PlaySystemSound(s32);
 s32 Audio_PlayCommand(u32 arg0, s32 arg1, s32 arg2);
@@ -342,7 +340,6 @@ s32 FreeBattle_UpdateOpponentSelect(s8*);
 s32 FreeBattle_UpdateBattleModeWindow(s8*);
 s32 FreeBattle_UpdateCupSelect(s8*);
 s32 FreeBattle_UpdateUsableMonGrid(FreeBattleMonGridWindow*);
-extern s32 D_800603C0;
 extern s32 D_82008F84;
 extern u8 sMonIconCellKeys[];
 
@@ -437,7 +434,7 @@ s32 FreeBattle_UpdateScreen(FreeBattleScreen* screen) {
             }
             break;
         case 13:
-            res = Ui_GetSelectionDirection(D_800603C0);
+            res = Ui_GetSelectionDirection(gPlayer1Controller);
             if ((res == -1) || (res == 1)) {
                 Audio_PlaySystemSound(3);
                 FreeBattle_SetScreenState(screen, 0xC, 3);
@@ -517,7 +514,7 @@ s32 FreeBattle_UpdateScreen(FreeBattleScreen* screen) {
                     M2C_FIELD(screen, u8*, 0x4758) |= 1;
                     ((Blob82004E9C*)((s8*)screen + 0x10))[M2C_FIELD(screen, s32*, 0x4318) - 1] = *(Blob82004E9C*)((s8*)screen + 0x4758);
                     idx = M2C_FIELD(screen, s32*, 0x4328) + ((screen->rentalsAllowed != 0) ? -1 : 0);
-                    func_80027814((s8*)screen + 0x4320, (s8*)&((Blobs82004E9C*)screen)->blobs[M2C_FIELD(screen, s32*, 0x4318) - 1], idx);
+                    PointerList_Insert((s8*)screen + 0x4320, (s8*)&((Blobs82004E9C*)screen)->blobs[M2C_FIELD(screen, s32*, 0x4318) - 1], idx);
                 } else {
                     idx = M2C_FIELD(screen, s32*, 0x46D8);
                 }
@@ -615,7 +612,6 @@ extern s32 sFreeBattleScreen;
 extern s32 sSummaryGbPort;
 extern M2C_UNK sSummaryGbPortData;
 s32 GbSave_GetActivePort(void);
-void func_80027FF8(void*, s32);
 s32 Util_Malloc(s32);
 /**
  * Reads the GB save summary of the active port (if any), allocates the 0x5020-byte
@@ -626,13 +622,12 @@ s32 Util_Malloc(s32);
 void FreeBattle_CreateScreen(void) {
     sSummaryGbPort = GbSave_GetActivePort();
     if (sSummaryGbPort != -1) {
-        func_80027FF8(&sSummaryGbPortData, sSummaryGbPort);
+        GbSave_BuildPortSummary(&sSummaryGbPortData, sSummaryGbPort);
     }
     sFreeBattleScreen = Util_Malloc(0x5020);
     FreeBattle_InitBattleModeScreen(sFreeBattleScreen);
 }
 
-typedef struct Col8200579C { u8 r, g, b, a; } Col8200579C;
 extern s32 D_820090D4;
 extern s32 D_820090D8;
 /*
@@ -646,7 +641,6 @@ extern M2C_UNK D_82009E10;
 M2C_UNK GbSave_DrawSummaryBar(M2C_UNK, M2C_UNK *, M2C_UNK *, s32);
 void BgStage_DrawFrame(void);
 M2C_UNK Ui_DrawTintedScreenBackground(M2C_UNK, M2C_UNK, u8, u8, s32);
-void func_8002C8D8(Col8200579C*, Col8200579C, f32);
 /**
  * Fade callback: draws the stage, the GB summary bar and the screen background tinted by an
  * 8-step counter that counts up to 8 and then back down.
@@ -654,7 +648,7 @@ void func_8002C8D8(Col8200579C*, Col8200579C, f32);
  * again as it faded out when B left the バトルモード window.
  */
 s32 FreeBattle_UpdateFade(FreeBattleScreen* screen) {
-    Col8200579C sp2C;
+    Color_RGBA8 sp2C;
     M2C_UNK *var_a1;
     s32 n;
 
@@ -674,7 +668,7 @@ s32 FreeBattle_UpdateFade(FreeBattleScreen* screen) {
     }
     GbSave_DrawSummaryBar(0, var_a1, &D_82009E10, sSummaryGbPort);
     n = D_820090D4;
-    func_8002C8D8(&sp2C, *(Col8200579C*)&D_82008F50, n / (f64)8.0f);
+    sp2C = Color_InterpolateFromGray(*(Color_RGBA8*)&D_82008F50, n / (f64)8.0f);
     Ui_DrawTintedScreenBackground(56, 480, sp2C.r, sp2C.g, sp2C.b);
     if (D_820090D8 == 0) {
         n = D_820090D4;
@@ -756,8 +750,6 @@ void FreeBattle_LoadArchiveFiles(void) {
 
 s32 Font_Init(s32 load_size, s32 side);
 s8 *PokeIcon_AllocFramebuffers(s32 arg0);
-u16* func_80018F2C(s32, s32, s32, s32, s32, s32, s32, s32);
-s32 func_80017FDC(s32, s32, s32, s32);
 s32 BinArchive_Open(u8*, u8*, s32, s32);
 void PokeIcon_OpenModelArchives(void);
 void Fragment_Load(s32, u8*, u8*);
@@ -765,19 +757,17 @@ void Asset_LoadToSegment(s32, u8*, u8*, s32);
 s32 Memmap_GetSegmentVaddr(u8*);
 void FreeBattle_RestoreMenuState(FreeBattleScreen*);
 s32 StageFade_Start(s32);
-void func_80006828(s32, void*);
 void Audio_PlayMusicIfChanged(s32);
-void func_80006998(s32);
 void Audio_StopMusic(s32);
 void StageLoader_WaitForRetrace(void);
 void StageLoader_UpdateSegments(void);
 s32 FreeBattle_UpdateFade(FreeBattleScreen*);
-extern u8 D_81000000[];
-extern u8 D_0015B1A0[];
-extern u8 D_0015E220[];
+extern u8 fragment31_TEXT_START[];
+extern u8 fragment31_ROM_START[];
+extern u8 fragment31_relocs_ROM_END[];
 extern u8 D_01000000[];
-extern u8 D_002E0BE0[];
-extern u8 D_002E2B90[];
+extern u8 common_menu1_ui_ROM_START[];
+extern u8 common_menu1_ui_ROM_END[];
 extern u8 D_0A000000[];
 extern u8 D_0A000C80[];
 extern u8 D_0A0016D0[];
@@ -810,16 +800,16 @@ extern s32 D_82008F84;
 M2C_UNK FreeBattle_RunSetupScreen(void) {
     Font_Init(0x3C, 0);
     sSetupModelLoadContext = PokeIcon_AllocFramebuffers(1);
-    sStatusModelPreview = func_80018F2C(sSetupModelLoadContext, 0x80, 0x78, 0, 0, 0x78, 0x78, 0);
+    sStatusModelPreview = PokeIcon_CreateModelPreview(sSetupModelLoadContext, 0x80, 0x78, 0, 0, 0x78, 0x78, 0);
     *sStatusModelPreview &= ~2;
     *sStatusModelPreview &= ~4;
     sStatusModelRequested = 0;
-    sMonIconRenderer = func_80017FDC(sSetupModelLoadContext, 0x28, 0x28, 0x28);
+    sMonIconRenderer = PokeIcon_CreateRenderList(sSetupModelLoadContext, 0x28, 0x28, 0x28);
     sSetupArchive = BinArchive_Open(D_002F5940, D_003139C0, 1, 1);
     PokeIcon_OpenModelArchives();
 
-    Fragment_Load(((((u32)D_81000000) & 0x0FF00000) >> 0x14) - 0x10, D_0015B1A0, D_0015E220);
-    Asset_LoadToSegment(((u32)D_01000000 & 0x0F000000) >> 0x18, D_002E0BE0, D_002E2B90, 0);
+    Fragment_Load(((((u32)fragment31_TEXT_START) & 0x0FF00000) >> 0x14) - 0x10, fragment31_ROM_START, fragment31_relocs_ROM_END);
+    Asset_LoadToSegment(((u32)D_01000000 & 0x0F000000) >> 0x18, common_menu1_ui_ROM_START, common_menu1_ui_ROM_END, 0);
     Asset_LoadToSegment(((u32)D_0A000000 & 0x0F000000) >> 0x18, D_003FFD60, D_00400F70, 0);
     Asset_LoadToSegment(((u32)D_04000000 & 0x0F000000) >> 0x18, D_00400F70, D_004076E0, 0);
     Asset_LoadToSegment(((u32)D_05000000 & 0x0F000000) >> 0x18, D_004199E0, D_0042C4A0, 0);
@@ -835,20 +825,20 @@ M2C_UNK FreeBattle_RunSetupScreen(void) {
         gSessionContext.transitionFlags &= ~0x100;
         FreeBattle_RestoreMenuState(sFreeBattleScreen);
         StageFade_Start(0xF);
-        func_80006828(17, FreeBattle_DrawScreenWithSummary);
+        BgStage_RunUntilCondition(17, FreeBattle_DrawScreenWithSummary);
         Audio_PlayMusicIfChanged(9);
     } else {
-        func_80006828(8, FreeBattle_UpdateFade);
+        BgStage_RunUntilCondition(8, FreeBattle_UpdateFade);
     }
-    func_80006828(0, FreeBattle_RunFrame);
+    BgStage_RunUntilCondition(0, FreeBattle_RunFrame);
 
     if (D_82008F84 == 0x8050) {
-        func_80006998(0xFFFF);
+        StageContext_SetClearColor(0xFFFF);
         StageFade_Start(0xF);
-        func_80006828(17, FreeBattle_DrawScreenWithSummary);
+        BgStage_RunUntilCondition(17, FreeBattle_DrawScreenWithSummary);
         Audio_StopMusic(0xF);
     } else {
-        func_80006828(8, FreeBattle_UpdateFade);
+        BgStage_RunUntilCondition(8, FreeBattle_UpdateFade);
     }
     StageLoader_WaitForRetrace();
     FreeBattle_FreeScreen();
@@ -856,7 +846,6 @@ M2C_UNK FreeBattle_RunSetupScreen(void) {
 
 M2C_UNK MainPool_PushState(M2C_UNK);                     /* extern */
 M2C_UNK MainPool_PopState(M2C_UNK);                     /* extern */
-M2C_UNK func_80025BA0(s32, M2C_UNK *, M2C_UNK *, M2C_UNK, s32); /* extern */
 M2C_UNK FreeBattle_RunSetupScreen();                            /* extern */
 M2C_UNK FreeBattle_SetupGbCartVersus();                            /* extern */
 extern s8 D_00235D70;
@@ -890,7 +879,7 @@ s32 FreeBattle_Main(s32 mode, M2C_UNK unused)
   temp_v1 = D_82008F84;
   if (temp_v1 == 0x8040)
   {
-    func_80025BA0((((u32) (((s32) (&D_88000000)) & 0x0FF00000)) >> 0x14) - 0x10, &D_00235D70, &D_00238BD0, 0, 0);
+    Fragment_QueueCall((((u32) (((s32) (&D_88000000)) & 0x0FF00000)) >> 0x14) - 0x10, &D_00235D70, &D_00238BD0, 0, 0);
   }
   return D_82008F84;
 }

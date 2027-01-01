@@ -65,7 +65,6 @@ typedef struct ModelSmokeSpawnFrames {
     /* 0x0A */ s16 animation2Frame;
 } ModelSmokeSpawnFrames; // size = 0xC
 
-extern u8 D_81000000[];
 
 Gfx* ModelCallback_BuildIndexedTextureList(Gfx* gfx, DisplayListAddresses* addresses, s32 index);
 void ModelCallback_IndexedTexture(s32 phase, DisplayListState* state);

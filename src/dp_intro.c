@@ -197,7 +197,6 @@ void Display_ClearForReset(void) {
     SchedClient_WaitMessage(&D_800870D0.client);
 }
 
-void func_800594D0(u32);
 void Sched_AddClient(SchedClient*);
 s32 osRecvMesg(OSMesgQueue*, OSMesg*, s32);
 s32 osSendMesg(OSMesgQueue*, OSMesg, s32);
@@ -212,7 +211,7 @@ void Display_ClearForReset(void);
 void DisplayWorker_ThreadMain(UNUSED void* arg0) {
     OSMesg msg;
 
-    func_800594D0(0x01000F00);
+    __osSetFpcCsr(0x01000F00);
     Display_SetBufferConfig(&D_800870D0.shownFrame, 0, 1, 2, 0xFF, 0, 0, 0);
     Display_SetBufferConfig(&D_800870D0.renderFrame, 0, 1, 2, 0xFF, 0, 0, 0);
     osCreateMesgQueue(&D_800870D0.client.queue, D_800870D0.client.mesgBuf, 4);

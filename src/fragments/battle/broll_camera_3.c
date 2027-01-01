@@ -7,7 +7,7 @@ void BattleScene_SelectNextBRollCameraShot(CameraNode* arg0);
 extern f32 D_FLT_8218935C[][4];
 extern Vec3f D_8218B630;
 extern Vec3f D_8218B63C;
-void func_8212187C(s32);
+void BattleScene_SetActivePokemonIndex(s32);
 void BattleCamera_StartSpeciesPath(CameraNode*, ActivePokemon*);
 s32 BattleScene_SkipUnavailableBRollShot(ActivePokemon*, CameraNode*);
 void BattleScene_EnterStateRow(ActivePokemon*, s32);

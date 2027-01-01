@@ -10,13 +10,10 @@ M2C_UNK Ui_DrawRoundedFrame(s32, s32, s32, s32, Color_RGBA8);
 M2C_UNK LabPCList_InitDeckCategories(s32, s32, s32, s32);
 
 extern s32 D_8910A7F8[3];
-void func_80027410(void*, void*, s32, s32, s32);
 void LabPCList_InitSourceBoxes(void*, void*, void*, s32);
 
-void func_8000B2F4(s32);
 
 void Window_SetRect(s8 *, s32, s32, s32, s32);
-void func_80027804(s8*, s8*, s32, s32);
 void LabPCList_LoadAllBoxes(s8*);
 void ScrollList_Init(s8*, s8*, s8*, s32, void*, s32, s32);
 void LabPCList_DrawMonRow();
@@ -44,7 +41,7 @@ extern char D_8910DBE0[];
 extern char D_8910DBE4[];
 extern char D_8910DBE8[];
 extern char D_8910DBEC[];
-void func_80029028(s32, s32, s32, s32, Color_RGBA8);
+void Trade_DrawSolidFillRect(s32, s32, s32, s32, Color_RGBA8);
 void Ui_FillRectHighlighted(s32, s32, s32, s32, Color_RGBA8);
 void Ui_DrawNumberZeroPadded(s32, s32, s32, s32);
 void Font_SetColorForFlags(s32);
@@ -64,13 +61,13 @@ void LabPCList_DrawMonRow(s32 x, s32 y, Entry891012A8 *entry, s32 row, s32 flags
   gSPDisplayList(gDisplayListHead++, D_80060270);
   colors = D_8910A85C[row & 1];
   loop_colors = D_8910A86C[row & 1];
-  func_80029028(x, y, 38, 20, colors[0]);
-  func_80029028(x + 38, y, 80, 20, colors[1]);
+  Trade_DrawSolidFillRect(x, y, 38, 20, colors[0]);
+  Trade_DrawSolidFillRect(x + 38, y, 80, 20, colors[1]);
   col = c->pageColumnStart[c->page];
   cx = x + 120;
   for (; cx < c->listFrame.width; col++)
   {
-    func_80029028(cx, y, c->columnWidths[col], 20, loop_colors[col & 1]);
+    Trade_DrawSolidFillRect(cx, y, c->columnWidths[col], 20, loop_colors[col & 1]);
     cx += c->columnWidths[col];
   }
 
@@ -207,7 +204,7 @@ void LabPCList_DrawRowCursor(ListMenu8910179C* list, s32 left, s32 top) {
 extern u8 D_04006170[];
 extern u8 D_04006CE0[];
 extern Gfx D_80060290[];
-extern Gfx D_80060398[];
+extern Gfx gUiRestoreTextureDL[];
 
 extern u8 D_8910C370[];
 extern u8 D_8910C978[];
@@ -232,6 +229,6 @@ void LabPCList_DrawPageHint(LabPCListScreen* screen) {
     Gfx_DrawTextureRgba16(screen->headerFrame.x + 218, screen->headerFrame.y + 3, 26, 24, D_8910C978, 0x20, 0x200000);
     Gfx_DrawTextureRgba16(screen->headerFrame.x + 308, screen->headerFrame.y + 2, 26, 26, D_04006170, 0x1C, 0x200000);
     Gfx_DrawTextureRgba16(screen->headerFrame.x + 522, screen->headerFrame.y + 2, 26, 26, D_04006CE0, 0x1C, 0x200000);
-    gSPDisplayList(gDisplayListHead++, D_80060398);
+    gSPDisplayList(gDisplayListHead++, gUiRestoreTextureDL);
 }
 

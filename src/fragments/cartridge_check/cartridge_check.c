@@ -11,7 +11,6 @@
 #include "ui_graphics.h"
 
 // Declared here instead of in a header: the callers of these disagree on their types.
-M2C_UNK func_8001B5F0();
 
 /**
  * Geo callback (referenced from the console model in fragment038, the 0x8F400000 model
@@ -69,7 +68,7 @@ s32 CartridgeCheck_LightAngleCallback(s32 event, GeoLightNode* light) {
 s32 CartridgeCheck_ReadInputs(void) {
     Cont_StartReadInputs();
     Cont_ReadInputs();
-    func_8001B5F0();
+    Input_ResetRepeatState();
     return 0;
 }
 

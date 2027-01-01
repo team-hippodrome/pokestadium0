@@ -14,22 +14,18 @@ s32 LabItem_ComputeMaxTransferQuantity(s32 arg0, ByteMatrix* arg1);
 s32 LabItem_FindOrAllocateGamePakBoxSlot(LabItemSaveSlot* arg0, s32 arg1, char* arg2);
 void LabItem_LoadGamePakBoxSlots(LabItemSaveSlot* arg0);
 void LabItem_ReadDeckEntries(s32 arg0, s32 arg1, s32 arg2, ByteMatrix* arg3);
-void func_800275E4(s32, s32);
 void ScrollList_SetCursorKeepOffset(s32*, s32);
-void func_800275E4(s32, s32);
-int func_800274E0();
 void ScrollList_SetCursorKeepOffset(s32*, s32);
 extern M2C_UNK D_8900A5B8;
 void Window_SetRect(s8*, s32, s32, s32, s32);
 void Window_InitLabeled(s8*, s32, s32, s32, Color_RGBA8, char*);
-void func_8000B2F4(s32);
 extern Color_RGBA8 D_8900A5C0;
 extern char D_89018460[];
 extern char D_89018468[];
 void Font_Printf(s32 x, s32 y, const char* fmt, ...);
 void Ui_DrawTexturedDivider(s32, s32, s32, void*);
 void Ui_FillRectPrimEnvColor(s32, s32, s32, s32, Color_RGBA8, Color_RGBA8);
-void func_80029028(s32, s32, s32, s32, Color_RGBA8);
+void Trade_DrawSolidFillRect(s32, s32, s32, s32, Color_RGBA8);
 void Window_DrawLabeled(s8*, s32);
 extern u8 D_8007356C[];
 extern u8 D_800734A8[];
@@ -57,22 +53,20 @@ extern Color_RGBA8 D_8900A5D4[];
 extern u8 D_800734A8[];
 void Window_SetRect(s8*, s32, s32, s32, s32);
 void Menu_Init(s8*, s32, s32, s32, s32, s32);
-M2C_UNK func_80027804();
 s32 Menu_UpdateCursorSkipDisabled(void*);
 extern Gfx D_80060270[];
 extern Color_RGBA8 D_8900A5E0;
 extern Color_RGBA8 D_8900A5E8;
 extern Color_RGBA8 D_8900A5EC[];
 extern char D_8901848C[];
-char* func_8001FDC8(u8, char*);
-s32 func_80031C24(u8);
+char* Text_GetTmHmName(u8, char*);
+s32 LabItem_IsQuantitylessItem(u8);
 void Font_SetColorForFlags(s32);
 void ScrollList_Init(s8*, s32, s8*, s32, void*, s32, s32);
 void LabItem_DrawItemCountRow();
 void ScrollList_DrawSmoothScroll(void *, s32, s32, s32, s32);
 void ScrollList_DrawInlineItems(void *, s32, s32, s32, s32);
 void Ui_DrawNumberZeroPadded(s32, s32, s32, s32);
-void func_8001BCB4(s32, s32, s32, s32, void *, s32, s32);
 extern Gfx D_80073450[];
 extern u8 D_04011AB8[];
 s32 ScrollList_UpdateCursor(void*);
@@ -85,7 +79,7 @@ extern s32 D_89019114;
 extern Gfx D_80073408[];
 extern Gfx D_80073438[];
 void Font_SetColorForFlags(s32);
-s32 func_8002BC44(s32);
+s32 GbSave_GameToCategoryIndex(s32);
 void Font_Printf(s32 x, s32 y, const char* fmt, ...);
 extern u8 D_800734A8[];
 void Font_Printf(s32 x, s32 y, const char* fmt, ...);
@@ -94,7 +88,7 @@ extern s32 D_8900A650[];
 extern char* D_8900A660[];
 extern char* D_8900A66C[];
 extern s8* D_8900A678[];
-s32 func_80031BC0(u8, char *);
+s32 LabItem_GetDescription(u8, char *);
 typedef struct LabItemGridZ {
     /* 0x00 */ u8* data;
     /* 0x04 */ s32 pad04[2];
@@ -106,10 +100,10 @@ typedef struct LabItemCursorZ {
     /* 0x08 */ s32 selected;
 } LabItemCursorZ;
 #define CURSOR(p) ((LabItemCursorZ*)((p) + 0x1E4))
-void func_80027654(s32* matrix, u8* out, s32 row);
-void func_80027700(s32* matrix, u8* in, s32 row);
-void func_80027654(s32* matrix, u8* out, s32 row);
-void func_80027700(s32* matrix, u8* in, s32 row);
+void ByteMatrix_CopyRow(s32* matrix, u8* out, s32 row);
+void ByteMatrix_CopyRowAt(s32* matrix, u8* in, s32 row);
+void ByteMatrix_CopyRow(s32* matrix, u8* out, s32 row);
+void ByteMatrix_CopyRowAt(s32* matrix, u8* in, s32 row);
 extern Color_RGBA8 D_8900A698;
 extern u8 D_8900A69C[];
 extern char D_89018660[];
@@ -122,7 +116,6 @@ extern char D_89018678[];
 void LabItem_DrawTrainerInfo();
 void Window_SetRect(s8*, s32, s32, s32, s32);
 void Menu_Init(s8*, s32, s32, s32, s32, s32);
-void func_80027410(s8*, s8*, s32, s32, s32);
 void Ui_DrawTexturedDivider(s32, s32, s32, void*);
 void Window_DrawFrame(void*);
 void Menu_DrawInlineItems(void*, s32, s32, s32, s32);
@@ -154,7 +147,6 @@ extern s8 *D_8900A6D8[];
 void Ui_DrawTexturedFrameDecal(s32, s32, s32, s32, u8*);
 extern u8 D_800735C4[];
 void Window_DrawFrame(void*);
-s32 func_8002B2B0(void *);
 s32 LabItem_UpdateItemList(void *, u32);
 void BgStage_DrawFrame(void);
 
@@ -162,12 +154,12 @@ void BgStage_DrawFrame(void);
 extern s32 D_89019108;
 extern s32 D_89019118;
 extern u8 D_8901911C[];
-void func_80022118(s32);
-void func_80022188(s32);
-s32 func_8002207C(s32);
+void GbSave_ValidateBeforeWrite(s32);
+void GbSave_RequirePakPresent(s32);
+s32 GbSave_RebuildAndWriteSave(s32);
 void GbSave_RunReportErrorLoop(s32);
 void Save_CommitPokemonRecords(void);
-void func_800245E0(s32, s32);
+void Save_ResetAndCommitTypedRecord(s32, s32);
 void LabItem_DrawScreen(LabItemScreen*);
 /**
  * Writes the changed item lists back to the save and flushes it.
@@ -182,7 +174,7 @@ void LabItem_SaveChanges(LabItemScreen* screen) {
         locked = 1;
     }
     if (locked) {
-        func_80022118(D_89019108);
+        GbSave_ValidateBeforeWrite(D_89019108);
     }
     if (screen->dirty[0] != 0) {
         LabItem_WriteDeckBack(0x23, D_89019108, 0, &screen->itemTables[0], 0, NULL, -1);
@@ -195,7 +187,7 @@ void LabItem_SaveChanges(LabItemScreen* screen) {
             if (screen->dirty[2] != 0) {
                 flush = 1;
                 if (screen->itemTables[2].count == 0) {
-                    func_800245E0(0x12, screen->gamePakSlot);
+                    Save_ResetAndCommitTypedRecord(0x12, screen->gamePakSlot);
                 } else {
                     LabItem_WriteDeckBack(0x12, 0, screen->gamePakSlot, &screen->itemTables[2], 0, NULL, -1);
                 }
@@ -206,11 +198,11 @@ void LabItem_SaveChanges(LabItemScreen* screen) {
         }
     }
     if (locked) {
-        if (func_8002207C(D_89019108) == 0) {
+        if (GbSave_RebuildAndWriteSave(D_89019108) == 0) {
             GbSave_RunReportErrorLoop(D_89019108);
             LabItem_DrawScreen(screen);
         }
-        func_80022188(D_89019108);
+        GbSave_RequirePakPresent(D_89019108);
     }
     if (flush) {
         Save_CommitPokemonRecords();
@@ -364,7 +356,6 @@ void LabTerminal_DrawMenuRow(s32 x, s32 y, char* text, s32 index, s32 flags, s32
     Font_EndTexturedTextRendering();
 }
 
-M2C_UNK func_80027804();
 /**
  * Sets up a terminal menu window with its rows and title.
  * Seen in play (2026-11-12) in せいとん: ran on entry as the せいとん menu window appeared.
@@ -376,7 +367,7 @@ void LabTerminal_InitMenuWindow(LabTerminalMenuWindow* win, s32 x, s32 y, s32 wi
     win->window.animTimer = 0;
     win->window.frame.style = 0x801;
     win->window.title = title;
-    func_80027804(&win->items, names, count, count);
+    PointerList_Initialize(&win->items, names, count, count);
     Menu_Init((s8*)&win->menu, (s32)&win->items, (s32)win->itemFlags, (s32)LabTerminal_DrawMenuRow, width - 12, 0x20);
     win->descriptions = (char**)descriptions;
     win->descriptionLines = description_lines;
@@ -393,11 +384,11 @@ void LabTerminal_DrawMenuWindow(LabTerminalMenuWindow* win) {
     s32 sp38;
     s32 h;
 
-    if (func_8002AE6C() == 0) {
+    if (Window_UpdateAndDrawFrame(&win->window) == 0) {
         h = (win->menu.items->count << 5) + 8;
         Ui_DrawTexturedDivider(win->window.frame.x, win->window.frame.y + h + 5, win->window.frame.width, D_8007356C);
         gSPDisplayList(gDisplayListHead++, D_80060270);
-        func_80029028(win->window.frame.x + 6, win->window.frame.y + 6, win->window.frame.width - 12, h, *(Color_RGBA8*)&D_8900A5BC);
+        Trade_DrawSolidFillRect(win->window.frame.x + 6, win->window.frame.y + 6, win->window.frame.width - 12, h, *(Color_RGBA8*)&D_8900A5BC);
         Ui_FillRectPrimEnvColor(win->window.frame.x + 6, win->window.frame.y + h + 12, win->window.frame.width - 12, win->descriptionLines * 28, D_8900A6FC, D_8900A700);
         sp38 = win->window.frame.width - 12;
         Menu_DrawItems(&win->menu, win->window.frame.x + 6, win->window.frame.y + 10, 0xFFEF, (s32)&sp38);
@@ -499,24 +490,22 @@ s32 LabTerminal_UpdateMainMenu(LabTerminalMenuWindow* win) {
 extern M2C_UNK D_89019110;
 extern LabTerminalMenuWindow D_89028950;
 extern s32 D_890289D4;
-s32 func_80025BD8();
-M2C_UNK func_80027FF8(M2C_UNK *, s32);
+s32 GbSave_GetActivePort();
 
 /**
- * Picks the Game Boy cartridge (func_80025BD8) into D_89019108, loads its summary bar
+ * Picks the Game Boy cartridge (GbSave_GetActivePort) into D_89019108, loads its summary bar
  * data when there is one, and sets up the せいとん menu.
  * Seen in play (2026-11-14): ran as せいとん opened.
  */
 void LabTerminal_InitScreen(void) {
-    D_89019108 = func_80025BD8();
+    D_89019108 = GbSave_GetActivePort();
     if (D_89019108 != -1) {
-        func_80027FF8(&D_89019110, D_89019108);
+        GbSave_BuildPortSummary(&D_89019110, D_89019108);
     }
     LabTerminal_InitMainMenu(&D_89028950);
     D_890289D4 = 1;
 }
 
-typedef struct Col8900429C { u8 r, g, b, a; } Col8900429C;
 extern s32 D_8900A71C;
 extern s32 D_8900A720;
 /*
@@ -528,14 +517,13 @@ extern s32 D_8900A720;
 extern s32 D_8900A71C_2;
 extern M2C_UNK D_8901890C;
 M2C_UNK GbSave_DrawSummaryBar(M2C_UNK, M2C_UNK *, M2C_UNK *, s32);
-void func_8002C8D8(Col8900429C*, Col8900429C, f32);
 /**
  * BgStage callback for the fade into and out of せいとん: draws the background and summary
  * bar and steps the tint over 8 frames.
  * Seen in play (2026-11-14): ran for the frames before the せいとん menu appeared.
  */
 s32 LabTerminal_UpdateFade(s32 unused) {
-    Col8900429C sp2C;
+    Color_RGBA8 sp2C;
     M2C_UNK *var_a1;
     s32 n;
 
@@ -555,7 +543,7 @@ s32 LabTerminal_UpdateFade(s32 unused) {
     }
     GbSave_DrawSummaryBar(0, var_a1, &D_8901890C, D_89019108);
     n = D_8900A71C;
-    func_8002C8D8(&sp2C, *(Col8900429C*)&D_8900A5B8, n / (f64)8.0f);
+    sp2C = Color_InterpolateFromGray(*(Color_RGBA8*)&D_8900A5B8, n / (f64)8.0f);
     Ui_DrawTintedScreenBackground(56, 480, sp2C.r, sp2C.g, sp2C.b);
     if (D_8900A720 == 0) {
         n = D_8900A71C;
@@ -642,8 +630,8 @@ s32 LabTerminal_RunFrame(s32 unused) {
 
 extern FontContext* D_86A06200;
 extern u8 D_01000000[];
-extern u8 D_002E0BE0[];
-extern u8 D_002E2B90[];
+extern u8 common_menu1_ui_ROM_START[];
+extern u8 common_menu1_ui_ROM_END[];
 extern u8 D_04000000[];
 extern u8 D_00400F70[];
 extern u8 D_004076E0[];
@@ -663,7 +651,7 @@ s32 LabTerminal_UpdateFade(s32);
  *      the matching MainPool_PopState('TERM') is near the end.
  *   2. Font_Init(0x3C, 0) is called (Font_Init in symbol_addrs.txt).
  *   3. Two assets are loaded with Asset_LoadToSegment: the ROM range
- *      D_002E0BE0..D_002E2B90 into segment 1 and D_00400F70..D_004076E0 into
+ *      common_menu1_ui_ROM_START..common_menu1_ui_ROM_END into segment 1 and D_00400F70..D_004076E0 into
  *      segment 4.  The segment number is bits 24-27 of the address of
  *      D_01000000 / D_04000000.
  *   4. LabTerminal_InitScreen() and StageLoader_UpdateSegments() are called.
@@ -681,7 +669,7 @@ s32 LabTerminal_UpdateFade(s32);
 s32 LabTerminal_Init(s32 unused0, s32 unused1) {
     MainPool_PushState('TERM');
     Font_Init(0x3C, 0);
-    Asset_LoadToSegment(((u32)D_01000000 & 0x0F000000) >> 0x18, D_002E0BE0, D_002E2B90, 0);
+    Asset_LoadToSegment(((u32)D_01000000 & 0x0F000000) >> 0x18, common_menu1_ui_ROM_START, common_menu1_ui_ROM_END, 0);
     Asset_LoadToSegment(((u32)D_04000000 & 0x0F000000) >> 0x18, D_00400F70, D_004076E0, 0);
     LabTerminal_InitScreen();
     StageLoader_UpdateSegments();
